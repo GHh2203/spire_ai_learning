@@ -21,6 +21,7 @@ spire_ai_learning/
 │   │   ├── 03_stage3_rl_brain_and_ppo_training.ipynb
 │   │   ├── 04_stage4_local_inference_server.ipynb
 │   │   ├── 05_stage5_in_game_mod_integration.ipynb
+│   │   ├── 06_spirenet_real_code_xray.ipynb
 │   │   ├── mini_spire_env.py
 │   │   └── ppo_model.py
 │   ├── papers/                        # 相关强化学习与杀戮尖塔 AI 论文整理
@@ -58,6 +59,7 @@ cd spire_ai_learning
 3. **阶段 3**：[设计 AI 大脑与 MaskablePPO 训练实战](./learning/notebooks/03_stage3_rl_brain_and_ppo_training.ipynb)
 4. **阶段 4**：[搭建本地 HTTP 推理服务与决策时搜索](./learning/notebooks/04_stage4_local_inference_server.ipynb)
 5. **阶段 5**：[对接《杀戮尖塔 2》实机 C# Mod](./learning/notebooks/05_stage5_in_game_mod_integration.ipynb)
+6. **阶段 6（真实源码显微镜）**：[把 SpireAdvisor / SpireNet 彻底拆开看真张量、Embedding、Transformer 注意力图与单步 PPO 更新](./learning/notebooks/06_spirenet_real_code_xray.ipynb)
 
 ---
 

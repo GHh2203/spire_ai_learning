@@ -6,7 +6,7 @@
 - **保留了 100% 核心可运行代码**：
   - `server/`：完整的 Python 本地推理服务器、SpireNet 模型定义、Tokenize/状态特征工程、UX 保护逻辑与单元测试。
   - `mod/`：完整的《杀戮尖塔 2》C# 游戏内 Mod 源码（抓状态、高亮提示、自动托管、与推理端通信）。
-  - `vocab/`：当前版本必需的词表与游戏数据字典（`vocab.json`、`catalog.json`、`fair-localization-eng.json`）。
+  - `vocab/`：当前版本必需的词表与游戏数据字典（`vocab.json`、`catalog.json`、`fair-localization-eng.json`、`removal-ratings.json`）。
   - `models/`：放置 `.pt` 模型权重的目录。
   - `LICENSE` 与原版 `README.md`。
 - **移除了非核心冗余体积**：
@@ -34,10 +34,10 @@
 ## 3. 复现步骤
 
 1. **获取预训练权重（`.pt`）**：前往配套训练仓库 [`YuuLuo/spirenet`](https://github.com/YuuLuo/spirenet/releases) 下载对应角色的 `.pt` 模型文件，放到本目录下的 `models/` 文件夹中（权重文件体积较大，已由 `.gitignore` 忽略，不提交到 Git）。
-2. **先跑 Python 端单元测试**：验证推理服务与特征编码在本机环境正常运行：
+2. **先跑 Python 端单元测试（零额外依赖，无需下载大体积 `.pt` 权重即可跑通 41 项全链路测试！）**：
    ```bash
-   cd learning/github_projects/spire-advisor/server
-   python3 -m pytest tests/test_server.py
+   cd learning/github_projects/spire-advisor
+   python3 -m unittest server/tests/test_server.py -v
    ```
 3. **启动本地推理服务**：参考 `server/start_server.sh`（macOS/Linux）或 `server/start_server.ps1`（Windows）。
 4. **实机 Mod 编译与联调**：参考原版 [`README.md`](./README.md) 中的构建说明，将 `mod/` 编译后放入《杀戮尖塔 2》的 Mods 目录。

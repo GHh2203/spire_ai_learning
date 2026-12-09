@@ -26,7 +26,8 @@ spire_ai_learning/
 │   ├── papers/                        # 相关强化学习与杀戮尖塔 AI 论文整理
 │   │   └── README.md
 │   └── github_projects/               # 社区开源模拟器、RL 框架与实机 Mod 导航
-│       └── README.md
+│       ├── README.md
+│       └── spire-advisor/             # SpireAdvisor 精简可复现源码（含 server/ mod/ vocab/ 及中文导读）
 └── idea/                              # 改进想法、实验记录与优化方向
     ├── README.md
     └── improvements_and_ideas.md

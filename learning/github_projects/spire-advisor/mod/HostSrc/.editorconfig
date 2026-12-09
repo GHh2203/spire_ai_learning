@@ -1,0 +1,4 @@
+# Upstream unmodified observation encoder sources synced from SpireHost (see SOURCES.sha256).
+# Suppress nullable dereference warnings on publicized STS2 internals only within HostSrc/.
+[*.cs]
+dotnet_diagnostic.CS8602.severity = none

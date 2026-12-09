@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- SpireAdvisor: in-game AI advisor HUD & watchable auto-play for Slay the Spire 2 v0.114.0
+       (Windows + macOS: single managed .NET 9 assembly).
+       Compiles the fair-play observation encoder (HostSrc/) against compile-time reference assemblies in refs/
+       (at runtime, the game's own sts2.dll, GodotSharp.dll and 0Harmony.dll are used). -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>SpireAdvisor</AssemblyName>
+    <RootNamespace>SpireAdvisor</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <Deterministic>true</Deterministic>
+    <DebugType>portable</DebugType>
+    <NoWarn>$(NoWarn);CS8632;CS0618;CS0436;CS1998;MSB3277;MSB3243</NoWarn>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Sts2RefsDir Condition="'$(Sts2RefsDir)' == ''">refs</Sts2RefsDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="HostSrc/**/*.cs" />
+    <Compile Include="Shim/**/*.cs" />
+    <Compile Include="src/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="sts2"><HintPath>$(Sts2RefsDir)/sts2.publicized.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="GodotSharp"><HintPath>$(Sts2RefsDir)/GodotSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(Sts2RefsDir)/0Harmony.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

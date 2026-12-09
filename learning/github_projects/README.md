@@ -10,7 +10,7 @@
 | :--- | :--- | :--- | :--- |
 | **AlphaDefect-Public** | https://github.com/hmty-CHEN/AlphaDefect-Public | 进阶 10 论文级 RL + 搜索 | 实体编码、计算后果特征、PPO + 决策时搜索（Rollout / 信息集树搜索） |
 | **SpireNet** | https://github.com/YuuLuo/spirenet | 端到端 RL 训练框架 + 预训练权重 | C# 无头宿主、完整训练脚本、各角色现成 `.pt` 模型权重 |
-| **SpireAdvisor** | https://github.com/YuuLuo/spire-advisor | 实机 AI 决策顾问 & 自动托管 Mod | 与 SpireNet 配套，实机 UI 高亮提示、本地推理服务集成 |
+| **SpireAdvisor** | https://github.com/YuuLuo/spire-advisor | 实机 AI 决策顾问 & 自动托管 Mod | 与 SpireNet 配套，实机 UI 高亮提示、本地推理服务集成（✅ **已精简导入本仓库：[spire-advisor/](./spire-advisor/GUIDE_REPRODUCE_AND_IMPROVE.md)**） |
 
 ---
 

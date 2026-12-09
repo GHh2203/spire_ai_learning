@@ -1,35 +1,68 @@
-# 《杀戮尖塔 2》强化学习 Mod 零基础实战学习项目
+# spire_ai_learning
 
-本项目旨在帮助零 Python 基础的同学，以 **AlphaDefect** 与 **SpireNet / SpireAdvisor** 为参考蓝图，从零理解并逐步实现一个《杀戮尖塔 2》强化学习（Reinforcement Learning, RL）AI Mod。
+《杀戮尖塔 2》（Slay the Spire 2）强化学习（RL）与 AI Mod 零基础实战学习仓库。
 
-当前分支：`learn`
+本项目以 **AlphaDefect** 与 **SpireNet / SpireAdvisor** 为核心参考，记录从零 Python 基础起步，逐步掌握强化学习核心原理、无头模拟器对接、PPO 模型训练、本地推理服务与实机 C# Mod 联调的全过程，并持续沉淀论文阅读笔记、开源项目拆解与自己的改进思路。
 
-## 学习路线（5 个阶段 Notebook）
+- 当前分支：`learn`
 
-建议按顺序打开并运行以下 5 个 Jupyter Notebook（在 VS Code 或 Jupyter 中打开即可逐格运行）：
+---
 
-1. **[01_stage1_basics_and_mini_spire.ipynb](./01_stage1_basics_and_mini_spire.ipynb)**  
-   **阶段 1：Python 最小入门 + 迷你杀戮尖塔与强化学习热身**  
-   用《杀戮尖塔》的血量、手牌、怪物带你快速掌握够用的 Python 语法，并亲手跑通一个极简版文字爬塔战斗 + 强化学习初体验。
+## 目录结构
 
-2. **[02_stage2_headless_simulator_and_env.ipynb](./02_stage2_headless_simulator_and_env.ipynb)**  
-   **阶段 2：无头模拟器与标准强化学习接口（Gymnasium 风格）**  
-   理解为什么需要无头模拟器（Headless Host），学习 `reset()` / `step()` / `action_mask` 标准环境接口，以及如何对接 `SpireNet` / `slay-the-spire-2-emulator`。
+```text
+spire_ai_learning/
+├── README.md                          # 项目总览
+├── learning/                          # 学习与调研资料
+│   ├── README.md                      # 学习模块导航
+│   ├── notebooks/                     # 5 阶段零基础可运行实战 Notebook
+│   │   ├── 01_stage1_basics_and_mini_spire.ipynb
+│   │   ├── 02_stage2_headless_simulator_and_env.ipynb
+│   │   ├── 03_stage3_rl_brain_and_ppo_training.ipynb
+│   │   ├── 04_stage4_local_inference_server.ipynb
+│   │   ├── 05_stage5_in_game_mod_integration.ipynb
+│   │   ├── mini_spire_env.py
+│   │   └── ppo_model.py
+│   ├── papers/                        # 相关强化学习与杀戮尖塔 AI 论文整理
+│   │   └── README.md
+│   └── github_projects/               # 社区开源模拟器、RL 框架与实机 Mod 导航
+│       └── README.md
+└── idea/                              # 改进想法、实验记录与优化方向
+    ├── README.md
+    └── improvements_and_ideas.md
+```
 
-3. **[03_stage3_rl_brain_and_ppo_training.ipynb](./03_stage3_rl_brain_and_ppo_training.ipynb)**  
-   **阶段 3：设计 AI 大脑与 PPO 训练实战（AlphaDefect & SpireNet 核心原理）**  
-   深入理解状态编码（实体嵌入 + 计算后果）、Actor-Critic 双头神经网络、动作掩码（Action Masking）和 MaskablePPO 完整训练流程，并保存属于你的 `.pt` 模型权重。
+---
 
-4. **[04_stage4_local_inference_server.ipynb](./04_stage4_local_inference_server.ipynb)**  
-   **阶段 4：搭建本地推理服务与决策时搜索**  
-   区分训练与推理，动手实现 `AlphaDefect` 风格的决策时搜索（Rollout），并用 Python 启动一个零额外依赖的本地 HTTP 推理服务。
+## 快速开始
 
-5. **[05_stage5_in_game_mod_integration.ipynb](./05_stage5_in_game_mod_integration.ipynb)**  
-   **阶段 5：对接《杀戮尖塔 2》实机 Mod（SpireAdvisor & STS2MCP 原理）**  
-   拆解 C# / Godot Mod 的状态读取、JSON 通信协议、UI 高亮提示与自动出牌实现模板，以及完整的本地联调与进阶清单。
+### 1. 克隆项目
+```bash
+git clone https://github.com/GHh2203/spire_ai_learning.git
+cd spire_ai_learning
+```
 
-## 环境要求
+### 2. 环境准备
+- Python 3.10+
+- 安装基础依赖：
+  ```bash
+  pip install numpy torch matplotlib ipykernel
+  ```
 
-- Python 3.10+（本机已检测到 Python 3.12）
-- 核心依赖：`numpy`、`torch`、`matplotlib`（本机均已安装）
-- 如需在 VS Code 中直接运行 `.ipynb`，建议安装 VS Code 的 **Jupyter** 扩展，并选择本机 Python 环境（如需安装内核可执行 `pip install ipykernel`）。
+### 3. 按顺序运行 5 个实战 Notebook
+用 VS Code 或 Jupyter 打开 [`learning/notebooks/`](./learning/notebooks/)，按 `01` → `05` 顺序运行：
+
+1. **阶段 1**：[Python 最小入门 + 迷你杀戮尖塔与强化学习热身](./learning/notebooks/01_stage1_basics_and_mini_spire.ipynb)
+2. **阶段 2**：[无头模拟器与标准 RL 接口（Gymnasium 风格）](./learning/notebooks/02_stage2_headless_simulator_and_env.ipynb)
+3. **阶段 3**：[设计 AI 大脑与 MaskablePPO 训练实战](./learning/notebooks/03_stage3_rl_brain_and_ppo_training.ipynb)
+4. **阶段 4**：[搭建本地 HTTP 推理服务与决策时搜索](./learning/notebooks/04_stage4_local_inference_server.ipynb)
+5. **阶段 5**：[对接《杀戮尖塔 2》实机 C# Mod](./learning/notebooks/05_stage5_in_game_mod_integration.ipynb)
+
+---
+
+## 模块导航
+
+- 📚 **学习资料与源码拆解**：[`learning/`](./learning/README.md)
+  - 论文精读目录：[`learning/papers/`](./learning/papers/README.md)
+  - 开源项目清单：[`learning/github_projects/`](./learning/github_projects/README.md)
+- 💡 **改进想法与实验点子**：[`idea/`](./idea/README.md)

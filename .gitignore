@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# 模型权重与临时输出
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.log

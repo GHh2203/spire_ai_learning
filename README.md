@@ -35,7 +35,8 @@ spire_ai_learning/
     └── improvements_and_ideas.md
 └── v2_build/                          # 【自研 V2 架构手搭区】三层时空记忆 + 多流派锚点预训练
     ├── README.md
-    └── v2_01_static_knowledge_and_defect_sandbox.ipynb
+    ├── v2_01_static_knowledge_and_defect_sandbox.ipynb
+    └── v2_02_synergy_matrix_and_archetype_discovery.ipynb
 ```
 
 ---

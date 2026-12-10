@@ -18,7 +18,7 @@
 
 | 项目 | GitHub 地址 | 定位 | 学习重点 |
 | :--- | :--- | :--- | :--- |
-| **zhiyue/sts2-rl-agent** | https://github.com/zhiyue/sts2-rl-agent | 端到端基础框架 | 无头战斗模拟器 + Gymnasium 环境 + C# 桥接 Mod |
+| **zhiyue/sts2-rl-agent** | https://github.com/zhiyue/sts2-rl-agent | 纯 Python 577卡全局模拟器 | 577张真牌+290遗物+121怪+完整三幕全局模拟环境（✅ **已精简导入本仓库：[sts2-full-sim/](./sts2-full-sim/README.md)**，无需游戏 DLL 即可在 Mac/Linux/Win 直接训练！） |
 | **vvsuby/sts2-rl-agent** | https://github.com/vvsuby/sts2-rl-agent | BC + MaskablePPO 流水线 | 行为克隆（Behavior Cloning）冷启动 + PPO 微调解决稀疏奖励 |
 | **slay-the-spire-2-emulator** | https://github.com/Zamiell/slay-the-spire-2-emulator | .NET NativeAOT 高性能模拟器 | 通过 Python `ctypes` 进程内直接调用（`sts2_gym`），采样极快 |
 | **HalfVulpes/sts2ai** | https://github.com/HalfVulpes/sts2ai | 零搜索 RL + C# 推理 Mod | 失败驱动课程学习（Failure-driven restarts）、确定性回放 |

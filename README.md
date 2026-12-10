@@ -28,7 +28,8 @@ spire_ai_learning/
 │   │   └── README.md
 │   └── github_projects/               # 社区开源模拟器、RL 框架与实机 Mod 导航
 │       ├── README.md
-│       └── spire-advisor/             # SpireAdvisor 精简可复现源码（含 server/ mod/ vocab/ 及中文导读）
+│       ├── spire-advisor/             # SpireAdvisor 精简可复现源码（含 server/ mod/ vocab/）
+│       └── sts2-full-sim/             # 路线B：纯 Python 577卡完整三幕《杀戮尖塔2》全局模拟器 (零DLL依赖)
 └── idea/                              # 改进想法、实验记录与优化方向
     ├── README.md
     ├── 01_hierarchical_temporal_anchor_architecture.md
@@ -39,7 +40,8 @@ spire_ai_learning/
 │   ├── v2_02_synergy_matrix_and_archetype_discovery.ipynb
 │   ├── v2_03_dual_clock_gru_and_future_predictor.ipynb
 │   ├── v2_04_progressive_climb_and_advisor_export.ipynb
-│   └── v2_05_spireadvisor_architecture_benchmark.ipynb
+│   ├── v2_05_spireadvisor_architecture_benchmark.ipynb
+│   └── v2_06_route_b_full_sts2_simulator.ipynb
 └── spire_v2/                          # 【自研 V2 正式 Python 工程包】基于 SpireAdvisor 原生架构增强
     ├── __init__.py
     ├── enhanced_spirenet.py           # 核心：直接在原版 SpireNet 上零门控残差挂载双时钟GRU+未来预测+流派锚点

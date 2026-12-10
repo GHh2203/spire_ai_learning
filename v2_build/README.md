@@ -29,3 +29,7 @@
 5. **[v2_05_spireadvisor_architecture_benchmark.ipynb](./v2_05_spireadvisor_architecture_benchmark.ipynb)**（✅ 同架构硬核 Benchmark）
    - **直接在 `SpireAdvisor` 原版 `SpireNet` Entity Transformer 上挂载零门控残差增强（`EnhancedSpireNetV2`）**：100% 走原版 16 表二进制 `OBS Frame` → `parse_frame` → `Tokenizer` → `SpireNet` 流水线。
    - 验证初始化 `max_logit_diff == 0.0`（支持无损热加载官方 `.pt` 权重），并在完全相同的主干与 PPO 预算下与原版 `SpireNet` 正面跑分对比！
+
+6. **[v2_06_route_b_full_sts2_simulator.ipynb](./v2_06_route_b_full_sts2_simulator.ipynb)**（✅ 路线 B：577 卡完整《杀戮尖塔 2》全局模拟环境微调与评测）
+   - 基于精简导入的纯 Python 全局模拟器 [`../learning/github_projects/sts2-full-sim/`](../learning/github_projects/sts2-full-sim/)（577 张牌、290 遗物、121 怪、三幕全阶段 157 维动作空间），无需 `sts2.dll` 即可在本机 Mac 直接运行完整三幕爬塔。
+   - 演示从同一份预训练基线权重分叉微调：对比原版架构继续微调 vs 挂载 V2（自动语义库 + 多流派选牌锚点 + 快慢双时钟 GRU + 自监督未来预测头）微调后的盲测爬塔表现！

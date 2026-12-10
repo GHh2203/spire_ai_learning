@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "comment": "FOOL v0.114.0 rule-generated ban-melody plan (section 26): bans the 15 melody payoff & note-playing/repeating cards (text refers to Melody, or plays/repeats/counts note cards); keeps pure note cards (WAH_CHO, CHO_KI, WAH_KI, WAH_CHO_KI), arrow hybrid MELODIC_SHOT, and all pure Cho defense cards (CHO_FIRM, CHO_BARBS, CHO_READY).",
+ "character": "FOOL",
+ "plans": [
+  {
+   "id": 1,
+   "name": "no_melody",
+   "mode": "ban",
+   "weight": 1.0,
+   "mechanic_groups": ["melody"],
+   "exclude_groups": [],
+   "include_cards": ["WAH_SYMPHONY", "CHO_CHORUS", "KI_VERSE"],
+   "exclude_cards": ["MELODIC_SHOT"]
+  }
+ ]
+}

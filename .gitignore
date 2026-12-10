@@ -14,3 +14,20 @@ venv/
 *.ckpt
 *.onnx
 *.log
+
+# SpireHost / .NET 编译产物与本地提取的正版游戏文件（严禁提交 sts2.dll 等受版权保护文件）
+training_project/spirenet/host/game/
+training_project/spirenet/host/out/
+training_project/spirenet/host/dist/
+training_project/spirenet/runs/
+training_project/spirenet/checkpoints/
+training_project/spirenet/eval/results/
+training_project/runs/
+training_project/checkpoints/
+**/bin/
+**/obj/
+*.so
+*.pyd
+*.dll
+*.exe
+*.pdb

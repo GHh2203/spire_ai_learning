@@ -1,0 +1,13 @@
+# 镜像备份（主生效文件位于 training_project/spirenet/py/configs/hosts/windows_lowmem.toml）
+# 在 py/ 目录下运行 spire.train 或 spire.habit_eval 时，传入：
+#   --host-config configs/hosts/windows_lowmem.toml
+command = ["{repo}/host/out/bin/SpireHost/release/SpireHost.exe", "--serve"]
+vocab = "{repo}/host/out/bin/SpireHost/release/vocab/vocab.json"
+catalog = "{repo}/host/out/bin/SpireHost/release/vocab/catalog.json"
+
+[env]
+SPIREHOST_GAME_DIR = "{repo}/host/game"
+DOTNET_TC_QuickJit = "0"
+DOTNET_GCConserveMemory = "9"
+DOTNET_EnableDiagnostics = "0"
+DOTNET_PROCESSOR_COUNT = "2"

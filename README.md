@@ -15,26 +15,38 @@ spire_ai_learning/
 ├── README.md                          # 项目总览
 ├── learning/                          # 学习与调研资料
 │   ├── README.md                      # 学习模块导航
-│   ├── notebooks/                     # 5 阶段零基础可运行实战 Notebook
+│   ├── notebooks/                     # 7 阶段零基础可运行实战与真实源码解剖 Notebook
 │   │   ├── 01_stage1_basics_and_mini_spire.ipynb
 │   │   ├── 02_stage2_headless_simulator_and_env.ipynb
 │   │   ├── 03_stage3_rl_brain_and_ppo_training.ipynb
 │   │   ├── 04_stage4_local_inference_server.ipynb
 │   │   ├── 05_stage5_in_game_mod_integration.ipynb
 │   │   ├── 06_spirenet_real_code_xray.ipynb
+│   │   ├── 07_three_pillars_complete_anatomy.ipynb
 │   │   ├── mini_spire_env.py
 │   │   └── ppo_model.py
+│   ├── deep_dive/                     # 三大支柱（特征提取/神经网络/强化学习）全景词典与解剖图
+│   │   ├── 00_spirenet_three_pillars_bible.md
+│   │   └── three_pillars_anatomy.png
 │   ├── papers/                        # 相关强化学习与杀戮尖塔 AI 论文整理
 │   │   └── README.md
 │   └── github_projects/               # 社区开源模拟器、RL 框架与实机 Mod 导航
 │       ├── README.md
 │       ├── spire-advisor/             # SpireAdvisor 精简可复现源码（含 server/ mod/ vocab/）
 │       └── sts2-full-sim/             # 路线B：纯 Python 577卡完整三幕《杀戮尖塔2》全局模拟器 (零DLL依赖)
-└── idea/                              # 改进想法、实验记录与优化方向
-    ├── README.md
-    ├── 01_hierarchical_temporal_anchor_architecture.md
-    └── improvements_and_ideas.md
-└── v2_build/                          # 【自研 V2 架构手搭区】4 步完整可运行 Notebook
+├── idea/                              # 架构设计、99%+ 胜率路线图与多生态拓展方案
+│   ├── README.md
+│   ├── 01_hierarchical_temporal_anchor_architecture.md
+│   ├── 02_99_winrate_coop_and_open_mod_roadmap.md
+│   └── improvements_and_ideas.md
+├── training_project/                  # 【完整工业级训练与评测工程】SpireNet + SpireHost + 5070Ti 16GB 部署
+│   ├── README.md
+│   ├── spirenet/                      # 官方 SpireNet 训练引擎、.NET 9 SpireHost 无头宿主与 1000局盲测面板
+│   ├── configs/                       # Windows 低内存宿主配置 (140MB/进程) 与 5070Ti 单进程多线程训练配置
+│   ├── v2_trainer/                    # EnhancedSpireNetV2 冻结主干微调训练器与同种子配对 AB 盲测器
+│   ├── remote_deploy/                 # Windows 5070Ti 一键编译权重脚本与 Mac Tailscale SSH 远程编排脚本
+│   └── tests/                         # 训练工程与前沿拓展自动化集成测试
+├── v2_build/                          # 【自研 V2 架构手搭区】6 步完整可运行 Notebook
 │   ├── README.md
 │   ├── v2_01_static_knowledge_and_defect_sandbox.ipynb
 │   ├── v2_02_synergy_matrix_and_archetype_discovery.ipynb
@@ -50,6 +62,9 @@ spire_ai_learning/
     ├── temporal_network.py            # 层级 2 & 3：双时钟 GRU + 未来世界模型预测反哺网络
     ├── anchor_navigator.py            # 基于层数距离逐步放大的多流派锚点宏观导航器
     ├── advisor_adapter.py             # 直接读取 SpireAdvisor 真实二进制 OBS Frame 的双轨适配器
+    ├── combat_search.py               # 冲击 99%+ 胜率：确定性微求解器 + 隐信息信念重采样 CVaR 风险厌恶搜索
+    ├── coop_mappo_wrapper.py          # 2~4 人多人联机：自我中心座位对称编码 + 团队共享 51格 HL-Gauss 价值头
+    ├── open_vocab_mod_encoder.py      # 第三方 Mod 新角色零海训适配：开放词表组合机制投影器
     └── test_spire_v2.py               # 端到端自动化单元测试
 ```
 

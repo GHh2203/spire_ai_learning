@@ -1,0 +1,34 @@
+{
+ "version": 1,
+ "comment": "SILENT v0.114.0 catalog-mechanic plan definitions (resolved via discover_mechanic_groups)",
+ "character": "SILENT",
+ "plans": [
+  {
+   "id": 1,
+   "name": "poison",
+   "weight": 1.0,
+   "mechanic_groups": ["poison"],
+   "exclude_groups": [],
+   "include_cards": [],
+   "exclude_cards": []
+  },
+  {
+   "id": 2,
+   "name": "shiv",
+   "weight": 1.0,
+   "mechanic_groups": ["shiv"],
+   "exclude_groups": [],
+   "include_cards": [],
+   "exclude_cards": []
+  },
+  {
+   "id": 3,
+   "name": "sly",
+   "weight": 1.0,
+   "mechanic_groups": ["sly", "discard"],
+   "exclude_groups": [],
+   "include_cards": [],
+   "exclude_cards": []
+  }
+ ]
+}

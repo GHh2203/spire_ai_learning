@@ -1,0 +1,341 @@
+{
+ "release": "v2.1",
+ "game_version": "v0.114.0",
+ "sts2_sha256": "ddceb87905b6096deb7be975922e24a53992453675df26df545b1c46b1826c5d",
+ "note": "All six checkpoints are 19M-class EMA weights slimmed with py/scripts/slim_checkpoint.py (absolute paths stripped, EMA tensors bit-identical). On the paired dev+blind panel, Necrobinder is 1.75 pp below mainline (83.40%) and Fool is 2.40 pp below mainline (75.00%).",
+ "models": [
+  {
+   "file": "IRONCLAD-S49-v41954-ema.pt",
+   "bytes": 77827303,
+   "sha256": "7834cb9f99c75aaee9eb7b919f4fcf1b2ed443b529907e9d014df23ee33fc686",
+   "character": "IRONCLAD",
+   "run": "S49-ironclad-19m-kick-v01140",
+   "version": 41954,
+   "samples_seen": 3270076635,
+   "parameters": 19436140,
+   "reset_flags": 15131,
+   "model_config": {
+    "d_model": 384,
+    "n_layers": 8,
+    "n_heads": 8,
+    "d_ff": 1536,
+    "d_id": 96,
+    "d_cond": 64,
+    "d_static": 128,
+    "init_std": 0.02,
+    "id_dropout": 0.0,
+    "seat_symmetry": true,
+    "value_bins": 51,
+    "value_vmin": -0.5,
+    "value_vmax": 2.5,
+    "value_sigma": 0.05,
+    "relic_mech": true,
+    "class_mech": true,
+    "tactical_mech": true,
+    "plan_slots": 1,
+    "structured_obs": true,
+    "public_inputs_v2": true
+   },
+   "vocab_hash": "0x82D83FD5",
+   "catalog_hash": "0x94BE17D6",
+   "evaluation": {
+    "ascension": 10,
+    "mode": "standard A10, greedy, EMA weights, no search",
+    "runs": [
+     {
+      "panel": "eval/panels/IRONCLAD-a10-dev1000.json",
+      "games": 1000,
+      "wins": 861
+     },
+     {
+      "panel": "eval/panels/IRONCLAD-a10-blind1000.json",
+      "games": 1000,
+      "wins": 891
+     }
+    ],
+    "games": 2000,
+    "wins": 1752,
+    "win_rate": 0.876,
+    "wilson95": [
+     0.8608,
+     0.8897
+    ]
+   }
+  },
+  {
+   "file": "SILENT-S35v3-v133333-ema.pt",
+   "bytes": 73861373,
+   "sha256": "b3b7951fce2e4c98fad5dbe3165e62cd116ed1bb883838f62853fc3ed594c3dc",
+   "character": "SILENT",
+   "run": "S35v3-silent-hlgauss-wide-mech-v01140",
+   "version": 133333,
+   "samples_seen": 10392756873,
+   "parameters": 18450156,
+   "reset_flags": 795,
+   "model_config": {
+    "d_model": 384,
+    "n_layers": 8,
+    "n_heads": 8,
+    "d_ff": 1536,
+    "d_id": 96,
+    "d_cond": 64,
+    "d_static": 128,
+    "init_std": 0.02,
+    "id_dropout": 0.0,
+    "seat_symmetry": true,
+    "value_bins": 51,
+    "value_vmin": -0.5,
+    "value_vmax": 2.5,
+    "value_sigma": 0.05,
+    "relic_mech": true,
+    "class_mech": true,
+    "tactical_mech": true
+   },
+   "vocab_hash": "0x82D83FD5",
+   "catalog_hash": "0x94BE17D6",
+   "evaluation": {
+    "ascension": 10,
+    "mode": "standard A10, greedy, EMA weights, no search",
+    "runs": [
+     {
+      "panel": "independent-10000",
+      "games": 10000,
+      "wins": 8986
+     }
+    ],
+    "games": 10000,
+    "wins": 8986,
+    "win_rate": 0.8986,
+    "wilson95": [
+     0.8925,
+     0.9044
+    ]
+   }
+  },
+  {
+   "file": "DEFECT-S48-v31332-ema.pt",
+   "bytes": 76161175,
+   "sha256": "2d01ed05a3e529097b34e0dc906e9ce9b97beb3f5f1f783fbfcf468b24be774f",
+   "character": "DEFECT",
+   "run": "S48-lr15e5-from-h24-v01140",
+   "version": 31332,
+   "samples_seen": 2442180400,
+   "parameters": 19022988,
+   "reset_flags": 6939,
+   "model_config": {
+    "d_model": 384,
+    "n_layers": 8,
+    "n_heads": 8,
+    "d_ff": 1536,
+    "d_id": 96,
+    "d_cond": 64,
+    "d_static": 128,
+    "init_std": 0.02,
+    "id_dropout": 0.0,
+    "seat_symmetry": true,
+    "value_bins": 51,
+    "value_vmin": -0.5,
+    "value_vmax": 2.5,
+    "value_sigma": 0.05,
+    "relic_mech": true,
+    "class_mech": true,
+    "tactical_mech": true,
+    "structured_obs": true
+   },
+   "vocab_hash": "0x82D83FD5",
+   "catalog_hash": "0x94BE17D6",
+   "evaluation": {
+    "ascension": 10,
+    "mode": "standard A10, greedy, EMA weights, no search",
+    "runs": [
+     {
+      "panel": "eval/panels/DEFECT-a10-dev1000.json",
+      "games": 1000,
+      "wins": 903
+     },
+     {
+      "panel": "eval/panels/DEFECT-a10-blind1000.json",
+      "games": 1000,
+      "wins": 905
+     }
+    ],
+    "games": 2000,
+    "wins": 1808,
+    "win_rate": 0.904,
+    "wilson95": [
+     0.8903,
+     0.9161
+    ]
+   }
+  },
+  {
+   "file": "REGENT-S58-v8515-ema.pt",
+   "bytes": 77844214,
+   "sha256": "9df4b0e869a022458eb61ce163fbf0227a0f36a7cff7135e5fb6c4188a4841f2",
+   "character": "REGENT",
+   "run": "S58-regent-19m-kick-v01140",
+   "version": 8515,
+   "samples_seen": 663700669,
+   "parameters": 19440812,
+   "reset_flags": 15131,
+   "model_config": {
+    "d_model": 384,
+    "n_layers": 8,
+    "n_heads": 8,
+    "d_ff": 1536,
+    "d_id": 96,
+    "d_cond": 64,
+    "d_static": 128,
+    "init_std": 0.02,
+    "id_dropout": 0.0,
+    "seat_symmetry": true,
+    "value_bins": 51,
+    "value_vmin": -0.5,
+    "value_vmax": 2.5,
+    "value_sigma": 0.05,
+    "relic_mech": true,
+    "class_mech": true,
+    "tactical_mech": true,
+    "structured_obs": true,
+    "public_inputs_v2": true,
+    "random_ban_input": true
+   },
+   "vocab_hash": "0x82D83FD5",
+   "catalog_hash": "0x94BE17D6",
+   "evaluation": {
+    "ascension": 10,
+    "mode": "standard A10, greedy, EMA weights, no search",
+    "runs": [
+     {
+      "panel": "eval/panels/REGENT-a10-dev1000.json",
+      "games": 1000,
+      "wins": 868
+     }
+    ],
+    "games": 1000,
+    "wins": 868,
+    "win_rate": 0.868,
+    "wilson95": [
+     0.8456,
+     0.8876
+    ]
+   }
+  },
+  {
+   "file": "NECROBINDER-S50-v43692-ema.pt",
+   "bytes": 77819738,
+   "sha256": "6bc382f55902d4c4441d21909ce89d819ee787d1d82b4f337d38f704f41ab0f1",
+   "character": "NECROBINDER",
+   "run": "S50-necro-19m-kick-v01140",
+   "version": 43692,
+   "samples_seen": 3405556042,
+   "parameters": 19434476,
+   "reset_flags": 15131,
+   "model_config": {
+    "d_model": 384,
+    "n_layers": 8,
+    "n_heads": 8,
+    "d_ff": 1536,
+    "d_id": 96,
+    "d_cond": 64,
+    "d_static": 128,
+    "init_std": 0.02,
+    "id_dropout": 0.0,
+    "seat_symmetry": true,
+    "value_bins": 51,
+    "value_vmin": -0.5,
+    "value_vmax": 2.5,
+    "value_sigma": 0.05,
+    "relic_mech": true,
+    "class_mech": true,
+    "tactical_mech": true,
+    "structured_obs": true,
+    "public_inputs_v2": true
+   },
+   "vocab_hash": "0x82D83FD5",
+   "catalog_hash": "0x94BE17D6",
+   "evaluation": {
+    "ascension": 10,
+    "mode": "standard A10, greedy, EMA weights, no search",
+    "runs": [
+     {
+      "panel": "eval/panels/NECROBINDER-a10-dev1000.json",
+      "games": 1000,
+      "wins": 828
+     },
+     {
+      "panel": "eval/panels/NECROBINDER-a10-blind1000.json",
+      "games": 1000,
+      "wins": 805
+     }
+    ],
+    "games": 2000,
+    "wins": 1633,
+    "win_rate": 0.8165,
+    "wilson95": [
+     0.7989,
+     0.8329
+    ]
+   }
+  },
+  {
+   "file": "FOOL-S44f-v186154-ema.pt",
+   "bytes": 77977299,
+   "sha256": "c699cea2f6c8295ec1e2ce4eda685dfe451401ed8de6cf99e8e34c941f04a380",
+   "character": "FOOL",
+   "run": "S44f-fool-4gpu-v01140",
+   "version": 186154,
+   "samples_seen": 14509512006,
+   "parameters": 19473388,
+   "reset_flags": 15131,
+   "model_config": {
+    "d_model": 384,
+    "n_layers": 8,
+    "n_heads": 8,
+    "d_ff": 1536,
+    "d_id": 96,
+    "d_cond": 64,
+    "d_static": 128,
+    "init_std": 0.02,
+    "id_dropout": 0.0,
+    "seat_symmetry": true,
+    "value_bins": 51,
+    "value_vmin": -0.5,
+    "value_vmax": 2.5,
+    "value_sigma": 0.05,
+    "relic_mech": true,
+    "class_mech": true,
+    "tactical_mech": true,
+    "plan_slots": 1,
+    "structured_obs": true,
+    "public_inputs_v2": true,
+    "fool_mech": true
+   },
+   "vocab_hash": "0x82D83FD5",
+   "catalog_hash": "0x94BE17D6",
+   "evaluation": {
+    "ascension": 10,
+    "mode": "standard A10, greedy, EMA weights, no search",
+    "runs": [
+     {
+      "panel": "eval/panels/FOOL-a10-dev1000.json",
+      "games": 1000,
+      "wins": 718
+     },
+     {
+      "panel": "eval/panels/FOOL-a10-blind1000.json",
+      "games": 1000,
+      "wins": 734
+     }
+    ],
+    "games": 2000,
+    "wins": 1452,
+    "win_rate": 0.726,
+    "wilson95": [
+     0.706,
+     0.7451
+    ]
+   }
+  }
+ ]
+}

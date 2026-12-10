@@ -1,0 +1,34 @@
+{
+ "version": 1,
+ "comment": "FOOL v0.114.0 catalog-mechanic plan definitions (resolved via discover_mechanic_groups)",
+ "character": "FOOL",
+ "plans": [
+  {
+   "id": 1,
+   "name": "arrow",
+   "weight": 1.0,
+   "mechanic_groups": ["arrow", "shoot", "impal", "aim", "dislodge", "shot"],
+   "exclude_groups": [],
+   "include_cards": ["EXPLOSIVE_ARROWS"],
+   "exclude_cards": []
+  },
+  {
+   "id": 2,
+   "name": "melody",
+   "weight": 1.0,
+   "mechanic_groups": ["melody", "wah", "cho", "ki"],
+   "exclude_groups": [],
+   "include_cards": [],
+   "exclude_cards": []
+  },
+  {
+   "id": 3,
+   "name": "sadness",
+   "weight": 0.5,
+   "mechanic_groups": ["sadness", "joy"],
+   "exclude_groups": [],
+   "include_cards": [],
+   "exclude_cards": []
+  }
+ ]
+}

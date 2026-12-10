@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "comment": "SILENT v0.114.0 ban-conditioned plan (section 19): bans taking the 13 catalog-discovered Poison cards at CARD_REWARD and SHOP",
+ "character": "SILENT",
+ "plans": [
+  {
+   "id": 1,
+   "name": "no_poison",
+   "mode": "ban",
+   "weight": 1.0,
+   "mechanic_groups": ["poison"],
+   "exclude_groups": [],
+   "include_cards": [],
+   "exclude_cards": []
+  }
+ ]
+}

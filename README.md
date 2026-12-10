@@ -31,7 +31,11 @@ spire_ai_learning/
 │       └── spire-advisor/             # SpireAdvisor 精简可复现源码（含 server/ mod/ vocab/ 及中文导读）
 └── idea/                              # 改进想法、实验记录与优化方向
     ├── README.md
+    ├── 01_hierarchical_temporal_anchor_architecture.md
     └── improvements_and_ideas.md
+└── v2_build/                          # 【自研 V2 架构手搭区】三层时空记忆 + 多流派锚点预训练
+    ├── README.md
+    └── v2_01_static_knowledge_and_defect_sandbox.ipynb
 ```
 
 ---
@@ -69,3 +73,4 @@ cd spire_ai_learning
   - 论文精读目录：[`learning/papers/`](./learning/papers/README.md)
   - 开源项目清单：[`learning/github_projects/`](./learning/github_projects/README.md)
 - 💡 **改进想法与实验点子**：[`idea/`](./idea/README.md)
+- 🚀 **自研 SpireAgent V2 手搭实战区（故障机器人多流派 + 三层时空架构）**：[`v2_build/`](./v2_build/README.md)

@@ -43,8 +43,9 @@ spire_ai_learning/
 │   ├── README.md
 │   ├── spirenet/                      # 官方 SpireNet 训练引擎、.NET 9 SpireHost 无头宿主与 1000局盲测面板
 │   ├── configs/                       # Windows 低内存宿主配置 (140MB/进程) 与 5070Ti 单进程多线程训练配置
-│   ├── v2_trainer/                    # EnhancedSpireNetV2 冻结主干微调训练器与同种子配对 AB 盲测器
-│   ├── remote_deploy/                 # Windows 5070Ti 一键编译权重脚本与 Mac Tailscale SSH 远程编排脚本
+│   ├── v2_trainer/                    # 官方 19M 权重 GPU 实测、冻结主干微调器、577卡全局微调器与配对 AB 盲测器
+│   ├── remote_deploy/                 # Windows/WSL2 5070Ti 一键部署脚本与 Mac Tailscale SSH 远程编排脚本
+│   ├── results_5070ti/                # RTX 5070 Ti Laptop GPU 实机回传微调报告与 200 局盲测对比图
 │   └── tests/                         # 训练工程与前沿拓展自动化集成测试
 ├── v2_build/                          # 【自研 V2 架构手搭区】6 步完整可运行 Notebook
 │   ├── README.md
@@ -94,13 +95,17 @@ cd spire_ai_learning
 4. **阶段 4**：[搭建本地 HTTP 推理服务与决策时搜索](./learning/notebooks/04_stage4_local_inference_server.ipynb)
 5. **阶段 5**：[对接《杀戮尖塔 2》实机 C# Mod](./learning/notebooks/05_stage5_in_game_mod_integration.ipynb)
 6. **阶段 6（真实源码显微镜）**：[把 SpireAdvisor / SpireNet 彻底拆开看真张量、Embedding、Transformer 注意力图与单步 PPO 更新](./learning/notebooks/06_spirenet_real_code_xray.ipynb)
+7. **阶段 7（三大支柱全景解剖）**：[特征提取 · 神经网络 · 强化学习 30 大核心专有名词与真张量互动解剖](./learning/notebooks/07_three_pillars_complete_anatomy.ipynb)（配套百科手册：[00_spirenet_three_pillars_bible.md](./learning/deep_dive/00_spirenet_three_pillars_bible.md)）
 
 ---
 
 ## 模块导航
 
-- 📚 **学习资料与源码拆解**：[`learning/`](./learning/README.md)
+- 🏋️ **工业级训练、盲测与 RTX 5070 Ti (16GB) 远程部署工程**：[`training_project/`](./training_project/README.md)
+- 📚 **学习资料与三大支柱源码拆解**：[`learning/`](./learning/README.md)
+  - 三大支柱全景专有名词手册：[`learning/deep_dive/00_spirenet_three_pillars_bible.md`](./learning/deep_dive/00_spirenet_three_pillars_bible.md)
   - 论文精读目录：[`learning/papers/`](./learning/papers/README.md)
   - 开源项目清单：[`learning/github_projects/`](./learning/github_projects/README.md)
-- 💡 **改进想法与实验点子**：[`idea/`](./idea/README.md)
+- 💡 **改进想法与 99%+ 胜率 / 多人 Co-op / 第三方 Mod 角色拓展路线图**：[`idea/`](./idea/README.md)（详见 [`02_99_winrate_coop_and_open_mod_roadmap.md`](./idea/02_99_winrate_coop_and_open_mod_roadmap.md)）
 - 🚀 **自研 SpireAgent V2 手搭实战区（故障机器人多流派 + 三层时空架构）**：[`v2_build/`](./v2_build/README.md)
+- 🧠 **自研 `spire_v2` Python 工程包（含 CVaR 搜索、座位对称 MAPPO 与开放词表机制投影器）**：[`spire_v2/`](./spire_v2/)

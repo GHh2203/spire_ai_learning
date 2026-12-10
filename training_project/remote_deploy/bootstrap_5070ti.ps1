@@ -53,19 +53,22 @@ if (-not $GameDir -or -not (Test-Path (Join-Path $GameDir "SlayTheSpire2.pck")))
 }
 Write-Host "找到游戏目录: $GameDir" -ForegroundColor Green
 
-Write-Host "=== [3/5] 配置 Python 虚拟环境 + PyTorch CUDA 12.8 (Blackwell 5070 Ti 专用) ===" -ForegroundColor Cyan
+Write-Host "=== [3/5] 配置 Python 虚拟环境 + PyTorch CUDA 13.0 (Blackwell 5070 Ti sm_120 实测验证版) ===" -ForegroundColor Cyan
 $VenvDir = Join-Path $RepoRoot ".venv"
 if (-not (Test-Path (Join-Path $VenvDir "Scripts\python.exe"))) {
     python -m venv $VenvDir
 }
 $PyExe = Join-Path $VenvDir "Scripts\python.exe"
-$PipExe = Join-Path $VenvDir "Scripts\pip.exe"
 
-& $PipExe install --upgrade pip
-& $PipExe install torch numpy pytest --index-url https://download.pytorch.org/whl/cu128
+& $PyExe -m pip install numpy pytest matplotlib -i https://mirrors.aliyun.com/pypi/simple/
+& $PyExe -m pip install "torch>=2.12" --index-url https://mirrors.nju.edu.cn/pytorch/whl/cu130/ --extra-index-url https://mirrors.aliyun.com/pypi/simple/
 & $PyExe -c "import torch; print('PyTorch:', torch.__version__, 'CUDA available:', torch.cuda.is_available(), 'Device:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU')"
 
 Write-Host "=== [4/5] 编译 .NET 9 SpireHost 无头游戏宿主 ===" -ForegroundColor Cyan
+$LocalDotnet = Join-Path $RepoRoot ".dotnet9"
+if (Test-Path (Join-Path $LocalDotnet "dotnet.exe")) {
+    $env:PATH = "$LocalDotnet;$env:PATH"
+}
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
     throw "未检测到 dotnet 命令，请先运行: winget install Microsoft.DotNet.SDK.9"
 }

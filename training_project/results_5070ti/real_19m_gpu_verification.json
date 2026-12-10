@@ -1,0 +1,268 @@
+{
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+  "gpu_capability": [
+    12,
+    0
+  ],
+  "torch_version": "2.14.1+cu130",
+  "checkpoint_file": "DEFECT-S48-v31332-ema.pt",
+  "checkpoint_sha256": "2d01ed05a3e529097b34e0dc906e9ce9b97beb3f5f1f783fbfcf468b24be774f",
+  "checkpoint_version": 31332,
+  "load_time_s": 1.37,
+  "backbone_params": 19022988,
+  "trainable_v2_adapter_params": 144744,
+  "total_params": 19167732,
+  "trainable_ratio_pct": 0.7551,
+  "step0_max_logit_diff": 0.0,
+  "step0_max_value_diff": 0.0,
+  "bf16_batch16_latency_ms": 42.683,
+  "bf16_throughput_decisions_per_sec": 374.9,
+  "peak_vram_mb": 179.94,
+  "ft_updates": 40,
+  "ft_elapsed_s": 269.6,
+  "future_mse_first": 0.24327,
+  "future_mse_last": 0.12028,
+  "loss_curve": [
+    {
+      "update": 1,
+      "pi_loss": -0.0,
+      "vf_loss": 0.10897,
+      "future_mse": 0.24327
+    },
+    {
+      "update": 2,
+      "pi_loss": -0.0,
+      "vf_loss": 0.14152,
+      "future_mse": 0.2114
+    },
+    {
+      "update": 3,
+      "pi_loss": 0.0,
+      "vf_loss": 0.05935,
+      "future_mse": 0.18072
+    },
+    {
+      "update": 4,
+      "pi_loss": 0.0,
+      "vf_loss": 0.13579,
+      "future_mse": 0.19205
+    },
+    {
+      "update": 5,
+      "pi_loss": 0.0,
+      "vf_loss": 0.09165,
+      "future_mse": 0.169
+    },
+    {
+      "update": 6,
+      "pi_loss": -0.0,
+      "vf_loss": 0.03392,
+      "future_mse": 0.15139
+    },
+    {
+      "update": 7,
+      "pi_loss": 0.0,
+      "vf_loss": 0.09203,
+      "future_mse": 0.14819
+    },
+    {
+      "update": 8,
+      "pi_loss": 0.0,
+      "vf_loss": 0.08646,
+      "future_mse": 0.12665
+    },
+    {
+      "update": 9,
+      "pi_loss": 0.0,
+      "vf_loss": 0.14188,
+      "future_mse": 0.16784
+    },
+    {
+      "update": 10,
+      "pi_loss": 0.0,
+      "vf_loss": 0.16839,
+      "future_mse": 0.12519
+    },
+    {
+      "update": 11,
+      "pi_loss": -0.0,
+      "vf_loss": 0.09717,
+      "future_mse": 0.1132
+    },
+    {
+      "update": 12,
+      "pi_loss": 0.0,
+      "vf_loss": 0.05111,
+      "future_mse": 0.08454
+    },
+    {
+      "update": 13,
+      "pi_loss": 0.0,
+      "vf_loss": 0.13871,
+      "future_mse": 0.09734
+    },
+    {
+      "update": 14,
+      "pi_loss": -0.0,
+      "vf_loss": 0.05526,
+      "future_mse": 0.10106
+    },
+    {
+      "update": 15,
+      "pi_loss": 0.0,
+      "vf_loss": 0.11495,
+      "future_mse": 0.09571
+    },
+    {
+      "update": 16,
+      "pi_loss": 0.0,
+      "vf_loss": 0.10099,
+      "future_mse": 0.09833
+    },
+    {
+      "update": 17,
+      "pi_loss": -0.0,
+      "vf_loss": 0.06744,
+      "future_mse": 0.17121
+    },
+    {
+      "update": 18,
+      "pi_loss": -0.0,
+      "vf_loss": 0.16226,
+      "future_mse": 0.11317
+    },
+    {
+      "update": 19,
+      "pi_loss": 0.0,
+      "vf_loss": 0.08899,
+      "future_mse": 0.09716
+    },
+    {
+      "update": 20,
+      "pi_loss": 0.0,
+      "vf_loss": 0.15456,
+      "future_mse": 0.07328
+    },
+    {
+      "update": 21,
+      "pi_loss": 0.0,
+      "vf_loss": 0.07612,
+      "future_mse": 0.08195
+    },
+    {
+      "update": 22,
+      "pi_loss": -0.0,
+      "vf_loss": 0.1439,
+      "future_mse": 0.071
+    },
+    {
+      "update": 23,
+      "pi_loss": 0.0,
+      "vf_loss": 0.19129,
+      "future_mse": 0.06467
+    },
+    {
+      "update": 24,
+      "pi_loss": 0.0,
+      "vf_loss": 0.08736,
+      "future_mse": 0.09172
+    },
+    {
+      "update": 25,
+      "pi_loss": 0.0,
+      "vf_loss": 0.11088,
+      "future_mse": 0.0688
+    },
+    {
+      "update": 26,
+      "pi_loss": 0.0,
+      "vf_loss": 0.0931,
+      "future_mse": 0.08765
+    },
+    {
+      "update": 27,
+      "pi_loss": -0.0,
+      "vf_loss": 0.06947,
+      "future_mse": 0.07259
+    },
+    {
+      "update": 28,
+      "pi_loss": -0.0,
+      "vf_loss": 0.06616,
+      "future_mse": 0.08105
+    },
+    {
+      "update": 29,
+      "pi_loss": 0.0,
+      "vf_loss": 0.13662,
+      "future_mse": 0.06391
+    },
+    {
+      "update": 30,
+      "pi_loss": 0.0,
+      "vf_loss": 0.09904,
+      "future_mse": 0.07163
+    },
+    {
+      "update": 31,
+      "pi_loss": 0.0,
+      "vf_loss": 0.1651,
+      "future_mse": 0.07911
+    },
+    {
+      "update": 32,
+      "pi_loss": 0.0,
+      "vf_loss": 0.08225,
+      "future_mse": 0.08739
+    },
+    {
+      "update": 33,
+      "pi_loss": -0.0,
+      "vf_loss": 0.09254,
+      "future_mse": 0.06064
+    },
+    {
+      "update": 34,
+      "pi_loss": -0.0,
+      "vf_loss": 0.09048,
+      "future_mse": 0.08882
+    },
+    {
+      "update": 35,
+      "pi_loss": 0.0,
+      "vf_loss": 0.09593,
+      "future_mse": 0.17632
+    },
+    {
+      "update": 36,
+      "pi_loss": 0.0,
+      "vf_loss": 0.10224,
+      "future_mse": 0.11351
+    },
+    {
+      "update": 37,
+      "pi_loss": -0.0,
+      "vf_loss": 0.07312,
+      "future_mse": 0.08922
+    },
+    {
+      "update": 38,
+      "pi_loss": 0.0,
+      "vf_loss": 0.09792,
+      "future_mse": 0.04377
+    },
+    {
+      "update": 39,
+      "pi_loss": 0.0,
+      "vf_loss": 0.07142,
+      "future_mse": 0.09596
+    },
+    {
+      "update": 40,
+      "pi_loss": -0.0,
+      "vf_loss": 0.08051,
+      "future_mse": 0.12028
+    }
+  ]
+}

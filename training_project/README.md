@@ -12,6 +12,10 @@
 - `v2_trainer/`：
   - `finetune_enhanced_v2.py`：支持 `--freeze-backbone`、第 0 步逐比特零误差自检（`max_logit_diff == 0.0`）、`MaskablePPO` + 未来世界模型联合更新，以及 `--fake` 无 DLL 纯 Python 冒烟验证。
   - `ab_panel_eval.py`：在同一套官方盲测种子面板上配对评估 **原版 `SpireNet`** vs **`EnhancedSpireNetV2`**，输出 Wilson 95% 置信区间、McNemar 精确检验 `p` 值与分幕败因统计。
+  - `gpu_real_checkpoint_benchmark.py`：在 `RTX 5070 Ti` 真实 GPU 上加载官方 `DEFECT-S48-v31332-ema.pt`（`19.02M` 参数），实测 `bf16` 吞吐延迟、显存峰值、零初始化等价性以及 `EnhancedSpireNetV2` 冻结主干微调收敛。
+  - `train_route_b_5070ti_gpu.py`：在 `RTX 5070 Ti` 上执行 `577` 卡真实词表三幕全局模拟环境 `STS2RunEnv` 的同起点预训练、基线继续微调 vs `FullSimSpireV2Net` 微调对比，以及 `200` 局盲测评估。
 - `remote_deploy/`：
-  - `bootstrap_5070ti.ps1`：Windows 笔记本本地一键找 Steam `sts2.dll`、装 CUDA 12.8 PyTorch、五步编译 `SpireHost.exe` 并下载校验官方 `.pt` 权重。
-  - `ssh_control.sh`：Mac 端通过 Tailscale (`高寒@100.87.184.48`) 一键远程体检、部署、盲测与后台训练编排。
+  - `bootstrap_5070ti.ps1`：Windows 端自动检测 Steam `sts2.dll`、安装 `.NET 9 SDK`、五步编译 `SpireHost.exe` 并校验官方 `.pt` 权重 SHA-256。
+  - `bootstrap_wsl2_5070ti.sh`：针对 Blackwell `RTX 5070 Ti Laptop GPU`（`GB205` / `sm_120`）在 WSL2 Ubuntu 中配置原生 `torch+cu130` GPU 虚拟环境（同时原生支持 Linux `fork(2)` 以运行 `ExIt` 搜索教师）。
+  - `ssh_control.sh`：Mac 端通过 Tailscale (`高寒@100.87.184.48`) 一键远程体检 (`check`)、免外网高速同步 (`sync-bundle`)、真实权重 GPU 实测 (`verify-gpu`)、200 局微调对比 (`train-route-b`) 与无头宿主训练 (`train-v2` / `train-official-ppo`)。
+- `results_5070ti/`：从 `RTX 5070 Ti Laptop GPU` 实机回传的真实权重微调报告与 200 局盲测对比图表。

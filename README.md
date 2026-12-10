@@ -33,11 +33,20 @@ spire_ai_learning/
     ├── README.md
     ├── 01_hierarchical_temporal_anchor_architecture.md
     └── improvements_and_ideas.md
-└── v2_build/                          # 【自研 V2 架构手搭区】三层时空记忆 + 多流派锚点预训练
-    ├── README.md
-    ├── v2_01_static_knowledge_and_defect_sandbox.ipynb
-    ├── v2_02_synergy_matrix_and_archetype_discovery.ipynb
-    └── v2_03_dual_clock_gru_and_future_predictor.ipynb
+└── v2_build/                          # 【自研 V2 架构手搭区】4 步完整可运行 Notebook
+│   ├── README.md
+│   ├── v2_01_static_knowledge_and_defect_sandbox.ipynb
+│   ├── v2_02_synergy_matrix_and_archetype_discovery.ipynb
+│   ├── v2_03_dual_clock_gru_and_future_predictor.ipynb
+│   └── v2_04_progressive_climb_and_advisor_export.ipynb
+└── spire_v2/                          # 【自研 V2 正式 Python 工程包】兼容 SpireAdvisor 真实二进制协议
+    ├── __init__.py
+    ├── knowledge_bank.py              # 层级 1：零硬编码 catalog.json 自动语义 SVD 知识库
+    ├── synergy_discoverer.py          # 二阶 Shapley 协同增益矩阵 + 谱聚类自动流派发现器
+    ├── temporal_network.py            # 层级 2 & 3：双时钟 GRU + 未来世界模型预测反哺网络
+    ├── anchor_navigator.py            # 基于层数距离逐步放大的多流派锚点宏观导航器
+    ├── advisor_adapter.py             # 直接读取 SpireAdvisor 真实二进制 OBS Frame 的双轨适配器
+    └── test_spire_v2.py               # 端到端自动化单元测试
 ```
 
 ---

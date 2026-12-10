@@ -2,8 +2,8 @@
  "run_name": "laptop-5070ti-defect-v2-adapter-ft",
  "character": "DEFECT",
  "ascension": 10,
- "base_checkpoint": "../checkpoints/DEFECT-S48-v31332-ema.pt",
- "host_config": "../spirenet/py/configs/hosts/windows_lowmem.toml",
+ "base_checkpoint": "training_project/checkpoints/DEFECT-S48-v31332-ema.pt",
+ "host_config": "training_project/spirenet/py/configs/hosts/windows_lowmem.toml",
  "freeze_backbone": true,
  "device": "cuda",
  "bf16": true,
@@ -21,5 +21,5 @@
  "ema_decay": 0.995,
  "max_updates": 200,
  "checkpoint_every": 20,
- "output_dir": "../runs/defect_v2_adapter_ft"
+ "output_dir": "training_project/runs/defect_v2_adapter_ft"
 }

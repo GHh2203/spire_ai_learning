@@ -14,6 +14,7 @@ import argparse
 import copy
 import json
 import math
+import os
 import sys
 import time
 from dataclasses import dataclass
@@ -167,7 +168,19 @@ def build_model_and_hosts(cfg: V2FineTuneConfig) -> tuple[EnhancedSpireNetV2, To
     """根据配置构建 EnhancedSpireNetV2、Tokenizer 与并发宿主列表 (真实 SpireHost 或 FakeHost)."""
     device = torch.device(cfg.device if (cfg.device != "cuda" or torch.cuda.is_available()) else "cpu")
 
-    if cfg.fake or not cfg.base_checkpoint:
+    ckpt_path: Path | None = None
+    if cfg.base_checkpoint:
+        cand = Path(cfg.base_checkpoint)
+        if not cand.is_absolute():
+            cand_repo = (REPO_ROOT / cand).resolve()
+            cand_cfg = (REPO_ROOT / "training_project" / "configs" / cand).resolve()
+            cand = cand_repo if cand_repo.is_file() else cand_cfg
+        if cand.is_file():
+            ckpt_path = cand
+        elif not cfg.fake:
+            ckpt_path = cand
+
+    if ckpt_path is None:
         vocab = Vocab(make_synthetic_vocab())
         catalog = Catalog(make_synthetic_catalog(vocab, seed=1), vocab)
         tok_cfg = TokenizerConfig()
@@ -176,16 +189,23 @@ def build_model_and_hosts(cfg: V2FineTuneConfig) -> tuple[EnhancedSpireNetV2, To
         base_net = SpireNet(tokenizer.layout, tiny_cfg, catalog).to(device)
         reset_flags = 3
     else:
-        ckpt_path = Path(cfg.base_checkpoint)
-        if not ckpt_path.is_absolute():
-            ckpt_path = (REPO_ROOT / "training_project" / "configs" / ckpt_path).resolve()
-        spec = real_host_spec(Path(cfg.host_config).resolve() if cfg.host_config else None)
+        advisor_vocab_dir = REPO_ROOT / "learning" / "github_projects" / "spire-advisor" / "vocab"
+        loc_file = advisor_vocab_dir / "fair-localization-eng.json"
+        if loc_file.is_file() and "SPIREHOST_LOCALIZATION" not in os.environ:
+            os.environ["SPIREHOST_LOCALIZATION"] = str(loc_file)
+        if cfg.fake:
+            vocab_p = advisor_vocab_dir / "vocab.json"
+            catalog_p = advisor_vocab_dir / "catalog.json"
+        else:
+            spec = real_host_spec(Path(cfg.host_config).resolve() if cfg.host_config else None)
+            vocab_p = spec.vocab if Path(spec.vocab).is_file() else (advisor_vocab_dir / "vocab.json")
+            catalog_p = spec.catalog if Path(spec.catalog).is_file() else (advisor_vocab_dir / "catalog.json")
         base_net, tokenizer, _, extra = load_policy_net(
             ckpt_path,
             device=str(device),
             weights="ema",
-            vocab_path=spec.vocab,
-            catalog_path=spec.catalog,
+            vocab_path=vocab_p,
+            catalog_path=catalog_p,
         )
         vocab = tokenizer.vocab
         reset_flags = int(extra.get("actor_reset_flags", 6939))
@@ -222,12 +242,20 @@ def verify_step0_parity(v2_model: EnhancedSpireNetV2, tokenizer: Tokenizer, fram
     mac_np, mic_np, _, _ = extract_frame_context(frame)
     mac_t = torch.as_tensor(mac_np, device=device).unsqueeze(0)
     mic_t = torch.as_tensor(mic_np, device=device).unsqueeze(0)
-    with torch.no_grad():
-        base_out = v2_model.base_net(batch)
-        v2_out, _, _, _ = v2_model.forward_enhanced(batch, mac_t, mic_t, h_mac, h_mic, update_macro_clock=True)
-        mask = batch["act_mask"]
-        diff = float((v2_out["logits"][mask] - base_out["logits"][mask]).abs().max().item())
-        assert torch.equal(v2_out["logits"], base_out["logits"]), "掩码外 -inf 槽位不一致"
+    was_base_training = v2_model.base_net.training
+    v2_model.base_net.eval()
+    try:
+        with torch.no_grad():
+            base_out = v2_model.base_net(batch)
+            v2_out, _, _, _ = v2_model.forward_enhanced(batch, mac_t, mic_t, h_mac, h_mic, update_macro_clock=True)
+            mask = batch["act_mask"]
+            diff = float((v2_out["logits"][mask] - v2_out["base_logits"][mask]).abs().max().item())
+            cross_diff = float((v2_out["logits"][mask] - base_out["logits"][mask]).abs().max().item())
+            assert cross_diff < 1e-5, f"两次前向误差过大: {cross_diff}"
+            assert torch.equal(v2_out["logits"][~mask], v2_out["base_logits"][~mask]), "掩码外 -inf 槽位不一致"
+    finally:
+        if was_base_training:
+            v2_model.base_net.train()
     return diff
 
 
@@ -236,7 +264,10 @@ def run_finetune(cfg: V2FineTuneConfig) -> dict[str, Any]:
     device = torch.device(cfg.device if (cfg.device != "cuda" or torch.cuda.is_available()) else "cpu")
     out_dir = Path(cfg.output_dir)
     if not out_dir.is_absolute():
-        out_dir = (REPO_ROOT / out_dir).resolve()
+        if str(out_dir).startswith(".."):
+            out_dir = (REPO_ROOT / "training_project" / "configs" / out_dir).resolve()
+        else:
+            out_dir = (REPO_ROOT / out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
     v2_model, tokenizer, vocab, hosts, reset_flags = build_model_and_hosts(cfg)

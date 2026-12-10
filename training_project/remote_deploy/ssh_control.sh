@@ -8,7 +8,18 @@ REMOTE_DIR="${SPIRE_REMOTE_DIR:-C:/spire_ai_learning}"
 REPO_URL="https://github.com/GHh2203/spire_ai_learning.git"
 BRANCH="learn"
 
-SSH_OPTS=(-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=6)
+SSH_CFG_TMP="$(mktemp -t spire5070_ssh_cfg.XXXXXX)"
+trap 'rm -f "$SSH_CFG_TMP"' EXIT
+cat > "$SSH_CFG_TMP" <<EOF
+Host spire5070
+    HostName ${REMOTE_HOST}
+    User ${REMOTE_USER}
+    IdentityFile ~/.ssh/id_ed25519
+    BatchMode yes
+    StrictHostKeyChecking accept-new
+    ConnectTimeout 8
+EOF
+SSH_CMD=(ssh -F "$SSH_CFG_TMP" spire5070)
 
 check_port22() {
   if ! nc -vz -G 4 "$REMOTE_HOST" 22 >/dev/null 2>&1; then
@@ -26,33 +37,33 @@ cmd="${1:-help}"
 case "$cmd" in
   check)
     check_port22
-    ssh "${SSH_OPTS[@]}" -l "$REMOTE_USER" "$REMOTE_HOST" "whoami && nvidia-smi --query-gpu=name,memory.total,memory.free,driver_version --format=csv"
+    "${SSH_CMD[@]}" "whoami && nvidia-smi --query-gpu=name,memory.total,memory.free,driver_version --format=csv"
     ;;
 
   deploy)
     check_port22
-    ssh "${SSH_OPTS[@]}" -l "$REMOTE_USER" "$REMOTE_HOST" "powershell -NoProfile -Command \"if (Test-Path '$REMOTE_DIR/.git') { git -C '$REMOTE_DIR' fetch origin; git -C '$REMOTE_DIR' checkout $BRANCH; git -C '$REMOTE_DIR' pull origin $BRANCH } else { git clone -b $BRANCH $REPO_URL '$REMOTE_DIR' }; powershell -ExecutionPolicy Bypass -File '$REMOTE_DIR/training_project/remote_deploy/bootstrap_5070ti.ps1'\""
+    "${SSH_CMD[@]}" "powershell -NoProfile -Command \"if (Test-Path '$REMOTE_DIR/.git') { git -C '$REMOTE_DIR' fetch origin; git -C '$REMOTE_DIR' checkout $BRANCH; git -C '$REMOTE_DIR' pull origin $BRANCH } else { git clone -b $BRANCH $REPO_URL '$REMOTE_DIR' }; powershell -ExecutionPolicy Bypass -File '$REMOTE_DIR/training_project/remote_deploy/bootstrap_5070ti.ps1'\""
     ;;
 
   eval-baseline)
     check_port22
     SEEDS="${2:-50}"
-    ssh "${SSH_OPTS[@]}" -l "$REMOTE_USER" "$REMOTE_HOST" "powershell -NoProfile -Command \"cd '$REMOTE_DIR'; .\.venv\Scripts\python.exe training_project/v2_trainer/ab_panel_eval.py --base-checkpoint training_project/checkpoints/DEFECT-S48-v31332-ema.pt --panel training_project/spirenet/eval/panels/DEFECT-a10-blind1000.json --host-config training_project/spirenet/py/configs/hosts/windows_lowmem.toml --limit-seeds $SEEDS --device cuda\""
+    "${SSH_CMD[@]}" "powershell -NoProfile -Command \"cd '$REMOTE_DIR'; .\.venv\Scripts\python.exe training_project/v2_trainer/ab_panel_eval.py --base-checkpoint training_project/checkpoints/DEFECT-S48-v31332-ema.pt --panel training_project/spirenet/eval/panels/DEFECT-a10-blind1000.json --host-config training_project/spirenet/py/configs/hosts/windows_lowmem.toml --limit-seeds $SEEDS --device cuda\""
     ;;
 
   train-v2)
     check_port22
-    ssh "${SSH_OPTS[@]}" -l "$REMOTE_USER" "$REMOTE_HOST" "powershell -NoProfile -Command \"cd '$REMOTE_DIR'; Start-Process -NoNewWindow -RedirectStandardOutput '$REMOTE_DIR/training_project/runs/v2_train.out.log' -RedirectStandardError '$REMOTE_DIR/training_project/runs/v2_train.err.log' -FilePath '$REMOTE_DIR/.venv/Scripts/python.exe' -ArgumentList 'training_project/v2_trainer/finetune_enhanced_v2.py --config training_project/configs/laptop_5070ti_defect_v2_ft.json'; Write-Host '已在后台启动 5070 Ti V2 冻结主干微调训练！'\""
+    "${SSH_CMD[@]}" "powershell -NoProfile -Command \"cd '$REMOTE_DIR'; Start-Process -NoNewWindow -RedirectStandardOutput '$REMOTE_DIR/training_project/runs/v2_train.out.log' -RedirectStandardError '$REMOTE_DIR/training_project/runs/v2_train.err.log' -FilePath '$REMOTE_DIR/.venv/Scripts/python.exe' -ArgumentList 'training_project/v2_trainer/finetune_enhanced_v2.py --config training_project/configs/laptop_5070ti_defect_v2_ft.json'; Write-Host '已在后台启动 5070 Ti V2 冻结主干微调训练！'\""
     ;;
 
   train-official-ppo)
     check_port22
-    ssh "${SSH_OPTS[@]}" -l "$REMOTE_USER" "$REMOTE_HOST" "powershell -NoProfile -Command \"cd '$REMOTE_DIR/training_project/spirenet/py'; Start-Process -NoNewWindow -RedirectStandardOutput '$REMOTE_DIR/training_project/runs/official_ppo.out.log' -RedirectStandardError '$REMOTE_DIR/training_project/runs/official_ppo.err.log' -FilePath '$REMOTE_DIR/.venv/Scripts/python.exe' -ArgumentList '-B -m spire.train --config ../../configs/laptop_5070ti_defect_4m_ppo.json'; Write-Host '已在后台启动官方 SpireNet 单进程多线程低内存 PPO 训练！'\""
+    "${SSH_CMD[@]}" "powershell -NoProfile -Command \"cd '$REMOTE_DIR/training_project/spirenet/py'; Start-Process -NoNewWindow -RedirectStandardOutput '$REMOTE_DIR/training_project/runs/official_ppo.out.log' -RedirectStandardError '$REMOTE_DIR/training_project/runs/official_ppo.err.log' -FilePath '$REMOTE_DIR/.venv/Scripts/python.exe' -ArgumentList '-B -m spire.train --config ../../configs/laptop_5070ti_defect_4m_ppo.json'; Write-Host '已在后台启动官方 SpireNet 单进程多线程低内存 PPO 训练！'\""
     ;;
 
   logs)
     check_port22
-    ssh "${SSH_OPTS[@]}" -l "$REMOTE_USER" "$REMOTE_HOST" "powershell -NoProfile -Command \"nvidia-smi --query-gpu=utilization.gpu,memory.used,memory.total --format=csv; if (Test-Path '$REMOTE_DIR/training_project/runs/defect_v2_adapter_ft/metrics.jsonl') { Get-Content -Tail 20 '$REMOTE_DIR/training_project/runs/defect_v2_adapter_ft/metrics.jsonl' }\""
+    "${SSH_CMD[@]}" "powershell -NoProfile -Command \"nvidia-smi --query-gpu=utilization.gpu,memory.used,memory.total --format=csv; if (Test-Path '$REMOTE_DIR/training_project/runs/defect_v2_adapter_ft/metrics.jsonl') { Get-Content -Tail 20 '$REMOTE_DIR/training_project/runs/defect_v2_adapter_ft/metrics.jsonl' }\""
     ;;
 
   *)

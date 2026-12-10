@@ -6,4 +6,6 @@
 - 游戏内 Mod 交互体验与功能设想
 - 每次改动后的对比实验记录（改了什么 → 胜率/耗时变化）
 
-当前主文档：[improvements_and_ideas.md](./improvements_and_ideas.md)
+当前主文档：
+- **[01_hierarchical_temporal_anchor_architecture.md](./01_hierarchical_temporal_anchor_architecture.md)**：核心原创架构设计——《三层时空（过去-现在-未来）+ 精英/Boss 获胜锚点预训练方案》
+- [improvements_and_ideas.md](./improvements_and_ideas.md)：通用优化点子清单与实验记录模板

@@ -24,4 +24,8 @@
 
 4. **[v2_04_progressive_climb_and_advisor_export.ipynb](./v2_04_progressive_climb_and_advisor_export.ipynb)**（✅ 已搭建并实测通过）
    - **整幕 16 层爬塔动态锚点导航与流派转型**：按层数距离逐步放大目标锚点权重，指导抓牌、精英分岔口避战、商店删基础打击与营火规划；200 局整幕盲测通关率从传统无锚点策略的 `27.0%` 飙升至 **`63.5%`（提升 2.35 倍）**，且均匀覆盖多套不同核心流派！
-   - **模块化工程导出**：全套验证代码已正式抽离为项目根目录下的 [`../spire_v2/`](../spire_v2/) 标准 Python 工程包（含 `SpireV2AdvisorAdapter` 直接兼容 `SpireAdvisor` 真实二进制 `OBS Frame` 协议）。
+   - **模块化工程导出**：全套验证代码已正式抽离为项目根目录下的 [`../spire_v2/`](../spire_v2/) 标准 Python 工程包。
+
+5. **[v2_05_spireadvisor_architecture_benchmark.ipynb](./v2_05_spireadvisor_architecture_benchmark.ipynb)**（✅ 同架构硬核 Benchmark）
+   - **直接在 `SpireAdvisor` 原版 `SpireNet` Entity Transformer 上挂载零门控残差增强（`EnhancedSpireNetV2`）**：100% 走原版 16 表二进制 `OBS Frame` → `parse_frame` → `Tokenizer` → `SpireNet` 流水线。
+   - 验证初始化 `max_logit_diff == 0.0`（支持无损热加载官方 `.pt` 权重），并在完全相同的主干与 PPO 预算下与原版 `SpireNet` 正面跑分对比！

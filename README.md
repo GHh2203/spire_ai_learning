@@ -38,9 +38,11 @@ spire_ai_learning/
 │   ├── v2_01_static_knowledge_and_defect_sandbox.ipynb
 │   ├── v2_02_synergy_matrix_and_archetype_discovery.ipynb
 │   ├── v2_03_dual_clock_gru_and_future_predictor.ipynb
-│   └── v2_04_progressive_climb_and_advisor_export.ipynb
-└── spire_v2/                          # 【自研 V2 正式 Python 工程包】兼容 SpireAdvisor 真实二进制协议
+│   ├── v2_04_progressive_climb_and_advisor_export.ipynb
+│   └── v2_05_spireadvisor_architecture_benchmark.ipynb
+└── spire_v2/                          # 【自研 V2 正式 Python 工程包】基于 SpireAdvisor 原生架构增强
     ├── __init__.py
+    ├── enhanced_spirenet.py           # 核心：直接在原版 SpireNet 上零门控残差挂载双时钟GRU+未来预测+流派锚点
     ├── knowledge_bank.py              # 层级 1：零硬编码 catalog.json 自动语义 SVD 知识库
     ├── synergy_discoverer.py          # 二阶 Shapley 协同增益矩阵 + 谱聚类自动流派发现器
     ├── temporal_network.py            # 层级 2 & 3：双时钟 GRU + 未来世界模型预测反哺网络

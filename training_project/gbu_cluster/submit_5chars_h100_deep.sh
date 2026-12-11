@@ -49,6 +49,7 @@ for i in "${!CHARS[@]}"; do
         -A "$ACCOUNT" \
         -p "$PARTITION" \
         --gres=gpu:1 \
+        --exclude=gpuh01 \
         --job-name="$jname" \
         --export="ALL,CHAR_NAME=${ch},SPLITS_JSON=${sp},CKPT_PATH=${ck}" \
         "$SBATCH_FILE")"

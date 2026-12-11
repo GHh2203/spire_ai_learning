@@ -4,6 +4,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=10
 #SBATCH --mem=64G
+#SBATCH --exclude=gpuh01
 #SBATCH --time=11:30:00
 #SBATCH --output=logs/%x-%j.out
 

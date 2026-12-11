@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Runs;
 using SpireAdvisor.Decisions;
 using SpireAdvisor.Game;
+using SpireAdvisor.Multiplayer;
 using SpireAdvisor.Net;
 using SpireAdvisor.Ui;
 using SpireHost.Driver;
@@ -33,8 +34,16 @@ public sealed class AdvisorLoop : IDisposable
     private readonly SettingsPanel _settings;
     private readonly Highlighter _marks;
     private readonly AutoPlay _autoPlay;
+    private readonly VirtualBotDriver _botDriver;
+    private readonly TeammateHandAndPointerOverlay _handAndPointers;
+    private readonly TavernManagerPanel _tavernManager;
+    private readonly ChatSidebarPanel _chatSidebar;
     private readonly Key _highlightKey, _toggleKey, _detailKey, _assistKey, _autoplayKey, _settingsKey;
+    private readonly Key _voiceInputKey, _voiceOutputKey, _chatToggleKey;
     private bool _highlightDown, _toggleDown, _detailDown, _assistDown, _autoplayDown, _settingsDown;
+    private bool _voiceInputDown, _voiceOutputDown, _chatToggleDown;
+    private JsonObject? _relayedClientReply;
+    private long _relayedClientReplySerial;
     private int _seenConnectGen = -1;
     private string _liveModelName = "";
     private string _liveModelFile = "";
@@ -134,6 +143,17 @@ public sealed class AdvisorLoop : IDisposable
         _assistKey = ParseKeyOrDefault(cfg.AssistKey, Key.F9);
         _autoplayKey = ParseKeyOrDefault(cfg.AutoplayKey, Key.F10);
         _settingsKey = ParseKeyOrDefault(cfg.SettingsKey, Key.F11);
+        _voiceInputKey = ParseKeyOrDefault(cfg.VoiceInputKey, Key.F2);
+        _voiceOutputKey = ParseKeyOrDefault(cfg.VoiceOutputKey, Key.F3);
+        _chatToggleKey = ParseKeyOrDefault(cfg.ChatToggleKey, Key.F4);
+        if (cfg.HumanTakeoverMode is 1 or 2)
+        {
+            _autoPlay.Enabled = true;
+        }
+        else if (cfg.AutoplayEnabled)
+        {
+            cfg.HumanTakeoverMode = 2;
+        }
         _hud = new Hud(root, cfg.HudScale, new Vector2(cfg.HudX, cfg.HudY), cfg.StartVisible, cfg.StartDetailed);
         _hud.SetKeysHint(cfg.DetailKey, cfg.ToggleKey, cfg.SettingsKey);
         _topBarWinRate = new TopBarWinRate(cfg.ShowTopbarWinrate);
@@ -193,12 +213,95 @@ public sealed class AdvisorLoop : IDisposable
             _cfg.HudY = p.Y;
             _cfg.Save(_configPath);
         };
+
+        _botDriver = new VirtualBotDriver(cfg, frames, _scanner, _client, _session);
+        _handAndPointers = new TeammateHandAndPointerOverlay(root, cfg, cfg.HudScale);
+        _tavernManager = new TavernManagerPanel(root, cfg, configPath, _client, cfg.HudScale);
+        _chatSidebar = new ChatSidebarPanel(root, cfg, configPath, _client, _tavernManager, _session, cfg.HudScale);
+        _botDriver.TacticalBubbleEmitted += (seat, bName, txt) => _chatSidebar.AppendBotTacticalSignal(seat, bName, txt);
+        _chatSidebar.TakeoverModeChanged = mode =>
+        {
+            bool wantAuto = mode != HumanTakeoverMode.Manual;
+            if (_autoPlay.Enabled != wantAuto)
+            {
+                _autoPlay.Enabled = wantAuto;
+                _autoPlay.ResetPending();
+            }
+            _cfg.AutoplayEnabled = mode == HumanTakeoverMode.FullAuto;
+            _cfg.Save(_configPath);
+            RefreshBackgroundGuard();
+            _settings.RefreshFromConfig();
+            ConnectionStatus(null);
+            Render();
+        };
+        SpmtNetRelay.PacketReceivedOnMainThread += OnSpmtInferRelayPacket;
     }
 
     public void Dispose()
     {
+        SpmtNetRelay.PacketReceivedOnMainThread -= OnSpmtInferRelayPacket;
+        try { _chatSidebar.Dispose(); } catch { }
         try { _topBarWinRate.Dispose(); } catch { }
         try { _client.Dispose(); } catch { }
+    }
+
+    private bool IsInAnyRun()
+    {
+        RunManager? rm = RunManager.Instance;
+        if (rm == null || !rm.IsInProgress) return false;
+        RunState? state = rm.DebugOnlyGetState();
+        return state != null && state.Players.Count >= 1;
+    }
+
+    private bool IsSemiAutoPausedNow()
+    {
+        if (_cfg.HumanTakeoverMode != (int)HumanTakeoverMode.SemiAutoCombatOnly) return false;
+        // Semi-Auto ("半自动托管"): ONLY auto-plays active combat turns & in-combat hand/pile selections!
+        // Immediately stops and yields to the player on Card Reward, Shop, Rest Site, Event, Treasure, or Map.
+        bool inCombat = MegaCrit.Sts2.Core.Combat.CombatManager.Instance?.IsInProgress == true;
+        if (!inCombat) return true;
+        return _shownKind is not (DecisionKind.Combat or DecisionKind.CardSelect);
+    }
+
+    private void OnSpmtInferRelayPacket(ulong senderId, JsonObject hdr, byte[] payload)
+    {
+        string kind = hdr["spmt"]?.GetValue<string>() ?? "";
+        if (kind == "client_infer_req" && SpmtNetRelay.IsHostOrSolo && _client.Connected && payload.Length > 0)
+        {
+            int seat = hdr["seat"]?.GetValue<int>() ?? 1;
+            long cliSer = hdr["serial"]?.GetValue<long>() ?? 0;
+            JsonObject pyHdr = new JsonObject
+            {
+                ["op"] = "infer",
+                ["id"] = (int)(cliSer & 0x3FFFFFFF),
+                ["game"] = _session + "-peer-" + senderId,
+                ["seat"] = seat,
+                ["reset_flags"] = _frames.EffectiveResetFlags,
+                ["peek"] = true,
+            };
+            if (hdr["action_labels"] is JsonArray lbls)
+            {
+                pyHdr["action_labels"] = lbls.DeepClone();
+            }
+            _client.PostSpireMateRpc(pyHdr, payload, pyRep =>
+            {
+                JsonObject back = new JsonObject
+                {
+                    ["spmt"] = "client_infer_resp",
+                    ["serial"] = cliSer,
+                    ["reply"] = pyRep.DeepClone(),
+                };
+                SpmtNetRelay.SendToClientFromHost(senderId, back);
+            });
+        }
+        else if (kind == "client_infer_resp" && !SpmtNetRelay.IsHostOrSolo)
+        {
+            if (hdr["reply"] is JsonObject ro)
+            {
+                _relayedClientReply = (JsonObject)ro.DeepClone();
+                _relayedClientReplySerial = hdr["serial"]?.GetValue<long>() ?? 0;
+            }
+        }
     }
 
     private bool IsInSoloRun()
@@ -236,22 +339,28 @@ public sealed class AdvisorLoop : IDisposable
                 Log.Info("first frame");
             }
             double now = _clock.Elapsed.TotalMilliseconds;
+            double dtSec = Math.Clamp((now - _lastFrameMs) / 1000.0, 0.0, 0.25);
+            SpmtNetRelay.PumpMainThread();
+            _client.PumpSpireMateCallbacks();
             Keys();
             CheckReconnect();
             PollControlReplies();
             PollReply();
-            if (!_client.Connected && _runPwin.HasValue)
+            if (!_client.Connected && !SpmtNetRelay.IsConnectedMultiplayerClient && _runPwin.HasValue)
             {
                 _runPwin = null;
                 _topBarWinRate.SetWinRate(null);
             }
-            _topBarWinRate.Sync(IsInSoloRun());
+            _topBarWinRate.Sync(IsInAnyRun());
             if (now >= _nextScan)
             {
                 _nextScan = now + _cfg.ScanIntervalMs;
                 Step(now);
                 didStep = true;
             }
+            _botDriver.Step();
+            _handAndPointers.Update();
+            _chatSidebar.Tick(dtSec);
             if (_settings.Visible)
             {
                 if (_lastMarked >= 0)
@@ -283,7 +392,7 @@ public sealed class AdvisorLoop : IDisposable
                 UpdateMismatchWarning();
                 ConnectionStatus(null);
             }
-            _autoPlay.Tick(this, now, paused: _settings.Visible || mismatchPaused || _modelSwitching);
+            _autoPlay.Tick(this, now, paused: _settings.Visible || _tavernManager.Visible || IsSemiAutoPausedNow() || mismatchPaused || _modelSwitching);
             if (didStep)
             {
                 _lastError = "";
@@ -814,6 +923,39 @@ public sealed class AdvisorLoop : IDisposable
 
     private void Keys()
     {
+        // Hold F2 Push-to-Talk works anytime unless typing in a text field!
+        bool f2 = Input.IsKeyPressed(_voiceInputKey);
+        bool f3 = Input.IsKeyPressed(_voiceOutputKey);
+        bool f4 = Input.IsKeyPressed(_chatToggleKey);
+
+        if (_chatSidebar.IsTypingFocused)
+        {
+            if (_voiceInputDown)
+            {
+                _chatSidebar.SetPushToTalkKeyHeld(false);
+                _voiceInputDown = false;
+            }
+            _voiceOutputDown = f3;
+            _chatToggleDown = f4;
+            return;
+        }
+
+        if (f2 != _voiceInputDown)
+        {
+            _chatSidebar.SetPushToTalkKeyHeld(f2);
+            _voiceInputDown = f2;
+        }
+        if (f3 && !_voiceOutputDown)
+        {
+            _chatSidebar.ToggleVoiceOutput();
+        }
+        if (f4 && !_chatToggleDown)
+        {
+            _chatSidebar.TogglePanel();
+        }
+        _voiceOutputDown = f3;
+        _chatToggleDown = f4;
+
         bool h = Input.IsKeyPressed(_highlightKey);
         bool d = Input.IsKeyPressed(_detailKey);
         bool t = Input.IsKeyPressed(_toggleKey);
@@ -847,6 +989,8 @@ public sealed class AdvisorLoop : IDisposable
         if (ap && !_autoplayDown)
         {
             _autoPlay.Enabled = !_autoPlay.Enabled;
+            _cfg.HumanTakeoverMode = _autoPlay.Enabled ? (int)HumanTakeoverMode.FullAuto : (int)HumanTakeoverMode.Manual;
+            _chatSidebar.RefreshTakeoverButtons();
             _autoPlay.ResetPending();
             _autoPlayWarning = "";
             _autoPlayMismatchPaused = _autoPlay.Enabled && IsSevereCharacterMismatch();
@@ -1035,7 +1179,11 @@ public sealed class AdvisorLoop : IDisposable
         req.Header["op"] = "infer";
         req.Header["id"] = _serial;
         req.Header["game"] = _session + "-" + episode;
+        req.Header["seat"] = _scanner.LocalSeat;
         req.Header["reset_flags"] = _frames.CurrentResetFlags;
+        JsonArray localActLabels = new JsonArray();
+        for (int li = 0; li < _shownLabels.Count; li++) localActLabels.Add(_shownLabels[li]);
+        req.Header["action_labels"] = localActLabels;
         string runGameMode = CurrentRunGameMode();
         if (!string.IsNullOrEmpty(runGameMode))
         {
@@ -1090,7 +1238,21 @@ public sealed class AdvisorLoop : IDisposable
             Directory.CreateDirectory(dir);
             File.WriteAllBytes(Path.Combine(dir, $"{_serial:D5}-{d.Kind}{(r.State == ScanState.Auto ? "-auto" : "")}.bin"), frame);
         }
-        _client.Post(req);
+        if (_client.Connected || !SpmtNetRelay.IsConnectedMultiplayerClient)
+        {
+            _client.Post(req);
+        }
+        else
+        {
+            // Python-free connected teammate client: relay compact OBS frame to Host for 30ms GPU inference!
+            SpmtNetRelay.SendToHostFromClient(new JsonObject
+            {
+                ["spmt"] = "client_infer_req",
+                ["seat"] = _scanner.LocalSeat,
+                ["serial"] = _serial,
+                ["action_labels"] = req.Header["action_labels"]?.DeepClone(),
+            }, frame);
+        }
         Log.Info($"decision #{_serial} {r.State} {d.Kind} actions={d.Actions.Count} prev={loggedPrev} peek={!advanceAsk} encode={_encodeMs:0.00}ms bytes={frame.Length}");
         ConnectionStatus(null);
         Render();
@@ -1237,6 +1399,12 @@ public sealed class AdvisorLoop : IDisposable
     private void PollReply()
     {
         JsonObject? reply = _client.TakeReply(out long serial);
+        if (reply == null && _relayedClientReply != null)
+        {
+            reply = _relayedClientReply;
+            serial = _relayedClientReplySerial;
+            _relayedClientReply = null;
+        }
         if (reply == null)
         {
             return;

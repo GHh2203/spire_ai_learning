@@ -36,6 +36,11 @@ public sealed class AdvisorClient : IDisposable
     private Request? _pending;
     private JsonObject? _reply;
     private long _replySerial;
+    private readonly Request?[] _seatPending = new Request?[4];
+    private readonly JsonObject?[] _seatReplies = new JsonObject?[4];
+    private readonly long[] _seatReplySerials = new long[4];
+    private int _rrSeatCursor;
+    private readonly Queue<(JsonObject Reply, Action<JsonObject> Callback)> _rpcCallbacks = new Queue<(JsonObject, Action<JsonObject>)>();
     private readonly Queue<Request> _controlQueue = new Queue<Request>();
     private readonly Queue<(long Serial, JsonObject Reply)> _controlReplies = new Queue<(long, JsonObject)>();
     private volatile JsonObject? _hello;
@@ -68,6 +73,90 @@ public sealed class AdvisorClient : IDisposable
             _pending = r;
         }
         try { _wake.Set(); } catch (ObjectDisposedException) { }
+    }
+
+    /// <summary>Posts an RL inference request for remote/virtual seat 0..3 without clobbering the local player's request.</summary>
+    public void PostSeat(int seat, Request r)
+    {
+        if (_stop || (uint)seat >= 4u) return;
+        lock (_lock)
+        {
+            _seatPending[seat] = r;
+        }
+        try { _wake.Set(); } catch (ObjectDisposedException) { }
+    }
+
+    public JsonObject? TakeSeatReply(int seat, out long serial)
+    {
+        serial = 0;
+        if ((uint)seat >= 4u) return null;
+        lock (_lock)
+        {
+            JsonObject? r = _seatReplies[seat];
+            serial = _seatReplySerials[seat];
+            _seatReplies[seat] = null;
+            return r;
+        }
+    }
+
+    /// <summary>
+    /// Executes a SpireMate LLM / Tavern / Voice RPC on a separate short-lived TCP connection to advisor_server.py
+    /// so multi-second LLM / STT / TTS calls never stall 30ms RL combat inference. Callback is drained on the main thread.
+    /// </summary>
+    public void PostSpireMateRpc(JsonObject header, byte[]? payload, Action<JsonObject> onMainThreadReply)
+    {
+        if (_stop) return;
+        byte[] body = payload ?? Array.Empty<byte>();
+        System.Threading.Tasks.Task.Run(() =>
+        {
+            JsonObject result;
+            try
+            {
+                using TcpClient rpcTcp = new TcpClient { NoDelay = true };
+                rpcTcp.Connect(_host.Trim(), _port);
+                using NetworkStream ns = rpcTcp.GetStream();
+                ns.ReadTimeout = 45000;
+                ns.WriteTimeout = 15000;
+                result = Exchange(ns, header, body);
+            }
+            catch (Exception ex)
+            {
+                result = new JsonObject
+                {
+                    ["ok"] = false,
+                    ["error"] = ex.Message,
+                };
+            }
+            lock (_lock)
+            {
+                if (!_stop && _rpcCallbacks.Count < 64)
+                {
+                    _rpcCallbacks.Enqueue((result, onMainThreadReply));
+                }
+            }
+        });
+    }
+
+    /// <summary>Drains completed SpireMate RPC callbacks on the Godot main thread.</summary>
+    public void PumpSpireMateCallbacks()
+    {
+        while (true)
+        {
+            (JsonObject Reply, Action<JsonObject> Callback) item;
+            lock (_lock)
+            {
+                if (_rpcCallbacks.Count == 0) return;
+                item = _rpcCallbacks.Dequeue();
+            }
+            try
+            {
+                item.Callback(item.Reply);
+            }
+            catch (Exception e)
+            {
+                Log.Warn("SpireMate RPC callback error: " + e.Message);
+            }
+        }
     }
 
     /// <summary>Queues a control request (list_models / select_model) that is never superseded by inference frames.</summary>
@@ -159,6 +248,8 @@ public sealed class AdvisorClient : IDisposable
                     {
                         _pending = null;
                         _reply = null;
+                        Array.Clear(_seatPending);
+                        Array.Clear(_seatReplies);
                         _controlQueue.Clear();
                         _controlReplies.Clear();
                     }
@@ -174,6 +265,7 @@ public sealed class AdvisorClient : IDisposable
                     {
                         Request? r = null;
                         bool isControl = false;
+                        int targetSeatSlot = -1;
                         lock (_lock)
                         {
                             if (_controlQueue.Count > 0)
@@ -185,6 +277,21 @@ public sealed class AdvisorClient : IDisposable
                             {
                                 r = _pending;
                                 _pending = null;
+                            }
+                            else
+                            {
+                                for (int k = 0; k < 4; k++)
+                                {
+                                    int sIdx = (_rrSeatCursor + k) & 3;
+                                    if (_seatPending[sIdx] != null)
+                                    {
+                                        r = _seatPending[sIdx];
+                                        _seatPending[sIdx] = null;
+                                        targetSeatSlot = sIdx;
+                                        _rrSeatCursor = (sIdx + 1) & 3;
+                                        break;
+                                    }
+                                }
                             }
                         }
                         if (r == null)
@@ -202,6 +309,11 @@ public sealed class AdvisorClient : IDisposable
                             if (isControl)
                             {
                                 _controlReplies.Enqueue((r.Serial, reply));
+                            }
+                            else if (targetSeatSlot >= 0)
+                            {
+                                _seatReplies[targetSeatSlot] = reply;
+                                _seatReplySerials[targetSeatSlot] = r.Serial;
                             }
                             else
                             {

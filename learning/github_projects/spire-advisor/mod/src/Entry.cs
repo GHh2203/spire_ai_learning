@@ -11,6 +11,7 @@ using MegaCrit.Sts2.Core.Nodes;
 using SpireAdvisor.Advisor;
 using SpireAdvisor.Decisions;
 using SpireAdvisor.Game;
+using SpireAdvisor.Multiplayer;
 using SpireAdvisor.Net;
 
 namespace SpireAdvisor;
@@ -71,6 +72,9 @@ public static class Entry
             TryInstallPatch("DrawKnowledgeTracker", () => DrawKnowledgeTracker.Install(h));
             TryInstallPatch("InputLog", () => InputLog.Install(h));
             TryInstallPatch("BackgroundGuard", () => BackgroundGuard.Install(h));
+            TryInstallPatch("SpmtNetRelay", () => SpmtNetRelay.Install(h));
+            TryInstallPatch("VirtualLobbyInjector", () => VirtualLobbyInjector.Install(h));
+            TryInstallPatch("VirtualBotDriver", () => VirtualBotDriver.InstallPatches(h));
             string drawStatus = DrawKnowledgeTracker.IsFullyInstalled
                 ? $"{DrawKnowledgeTracker.PatchCount} draw knowledge"
                 : $"0/{DrawKnowledgeTracker.ExpectedPatchCount} draw knowledge (DISABLED - KnownDrawPositions masked off)";

@@ -31,6 +31,20 @@ public sealed class Config
     [JsonPropertyName("autoplay_key")] public string AutoplayKey { get; set; } = "F10";
     [JsonPropertyName("settings_key")] public string SettingsKey { get; set; } = "F11";
 
+    // ---- SpireMate Multiplayer, Teammate Hand/Pointer, Chat & Voice Hotkeys ----
+    [JsonPropertyName("voice_input_key")] public string VoiceInputKey { get; set; } = "F2";
+    [JsonPropertyName("voice_output_key")] public string VoiceOutputKey { get; set; } = "F3";
+    [JsonPropertyName("chat_toggle_key")] public string ChatToggleKey { get; set; } = "F4";
+    [JsonPropertyName("voice_output_enabled")] public bool VoiceOutputEnabled { get; set; } = false;
+    [JsonPropertyName("chat_panel_open")] public bool ChatPanelOpen { get; set; } = true;
+    [JsonPropertyName("share_card_pointer")] public bool ShareCardPointer { get; set; } = true;
+    [JsonPropertyName("show_teammate_pointers")] public bool ShowTeammatePointers { get; set; } = true;
+    // 0 = Manual, 1 = SemiAuto (Combat only, pauses on card reward/shop/rest/event), 2 = FullAuto
+    [JsonPropertyName("human_takeover_mode")] public int HumanTakeoverMode { get; set; } = 0;
+    // 0 = Respect Human First (follow human map/event votes, wait for humans on treasure), 1 = AI Independent Optimal
+    [JsonPropertyName("team_priority_mode")] public int TeamPriorityMode { get; set; } = 0;
+    [JsonPropertyName("allow_clients_request_bot")] public bool AllowClientsRequestBot { get; set; } = false;
+
     // ---- In-Game Highlight & Single-Step Assist ----
     [JsonPropertyName("highlight_enabled")] public bool HighlightEnabled { get; set; } = true;
     [JsonPropertyName("highlight_top_k")] public int HighlightTopK { get; set; } = 3;
@@ -107,6 +121,8 @@ public sealed class Config
         AutoplayDelayMenuStartMs = Math.Clamp(AutoplayDelayMenuStartMs, 500, 30000);
         AutoplayHoverClearMs = Math.Clamp(AutoplayHoverClearMs, 0, 10000);
         AutoplayDoubleClickGuardMs = Math.Clamp(AutoplayDoubleClickGuardMs, 500, 15000);
+        HumanTakeoverMode = Math.Clamp(HumanTakeoverMode, 0, 2);
+        TeamPriorityMode = Math.Clamp(TeamPriorityMode, 0, 1);
     }
 
     public void ResetSettingsToDefaults()

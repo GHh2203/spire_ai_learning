@@ -52,7 +52,13 @@ from spire.tokenize import (
     batch_to,
     history_width,
 )
+from collections import OrderedDict
 from spire.vocab import Catalog, Vocab, make_synthetic_catalog, make_synthetic_vocab
+from spiremate import (
+    BattleBriefBuilder,
+    SpireMateCompanionEngine,
+    VoiceEngine,
+)
 from ux_guard import UXGuard, UXGuardDecision
 from v2_overlay import V2AdapterRuntime, analyze_frame_archetype_radar
 
@@ -1482,6 +1488,9 @@ class AdvisorEngine:
         self.ux_guard_enabled = bool(ux_guard)
         self.ux_guard = UXGuard(self.model.vocab, schema_mod)
         self.games: dict[str, GameTrackers] = {}
+        self._hot_models: OrderedDict[tuple[Path, tuple[int, int] | None, str, str], LoadedModel] = OrderedDict()
+        self._cache_hot_model(self.model)
+        self._init_spiremate()
         eff_v2 = v2_adapter or os.environ.get("SPIREADVISOR_V2_ADAPTER", "").strip() or None
         self.v2_adapter_runtime: V2AdapterRuntime | None = None
         if eff_v2 is not None and Path(eff_v2).is_file():
@@ -1556,7 +1565,48 @@ class AdvisorEngine:
         inst.ux_guard_enabled = bool(ux_guard)
         inst.ux_guard = UXGuard(model.vocab, schema_mod)
         inst.games = {}
+        inst._hot_models = OrderedDict()
+        inst._cache_hot_model(model)
+        inst._init_spiremate()
         return inst
+
+    def _init_spiremate(self, storage_dir: Path | None = None) -> None:
+        base_dir = storage_dir
+        if base_dir is None:
+            env_dir = os.environ.get("SPIREMATE_DATA_DIR", "").strip()
+            if env_dir:
+                base_dir = Path(env_dir)
+            else:
+                base_dir = _REPO_DIR / "spiremate_data"
+        self.spiremate_brief = BattleBriefBuilder()
+        self.spiremate_companion = SpireMateCompanionEngine(base_dir, self.spiremate_brief)
+        self.spiremate_voice = VoiceEngine(base_dir)
+
+    def _cache_hot_model(self, m: LoadedModel, *, max_entries: int = 6) -> None:
+        key = (m.ckpt_path.resolve(), _file_stat_sig(m.ckpt_path.resolve()), m.weights, m.requested_rules_mode)
+        self._hot_models[key] = m
+        self._hot_models.move_to_end(key)
+        while len(self._hot_models) > max_entries:
+            self._hot_models.popitem(last=False)
+
+    def _switch_model_preserving_seats(
+        self,
+        target_res: Path,
+        *,
+        weights: Literal["ema", "online"],
+        rules_mode: str,
+    ) -> LoadedModel:
+        """Switch active checkpoint via hot LRU cache without wiping other seats' live trackers."""
+        cache_key = (target_res, _file_stat_sig(target_res), weights, rules_mode)
+        cached = self._hot_models.get(cache_key)
+        if cached is not None:
+            self._hot_models.move_to_end(cache_key)
+            self.model = cached
+            return cached
+        loaded = self._load_model_with_auto_fallback(target_res, weights=weights, rules_mode=rules_mode)
+        self._cache_hot_model(loaded)
+        self.model = loaded
+        return loaded
 
     def _search_dirs(self) -> list[Path]:
         dirs: list[Path] = []
@@ -1984,7 +2034,10 @@ class AdvisorEngine:
 
     def _get_game(self, key: str) -> GameTrackers:
         st = self.games.get(key)
-        if st is None:
+        tc = self.model.tok.config
+        want_hw = history_width(self.model.tok.width) if tc.public_history else 0
+        cur_hw = -1 if st is None else (0 if st.history is None else int(st.history.data.shape[-1]))
+        if st is None or cur_hw != want_hw:
             st = self._new_trackers()
             self.games[key] = st
         return st
@@ -2027,7 +2080,17 @@ class AdvisorEngine:
             raise ValueError("'game' must be a non-empty string")
         with self.lock:
             existed = self.games.pop(game, None) is not None
+            # Also clear any per-seat sub-keys `${game}:s0..s3`
+            seat_prefix = f"{game}:s"
+            for k in [gk for gk in self.games if gk.startswith(seat_prefix)]:
+                self.games.pop(k, None)
+                self.ux_guard.reset_env(k)
+                existed = True
             self.ux_guard.reset_env(game)
+            if hasattr(self, "spiremate_brief"):
+                self.spiremate_brief.reset_session(game)
+            if hasattr(self, "spiremate_companion"):
+                self.spiremate_companion.reset_session_chat(game)
             v2_rt = getattr(self, "v2_adapter_runtime", None)
             if v2_rt is not None:
                 v2_rt.reset_game(game)
@@ -2081,6 +2144,7 @@ class AdvisorEngine:
                 target_res, weights=weights, rules_mode=mode
             )
             self.model = new_model
+            self._cache_hot_model(new_model)
             if self.selection_mode == "manual":
                 self.selected_model = matched_id
             self.ux_guard = UXGuard(self.model.vocab, schema_mod)
@@ -2093,7 +2157,9 @@ class AdvisorEngine:
         if seats is None or len(seats) == 0:
             return None
         seat_idx = int(frame.gvals[int(G.ACTING_SEAT)])
-        seat_idx = seat_idx if seat_idx >= 0 else 0
+        if seat_idx < 0:
+            view_seat = int(frame.gvals[int(G.VIEW_SEAT)])
+            seat_idx = view_seat if view_seat >= 0 else 0
         cid = int(seats[min(seat_idx, len(seats) - 1), int(SeatCol.CHARACTER_ID)])
         char_cat = vocab.categories.get("character")
         if char_cat is None or not (0 <= cid < len(char_cat.entries)):
@@ -2168,7 +2234,7 @@ class AdvisorEngine:
             target_res.name,
         )
         try:
-            self.reload_model(
+            self._switch_model_preserving_seats(
                 target_res,
                 weights=m.weights,
                 rules_mode=m.requested_rules_mode,
@@ -2201,11 +2267,16 @@ class AdvisorEngine:
         reset_flags: int | None = None,
         peek: bool = False,
         game_mode: str | None = None,
+        seat: int | None = None,
+        action_labels: Sequence[str] | None = None,
     ) -> dict[str, Any]:
         if isinstance(req_id, bool) or not isinstance(req_id, int):
             raise ValueError(f"'id' must be an int, got {req_id!r}")
         if not isinstance(game, str) or not game:
             raise ValueError("'game' must be a non-empty string")
+        if seat is not None and (isinstance(seat, bool) or not isinstance(seat, int) or not (0 <= seat < 4)):
+            raise ValueError(f"'seat' must be an int in 0..3 or None, got {seat!r}")
+        eff_game = f"{game}:s{seat}" if (seat is not None and not game.endswith(f":s{seat}")) else game
         if isinstance(prev_action, bool) or not isinstance(prev_action, int):
             raise ValueError(f"'prev_action' must be an int, got {prev_action!r}")
         if prev_step_id is not None and (isinstance(prev_step_id, bool) or not isinstance(prev_step_id, int)):
@@ -2273,7 +2344,7 @@ class AdvisorEngine:
                     "auto_switch_error": self.last_auto_switch_error,
                 }
 
-            state = self._get_game(game)
+            state = self._get_game(eff_game)
             key = (frame.episode_id, frame.step_id)
 
             # Duplicate (episode_id, step_id) returns cached response without observing twice.
@@ -2328,9 +2399,9 @@ class AdvisorEngine:
                 pf_floor = int(pf.gvals[G.TOTAL_FLOOR])
                 cur_floor = int(frame.gvals[G.TOTAL_FLOOR])
                 if frame.episode_id != pf.episode_id or cur_floor < pf_floor:
-                    self.ux_guard.reset_env(game)
+                    self.ux_guard.reset_env(eff_game)
                 elif step_match and 0 <= prev_action < pf.n_actions:
-                    self.ux_guard.observe_action(game, pf, prev_action)
+                    self.ux_guard.observe_action(eff_game, pf, prev_action)
 
                 state.pending_frame = None
                 state.pending_sample = None
@@ -2424,7 +2495,7 @@ class AdvisorEngine:
                 v2_rt = getattr(self, "v2_adapter_runtime", None)
                 if v2_rt is not None:
                     v2_delta, v2_future = v2_rt.maybe_evaluate(
-                        game,
+                        eff_game,
                         m.net,
                         m.tok,
                         batch,
@@ -2461,7 +2532,7 @@ class AdvisorEngine:
                             return None
 
                     ux_res = self.ux_guard.evaluate(
-                        game,
+                        eff_game,
                         frame,
                         zm_base,
                         orig_action=orig_action,
@@ -2588,6 +2659,20 @@ class AdvisorEngine:
                         state.pending_recommended = ux_res.chosen
                     state.last_key = key
                     state.last_response = resp
+                if seat is not None:
+                    resp["seat"] = seat
+                if hasattr(self, "spiremate_brief"):
+                    try:
+                        self.spiremate_brief.record_infer_snapshot(
+                            game_key=eff_game,
+                            seat=seat,
+                            frame=frame,
+                            vocab=m.vocab,
+                            infer_resp=resp,
+                            action_labels=action_labels,
+                        )
+                    except Exception as be:
+                        log.debug("spiremate_brief snapshot skipped: %s", be)
 
                 return resp
             except Exception:
@@ -2623,6 +2708,8 @@ class AdvisorEngine:
                 reset_flags=header.get("reset_flags"),
                 peek=header.get("peek", False),
                 game_mode=header.get("game_mode"),
+                seat=header.get("seat"),
+                action_labels=header.get("action_labels"),
             )
         if op == "list_models":
             if frame_bytes:
@@ -2654,4 +2741,147 @@ class AdvisorEngine:
             if "game" not in header:
                 raise ValueError("op 'reset' requires 'game'")
             return self.reset_game(header["game"])
+        if isinstance(op, str) and op.startswith("spmt_"):
+            return self._handle_spiremate_op(op, header, frame_bytes)
         raise ValueError(f"unknown op {op!r}")
+
+    def _handle_spiremate_op(
+        self, op: str, header: Mapping[str, Any], frame_bytes: bytes
+    ) -> dict[str, Any]:
+        req_id = header.get("id")
+
+        def _wrap(res: dict[str, Any]) -> dict[str, Any]:
+            if isinstance(req_id, int) and not isinstance(req_id, bool):
+                res["id"] = req_id
+            res["op"] = op
+            return res
+
+        if not hasattr(self, "spiremate_companion"):
+            self._init_spiremate()
+
+        if op == "spmt_status":
+            return _wrap({
+                "ok": True,
+                "companion": self.spiremate_companion.config.to_public_dict(),
+                "voice": self.spiremate_voice.config.to_public_dict(),
+                "cards_count": len(self.spiremate_companion.library.search(include_avatar=False)),
+            })
+
+        if op == "spmt_config":
+            comp_patch = header.get("companion")
+            voice_patch = header.get("voice")
+            comp_out = (
+                self.spiremate_companion.update_config(comp_patch)
+                if isinstance(comp_patch, Mapping)
+                else self.spiremate_companion.config.to_public_dict()
+            )
+            voice_out = (
+                self.spiremate_voice.update_config(voice_patch)
+                if isinstance(voice_patch, Mapping)
+                else self.spiremate_voice.config.to_public_dict()
+            )
+            return _wrap({"ok": True, "companion": comp_out, "voice": voice_out})
+
+        if op == "spmt_list_cards":
+            cards = self.spiremate_companion.library.search(
+                query=str(header.get("query") or ""),
+                character_filter=str(header.get("character") or ""),
+                include_avatar=bool(header.get("include_avatar", True)),
+            )
+            return _wrap({"ok": True, "cards": cards})
+
+        if op == "spmt_import_card":
+            if frame_bytes:
+                fname = str(header.get("filename") or "imported_card.png")
+                card = self.spiremate_companion.library.import_card_bytes(fname, frame_bytes)
+                return _wrap({"ok": True, "card": card.to_summary_dict(include_avatar=True)})
+            folder = str(header.get("folder") or "").strip()
+            if folder:
+                imported = self.spiremate_companion.library.scan_external_folder(folder)
+                return _wrap({
+                    "ok": True,
+                    "imported_count": len(imported),
+                    "cards": [c.to_summary_dict(include_avatar=False) for c in imported],
+                })
+            src_path = str(header.get("path") or "").strip()
+            if not src_path:
+                raise ValueError("spmt_import_card requires 'path', 'folder', or raw file bytes")
+            card = self.spiremate_companion.library.import_card(src_path)
+            return _wrap({"ok": True, "card": card.to_summary_dict(include_avatar=True)})
+
+        if op == "spmt_memory":
+            card_id = str(header.get("card_id") or "").strip()
+            if not card_id:
+                raise ValueError("spmt_memory requires 'card_id'")
+            action = str(header.get("action") or "get").lower()
+            if action == "clear":
+                rec = self.spiremate_companion.library.clear_memory(card_id)
+            elif action == "save":
+                rec = self.spiremate_companion.library.save_memory(
+                    card_id,
+                    bond_summary=header.get("bond_summary"),
+                    add_run=bool(header.get("add_run", False)),
+                    won_run=bool(header.get("won_run", False)),
+                    highlight=str(header.get("highlight") or ""),
+                )
+            else:
+                rec = self.spiremate_companion.library.load_memory(card_id)
+            return _wrap({"ok": True, "memory": rec.to_dict()})
+
+        if op == "spmt_tactical_signal":
+            sig = self.spiremate_brief.build_local_tactical_signal(
+                session=str(header.get("game") or "default"),
+                seat=int(header.get("seat", 1)),
+                action_label_override=str(header.get("action_label") or ""),
+            )
+            return _wrap(sig)
+
+        if op == "spmt_chat":
+            res = self.spiremate_companion.chat(
+                session=str(header.get("game") or "default"),
+                target_mode=str(header.get("target_mode") or "single"),
+                bots=header.get("bots") or [],
+                user_message=str(header.get("message") or ""),
+                speaker_name=str(header.get("speaker_name") or "房主"),
+                speaker_seat=int(header.get("speaker_seat", 0)),
+                trigger_kind=str(header.get("trigger_kind") or "user_chat"),
+                target_seat=header.get("target_seat"),
+                client_team_snapshot=header.get("team_snapshot"),
+            )
+            if bool(header.get("include_tts", False)) and res.get("replies"):
+                ccfg = self.spiremate_companion.config
+                for r in res["replies"]:
+                    tts_out = self.spiremate_voice.synthesize_wav(
+                        str(r.get("text") or ""),
+                        voice_id=str(r.get("voice_id") or "default_female"),
+                        fallback_api_base=ccfg.api_base_url,
+                        fallback_api_key=ccfg.api_key,
+                    )
+                    if tts_out.get("ok") and tts_out.get("wav_b64"):
+                        r["wav_b64"] = tts_out["wav_b64"]
+            return _wrap(res)
+
+        if op == "spmt_stt":
+            wav_raw = frame_bytes
+            if not wav_raw and header.get("wav_b64"):
+                import base64 as _b64
+                wav_raw = _b64.b64decode(str(header["wav_b64"]))
+            ccfg = self.spiremate_companion.config
+            stt_res = self.spiremate_voice.transcribe_wav(
+                wav_raw,
+                fallback_api_base=ccfg.api_base_url,
+                fallback_api_key=ccfg.api_key,
+            )
+            return _wrap(stt_res)
+
+        if op == "spmt_tts":
+            ccfg = self.spiremate_companion.config
+            tts_res = self.spiremate_voice.synthesize_wav(
+                str(header.get("text") or ""),
+                voice_id=str(header.get("voice_id") or "default_female"),
+                fallback_api_base=ccfg.api_base_url,
+                fallback_api_key=ccfg.api_key,
+            )
+            return _wrap(tts_res)
+
+        raise ValueError(f"unknown SpireMate op {op!r}")

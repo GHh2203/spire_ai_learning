@@ -199,16 +199,39 @@ public sealed class FrameSource
     /// <summary>Encodes an OBS frame; the bytes are copied (the encoder reuses its buffer).</summary>
     public byte[] Encode(Decision d, int episodeId, int stepId, int autoSteps)
     {
-        if (!DrawKnowledgeTracker.IsFullyInstalled)
+        int seatCount = d.Episode?.Run?.Players.Count ?? 1;
+        int seat = d.ActingSeat >= 0 ? d.ActingSeat : 0;
+        return EncodeForSeat(d, seat, seatCount, episodeId, stepId, autoSteps);
+    }
+
+    /// <summary>
+    /// Encodes an OBS frame from the perspective of <paramref name="seat"/>.
+    /// Single-seat runs keep TEAM view (0, -1) for exact singleplayer parity; multi-seat runs (2..4 players)
+    /// switch to SEAT view (1, seat) so private hand/draw/discard/choice rows are encoded strictly for <paramref name="seat"/>.
+    /// </summary>
+    public byte[] EncodeForSeat(Decision d, int seat, int seatCount, int episodeId, int stepId, int autoSteps)
+    {
+        EncoderOptions prev = Encoder.Options;
+        try
         {
-            Encoder.Options.KnownDrawPositions = false;
-            d.Episode?.DrawKnowledge.Clear();
+            int viewMode = seatCount > 1 ? 1 : 0;
+            int viewSeat = seatCount > 1 ? Math.Clamp(seat, 0, seatCount - 1) : -1;
+            Encoder.Options = EncoderOptions.FromResetFlags(EffectiveResetFlags, viewMode, viewSeat);
+            if (!DrawKnowledgeTracker.IsFullyInstalled)
+            {
+                Encoder.Options.KnownDrawPositions = false;
+                d.Episode?.DrawKnowledge.Clear();
+            }
+            using (PreviewCloneGuard.Enter(d))
+            {
+                Encoder.EncodeDecision(d, episodeId, stepId, autoSteps);
+            }
+            return Encoder.Payload.ToArray();
         }
-        using (PreviewCloneGuard.Enter(d))
+        finally
         {
-            Encoder.EncodeDecision(d, episodeId, stepId, autoSteps);
+            Encoder.Options = prev;
         }
-        return Encoder.Payload.ToArray();
     }
 
     /// <summary>A content hash of a frame without the words that change between identical states (episode, step, auto steps, host time).</summary>

@@ -1,0 +1,11 @@
+# WSL2 原生 Linux .NET 9.0.23 + ext4 高速无头宿主配置 (支持 PosixPipeMux epoll 零跨界损耗)
+command = ["/home/gaohan/.dotnet9/dotnet", "/home/gaohan/spire_host_linux/release/SpireHost.dll", "--serve"]
+vocab = "/home/gaohan/spire_host_linux/release/vocab/vocab.json"
+catalog = "/home/gaohan/spire_host_linux/release/vocab/catalog.json"
+
+[env]
+SPIREHOST_GAME_DIR = "/home/gaohan/spire_host_linux/game"
+DOTNET_TC_QuickJit = "0"
+DOTNET_GCConserveMemory = "9"
+DOTNET_EnableDiagnostics = "0"
+DOTNET_PROCESSOR_COUNT = "2"

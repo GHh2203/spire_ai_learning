@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq.Expressions;
 using System.Reflection;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
@@ -807,9 +808,45 @@ internal sealed partial class HookCache
         dv.PreviewValue = num;
     }
 
+    private static readonly Func<IRunState, ICombatState?, Creature, decimal, ValueProp, Creature?, CardModel?, List<DamageResult>> _getDamageResultsPreviewFn = BuildDamageResultsPreviewFn();
+
+    private static Func<IRunState, ICombatState?, Creature, decimal, ValueProp, Creature?, CardModel?, List<DamageResult>> BuildDamageResultsPreviewFn()
+    {
+        MethodInfo? mi = null;
+        foreach (MethodInfo cand in typeof(CreatureCmd).GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
+        {
+            if (cand.Name == "GetDamageResultsPreview" && cand.GetParameters().Length is 7 or 8)
+            {
+                mi = cand;
+                break;
+            }
+        }
+        if (mi == null)
+        {
+            throw new MissingMethodException("CreatureCmd.GetDamageResultsPreview");
+        }
+        ParameterExpression pRun = Expression.Parameter(typeof(IRunState), "runState");
+        ParameterExpression pCs = Expression.Parameter(typeof(ICombatState), "combatState");
+        ParameterExpression pTgt = Expression.Parameter(typeof(Creature), "target");
+        ParameterExpression pDmg = Expression.Parameter(typeof(decimal), "damage");
+        ParameterExpression pProps = Expression.Parameter(typeof(ValueProp), "props");
+        ParameterExpression pDealer = Expression.Parameter(typeof(Creature), "dealer");
+        ParameterExpression pCard = Expression.Parameter(typeof(CardModel), "cardSource");
+        ParameterInfo[] ps = mi.GetParameters();
+        Expression call = ps.Length == 7
+            ? Expression.Call(mi, pRun, pCs, pTgt, pDmg, pProps, pDealer, pCard)
+            : Expression.Call(mi, pRun, pCs, pTgt, pDmg, pProps, pDealer, pCard, Expression.Constant(Enum.ToObject(ps[7].ParameterType, 0), ps[7].ParameterType));
+        return Expression.Lambda<Func<IRunState, ICombatState?, Creature, decimal, ValueProp, Creature?, CardModel?, List<DamageResult>>>(
+            call, pRun, pCs, pTgt, pDmg, pProps, pDealer, pCard
+        ).Compile();
+    }
+
+    public static List<DamageResult> GetDamageResultsPreviewCompat(IRunState runState, ICombatState? combatState, Creature target, decimal damage, ValueProp props, Creature? dealer, CardModel? cardSource)
+        => _getDamageResultsPreviewFn(runState, combatState, target, damage, props, dealer, cardSource);
+
     private static decimal PreviewDamageResultSum(IRunState runState, ICombatState? combatState, Creature target, decimal damage, ValueProp props, Creature? dealer, CardModel cardSource)
     {
-        List<DamageResult> list = CreatureCmd.GetDamageResultsPreview(runState, combatState, target, damage, props, dealer, cardSource);
+        List<DamageResult> list = GetDamageResultsPreviewCompat(runState, combatState, target, damage, props, dealer, cardSource);
         int sum = 0;
         for (int i = 0; i < list.Count; i++)
         {

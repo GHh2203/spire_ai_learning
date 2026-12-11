@@ -1,0 +1,621 @@
+{
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+  "runtime": "Native Linux .NET 9.0.23 (ext4) + Calc6r6 34-Table SpireHost (v0.115.0)",
+  "checkpoint": "DEFECT-s48d12-h15-v104813-ema.pt",
+  "params": 27860540,
+  "reset_flags": 134216475,
+  "expected_n_tables": 32,
+  "num_parallel_hosts": 8,
+  "n_episodes": 50,
+  "wins": 50,
+  "losses": 0,
+  "win_rate": 1.0,
+  "mean_floor": 49.0,
+  "total_decisions": 47072,
+  "elapsed_s": 1361.16,
+  "decisions_per_sec": 34.6,
+  "loss_episodes": [],
+  "all_episodes": [
+    {
+      "seed": "T2NABYTRFMCZ",
+      "win": true,
+      "floor": 49,
+      "decisions": 896,
+      "room_type": "Event",
+      "foes": [
+        "AEONGLASS"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "8MUJDFTRWS15",
+      "win": true,
+      "floor": 49,
+      "decisions": 897,
+      "room_type": "Event",
+      "foes": [
+        "QUEEN"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "ZASR0HEEVUEU",
+      "win": true,
+      "floor": 49,
+      "decisions": 775,
+      "room_type": "Event",
+      "foes": [
+        "QUEEN"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "CD73C6Z2L761",
+      "win": true,
+      "floor": 49,
+      "decisions": 986,
+      "room_type": "Event",
+      "foes": [
+        "AEONGLASS"
+      ],
+      "bosses_won": 4,
+      "elites_won": 9
+    },
+    {
+      "seed": "H32G8BWZ37MZ",
+      "win": true,
+      "floor": 49,
+      "decisions": 882,
+      "room_type": "Event",
+      "foes": [
+        "TEST_SUBJECT"
+      ],
+      "bosses_won": 4,
+      "elites_won": 9
+    },
+    {
+      "seed": "LN27XRANTGTL",
+      "win": true,
+      "floor": 49,
+      "decisions": 1006,
+      "room_type": "Event",
+      "foes": [
+        "QUEEN"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "2G65C5ZTVP9B",
+      "win": true,
+      "floor": 49,
+      "decisions": 1108,
+      "room_type": "Event",
+      "foes": [
+        "TEST_SUBJECT"
+      ],
+      "bosses_won": 4,
+      "elites_won": 10
+    },
+    {
+      "seed": "LTV1FLL7DEDF",
+      "win": true,
+      "floor": 49,
+      "decisions": 921,
+      "room_type": "Event",
+      "foes": [
+        "QUEEN"
+      ],
+      "bosses_won": 4,
+      "elites_won": 7
+    },
+    {
+      "seed": "21LUE8JBP8EV",
+      "win": true,
+      "floor": 49,
+      "decisions": 1213,
+      "room_type": "Event",
+      "foes": [
+        "QUEEN"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "X8045LDV5XNS",
+      "win": true,
+      "floor": 49,
+      "decisions": 1038,
+      "room_type": "Event",
+      "foes": [
+        "QUEEN"
+      ],
+      "bosses_won": 4,
+      "elites_won": 7
+    },
+    {
+      "seed": "HYLQZLPMCB6Q",
+      "win": true,
+      "floor": 49,
+      "decisions": 888,
+      "room_type": "Event",
+      "foes": [
+        "QUEEN"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "XJ5WDW6RG8ED",
+      "win": true,
+      "floor": 49,
+      "decisions": 931,
+      "room_type": "Event",
+      "foes": [
+        "AEONGLASS"
+      ],
+      "bosses_won": 4,
+      "elites_won": 7
+    },
+    {
+      "seed": "C74YJJ6XWSC7",
+      "win": true,
+      "floor": 49,
+      "decisions": 956,
+      "room_type": "Event",
+      "foes": [
+        "QUEEN"
+      ],
+      "bosses_won": 4,
+      "elites_won": 6
+    },
+    {
+      "seed": "F21M2EEJBK1B",
+      "win": true,
+      "floor": 49,
+      "decisions": 839,
+      "room_type": "Event",
+      "foes": [
+        "TEST_SUBJECT"
+      ],
+      "bosses_won": 4,
+      "elites_won": 7
+    },
+    {
+      "seed": "T4LEX8RV68LY",
+      "win": true,
+      "floor": 49,
+      "decisions": 672,
+      "room_type": "Event",
+      "foes": [
+        "TEST_SUBJECT"
+      ],
+      "bosses_won": 4,
+      "elites_won": 6
+    },
+    {
+      "seed": "NYLL0XZR2YPR",
+      "win": true,
+      "floor": 49,
+      "decisions": 1057,
+      "room_type": "Event",
+      "foes": [
+        "QUEEN"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "YFFRUX9E151P",
+      "win": true,
+      "floor": 49,
+      "decisions": 991,
+      "room_type": "Event",
+      "foes": [
+        "AEONGLASS"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "2KE42QMDVGH1",
+      "win": true,
+      "floor": 49,
+      "decisions": 906,
+      "room_type": "Event",
+      "foes": [
+        "TEST_SUBJECT"
+      ],
+      "bosses_won": 4,
+      "elites_won": 10
+    },
+    {
+      "seed": "ND5M5KTNBZYG",
+      "win": true,
+      "floor": 49,
+      "decisions": 991,
+      "room_type": "Event",
+      "foes": [
+        "QUEEN"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "X3B04XXDS18A",
+      "win": true,
+      "floor": 49,
+      "decisions": 999,
+      "room_type": "Event",
+      "foes": [
+        "TEST_SUBJECT"
+      ],
+      "bosses_won": 4,
+      "elites_won": 9
+    },
+    {
+      "seed": "UW8RRF1VMAZD",
+      "win": true,
+      "floor": 49,
+      "decisions": 1004,
+      "room_type": "Event",
+      "foes": [
+        "TEST_SUBJECT"
+      ],
+      "bosses_won": 4,
+      "elites_won": 7
+    },
+    {
+      "seed": "HCS5K9NSVYJV",
+      "win": true,
+      "floor": 49,
+      "decisions": 836,
+      "room_type": "Boss",
+      "foes": [
+        "AEONGLASS"
+      ],
+      "bosses_won": 4,
+      "elites_won": 9
+    },
+    {
+      "seed": "LWXM4CYMMS67",
+      "win": true,
+      "floor": 49,
+      "decisions": 933,
+      "room_type": "Event",
+      "foes": [
+        "AEONGLASS"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "DUFB72HE270Y",
+      "win": true,
+      "floor": 49,
+      "decisions": 879,
+      "room_type": "Event",
+      "foes": [
+        "AEONGLASS"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "ZZQ80SLNLKRH",
+      "win": true,
+      "floor": 49,
+      "decisions": 1016,
+      "room_type": "Event",
+      "foes": [
+        "TEST_SUBJECT"
+      ],
+      "bosses_won": 4,
+      "elites_won": 9
+    },
+    {
+      "seed": "UZUXEA9439JL",
+      "win": true,
+      "floor": 49,
+      "decisions": 880,
+      "room_type": "Event",
+      "foes": [
+        "TEST_SUBJECT"
+      ],
+      "bosses_won": 4,
+      "elites_won": 6
+    },
+    {
+      "seed": "LQE3LZ660Z42",
+      "win": true,
+      "floor": 49,
+      "decisions": 899,
+      "room_type": "Event",
+      "foes": [
+        "AEONGLASS"
+      ],
+      "bosses_won": 4,
+      "elites_won": 9
+    },
+    {
+      "seed": "X472QCQRT041",
+      "win": true,
+      "floor": 49,
+      "decisions": 729,
+      "room_type": "Event",
+      "foes": [
+        "TEST_SUBJECT"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "XB83R5WP3FS7",
+      "win": true,
+      "floor": 49,
+      "decisions": 1064,
+      "room_type": "Boss",
+      "foes": [
+        "AEONGLASS"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "5UWPX4514AWK",
+      "win": true,
+      "floor": 49,
+      "decisions": 792,
+      "room_type": "Event",
+      "foes": [
+        "QUEEN"
+      ],
+      "bosses_won": 4,
+      "elites_won": 9
+    },
+    {
+      "seed": "5JAA0KYB0HX4",
+      "win": true,
+      "floor": 49,
+      "decisions": 1070,
+      "room_type": "Event",
+      "foes": [
+        "TEST_SUBJECT"
+      ],
+      "bosses_won": 4,
+      "elites_won": 7
+    },
+    {
+      "seed": "3CLFBLBQNY6B",
+      "win": true,
+      "floor": 49,
+      "decisions": 1114,
+      "room_type": "Event",
+      "foes": [
+        "QUEEN"
+      ],
+      "bosses_won": 4,
+      "elites_won": 7
+    },
+    {
+      "seed": "UHMWYDKHF434",
+      "win": true,
+      "floor": 49,
+      "decisions": 1168,
+      "room_type": "Event",
+      "foes": [
+        "AEONGLASS"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "RE7RKY80QNU7",
+      "win": true,
+      "floor": 49,
+      "decisions": 1059,
+      "room_type": "Event",
+      "foes": [
+        "AEONGLASS"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "WM0Q0X7B68RT",
+      "win": true,
+      "floor": 49,
+      "decisions": 862,
+      "room_type": "Event",
+      "foes": [
+        "AEONGLASS"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "HBYV0DRLYXVV",
+      "win": true,
+      "floor": 49,
+      "decisions": 1154,
+      "room_type": "Event",
+      "foes": [
+        "QUEEN"
+      ],
+      "bosses_won": 4,
+      "elites_won": 12
+    },
+    {
+      "seed": "CFZRASXD751C",
+      "win": true,
+      "floor": 49,
+      "decisions": 866,
+      "room_type": "Event",
+      "foes": [
+        "QUEEN"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "3MAZP3KV4X01",
+      "win": true,
+      "floor": 49,
+      "decisions": 922,
+      "room_type": "Event",
+      "foes": [
+        "AEONGLASS"
+      ],
+      "bosses_won": 4,
+      "elites_won": 6
+    },
+    {
+      "seed": "JTJ9SZFV57PK",
+      "win": true,
+      "floor": 49,
+      "decisions": 940,
+      "room_type": "Event",
+      "foes": [
+        "AEONGLASS"
+      ],
+      "bosses_won": 4,
+      "elites_won": 7
+    },
+    {
+      "seed": "BHYKX54PF8EJ",
+      "win": true,
+      "floor": 49,
+      "decisions": 960,
+      "room_type": "Event",
+      "foes": [
+        "TEST_SUBJECT"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "U8R0PFGF3TQM",
+      "win": true,
+      "floor": 49,
+      "decisions": 992,
+      "room_type": "Boss",
+      "foes": [
+        "AEONGLASS"
+      ],
+      "bosses_won": 4,
+      "elites_won": 9
+    },
+    {
+      "seed": "NB09UT5QJH9T",
+      "win": true,
+      "floor": 49,
+      "decisions": 725,
+      "room_type": "Boss",
+      "foes": [
+        "TEST_SUBJECT"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "VEXD3TC6H6SD",
+      "win": true,
+      "floor": 49,
+      "decisions": 828,
+      "room_type": "Boss",
+      "foes": [
+        "QUEEN"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "SRL6Z5J01Z99",
+      "win": true,
+      "floor": 49,
+      "decisions": 936,
+      "room_type": "Event",
+      "foes": [
+        "AEONGLASS"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "70Z3070HSQSG",
+      "win": true,
+      "floor": 49,
+      "decisions": 956,
+      "room_type": "Event",
+      "foes": [
+        "AEONGLASS"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "2F7QF4JVMCB3",
+      "win": true,
+      "floor": 49,
+      "decisions": 915,
+      "room_type": "Event",
+      "foes": [
+        "AEONGLASS"
+      ],
+      "bosses_won": 4,
+      "elites_won": 9
+    },
+    {
+      "seed": "WXSP1563QT37",
+      "win": true,
+      "floor": 49,
+      "decisions": 894,
+      "room_type": "Event",
+      "foes": [
+        "TEST_SUBJECT"
+      ],
+      "bosses_won": 4,
+      "elites_won": 9
+    },
+    {
+      "seed": "XAVEFFTA1R1J",
+      "win": true,
+      "floor": 49,
+      "decisions": 798,
+      "room_type": "Event",
+      "foes": [
+        "QUEEN"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    },
+    {
+      "seed": "7ASDX5AFD12K",
+      "win": true,
+      "floor": 49,
+      "decisions": 1060,
+      "room_type": "Event",
+      "foes": [
+        "QUEEN"
+      ],
+      "bosses_won": 4,
+      "elites_won": 9
+    },
+    {
+      "seed": "EU9XX2ZF840D",
+      "win": true,
+      "floor": 49,
+      "decisions": 869,
+      "room_type": "Event",
+      "foes": [
+        "AEONGLASS"
+      ],
+      "bosses_won": 4,
+      "elites_won": 8
+    }
+  ]
+}

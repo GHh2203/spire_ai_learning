@@ -22,7 +22,17 @@ from spire_v2.combat_search import benchmark_belief_search_vs_mean_greedy
 from spire_v2.coop_mappo_wrapper import EgoCentricCoopPolicyNet, hl_gauss_target
 from spire_v2.open_vocab_mod_encoder import evaluate_zero_shot_mod_holdout
 from training_project.v2_trainer.ab_panel_eval import run_ab_eval
-from training_project.v2_trainer.finetune_enhanced_v2 import V2FineTuneConfig, run_finetune
+from training_project.v2_trainer.finetune_enhanced_v2 import (
+    HardCaseReplayPool,
+    V2FineTuneConfig,
+    compute_frame_anchor_bias,
+    run_finetune,
+)
+from training_project.v2_trainer.real_engine_boss_cvar_search import (
+    FairSeedStream,
+    compute_cvar_action_scores,
+    encode_fork_cmd,
+)
 
 
 class TestTrainingProjectAndExtensions(unittest.TestCase):
@@ -108,6 +118,49 @@ class TestTrainingProjectAndExtensions(unittest.TestCase):
         print("\n[Open-Vocab Mod Zero-Shot]", res)
         self.assertGreater(res["open_vocab_zero_shot_cosine"], 0.72)
         self.assertGreater(res["open_vocab_zero_shot_cosine"], res["random_unk_id_cosine"] + 0.5)
+
+    def test_6_real_engine_boss_cvar_protocol_and_hard_case_replay(self) -> None:
+        """验证真引擎 Linux fork(2) FORK 协议打包、CVaR 风险规避排序、难例回放池与选牌流派锚点偏置."""
+        import numpy as np
+        from spire.synth import FakeHost, FakeHostConfig
+        from spire.vocab import make_synthetic_vocab
+
+        # 1. FairSeedStream + FORK wire packet 长度与对齐校验
+        ss = FairSeedStream(42)
+        seeds = [ss.next_u64() for _ in range(4)]
+        pkt = encode_fork_cmd(step_id=15, seeds=seeds, tag=3, sock_path="/tmp/spire-test.sock")
+        self.assertEqual(len(pkt), 4 + 32 + 8 * 4 + 20)
+
+        # 2. CVaR 风险规避决策: 动作 0 均值略高 (0.725) 但有一半宇宙暴死 (-1.0); 动作 1 稳健全胜 (0.65)
+        returns_mat = np.array(
+            [
+                [2.45, 2.45, -1.0, -1.0],
+                [0.65, 0.65, 0.65, 0.65],
+            ],
+            dtype=np.float64,
+        )
+        prior_logp = np.array([-0.6, -0.7], dtype=np.float64)
+        best_m, total_s, mean_s, cvar_s = compute_cvar_action_scores(
+            returns_mat, prior_logp, cvar_alpha=0.5, cvar_weight=0.65, prior_coef=0.02
+        )
+        self.assertGreater(mean_s[0], mean_s[1])
+        self.assertGreater(cvar_s[1], cvar_s[0])
+        self.assertEqual(best_m, 1, f"CVaR 应选中抗鬼抽稳健动作 1, 实际: {total_s}")
+
+        # 3. HardCaseReplayPool 与流派锚点偏置校验
+        pool = HardCaseReplayPool(["DUFB72HE270Y", "XB83R5WP3FS7"], max_size=16)
+        rng = np.random.default_rng(123)
+        sd, is_hard = pool.sample_or_random(rng, p_hard=1.0)
+        self.assertTrue(is_hard)
+        self.assertIn(sd, {"DUFB72HE270Y", "XB83R5WP3FS7"})
+
+        from spire.proto import ResetCmd
+
+        v = Vocab(make_synthetic_vocab())
+        fh = FakeHost(v, seed=99, config=FakeHostConfig(hashes=False))
+        fr = fh.reset_with(ResetCmd(characters=(2,), ascension=10, seed=12345))
+        bias = compute_frame_anchor_bias(fr, v)
+        self.assertEqual(bias.shape[0], max(1, fr.n_actions))
 
 
 if __name__ == "__main__":

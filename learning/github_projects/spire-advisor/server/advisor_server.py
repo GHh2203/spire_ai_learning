@@ -279,6 +279,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--vocab-dir", type=Path, default=None, help="directory containing vocab.json / catalog.json")
     ap.add_argument("--no-ux-guard", action="store_true", help="disable UXGuard zero-loss inference polish")
+    ap.add_argument("--v2-adapter", type=Path, default=None, help="optional EnhancedSpireNetV2 residual adapter checkpoint (.pt)")
     ap.add_argument("--parent-pid", type=int, default=0, help="optional parent game PID; server auto-exits when parent exits")
     ap.add_argument("--log", default=None, help="optional log file path")
     args = ap.parse_args(argv)
@@ -334,6 +335,7 @@ def main(argv: list[str] | None = None) -> int:
                 extra_models_dirs=extra_models_dirs,
                 allow_auto_switch=allow_auto_switch,
                 selection_mode=selection_mode,
+                v2_adapter=args.v2_adapter,
             )
             break
         except Exception as e:

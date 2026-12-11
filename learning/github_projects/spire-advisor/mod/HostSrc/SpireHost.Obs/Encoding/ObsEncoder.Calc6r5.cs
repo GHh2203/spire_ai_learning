@@ -143,6 +143,24 @@ public sealed partial class ObsEncoder
         return fallback;
     }
 
+    private static bool IsYahTriggeredThisTurnCompat(YahPower yah)
+    {
+        var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+        var yt = typeof(YahPower);
+        var fDirect = yt.GetField("_triggeredThisTurn", flags) ?? yt.GetField("triggeredThisTurn", flags);
+        if (fDirect != null && fDirect.GetValue(yah) is bool b0) return b0;
+        var pDirect = yt.GetProperty("TriggeredThisTurn", flags);
+        if (pDirect != null && pDirect.GetValue(yah) is bool b1) return b1;
+        var fData = typeof(PowerModel).GetField("_internalData", flags);
+        object? dataObj = fData?.GetValue(yah);
+        if (dataObj != null)
+        {
+            var fd = dataObj.GetType().GetField("triggeredThisTurn", flags) ?? dataObj.GetType().GetField("_triggeredThisTurn", flags);
+            if (fd != null && fd.GetValue(dataObj) is bool b2) return b2;
+        }
+        return false;
+    }
+
     private void ScanCalc6r5Context(
         int seat,
         Player player,
@@ -172,7 +190,7 @@ public sealed partial class ObsEncoder
             PowerModel pw = pPws[i];
             if (pw is YahPower yah && yah.Amount > 0)
             {
-                bool trig = yah.GetInternalData<YahPower.Data>()?.triggeredThisTurn ?? false;
+                bool trig = IsYahTriggeredThisTurnCompat(yah);
                 if (!trig)
                 {
                     ctx.YahArmed = true;

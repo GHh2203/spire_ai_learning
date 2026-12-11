@@ -1,0 +1,26 @@
+{
+  "step0_max_logit_diff": 0.0,
+  "trainable_params": 144744,
+  "total_params": 19167732,
+  "updates": 4,
+  "total_steps": 2048,
+  "overall_steps_per_sec": 91.7,
+  "hard_case_pool_size": 3,
+  "hard_case_replays": 628,
+  "last_record": {
+    "update": 4,
+    "elapsed_s": 21.26,
+    "steps_per_sec": 104.4,
+    "total_steps": 2048,
+    "episodes_done": 0,
+    "win_rate": 0.0,
+    "pi_loss": -0.00419,
+    "vf_loss": 0.00428,
+    "future_mse": 0.03944,
+    "hard_case_pool_size": 3,
+    "hard_case_replays": 628,
+    "trainable_params": 144744,
+    "total_params": 19167732
+  },
+  "checkpoint_path": "/mnt/d/spire_ai_learning/training_project/runs/defect_v2_adapter_ft/v2_adapter_latest.pt"
+}

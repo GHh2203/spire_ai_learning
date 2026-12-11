@@ -20,6 +20,14 @@ public sealed class Templates
     private static readonly string[] Empty = Array.Empty<string>();
 
     private readonly Dictionary<ModelId, string[]> _byModel = new Dictionary<ModelId, string[]>(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<ModelId, (string[] WithAmount, string[] WithoutAmount)> _powerByModel =
+        new Dictionary<ModelId, (string[] WithAmount, string[] WithoutAmount)>(ReferenceEqualityComparer.Instance);
+
+    public void ClearCache()
+    {
+        _byModel.Clear();
+        _powerByModel.Clear();
+    }
 
     public static bool Exists(string table, string key) => SpireHost.Driver.LocText.Exists(table, key);
 
@@ -50,6 +58,20 @@ public sealed class Templates
     public string[] PrintedVars(AbstractModel model)
     {
         ModelId id = model.Id;
+        if (model is PowerModel pw)
+        {
+            if (!_powerByModel.TryGetValue(id, out (string[] WithAmount, string[] WithoutAmount) entry))
+            {
+                string pe = id.Entry;
+                string[] raw = Exists("powers", pe + ".smartDescription")
+                    ? Of("powers", pe + ".smartDescription")
+                    : Of("powers", pe + ".description");
+                string[] without = Array.IndexOf(raw, PowerAmount) >= 0 ? Without(raw, PowerAmount) : raw;
+                entry = (raw, without);
+                _powerByModel[id] = entry;
+            }
+            return PowerPrinted(pw, entry);
+        }
         if (_byModel.TryGetValue(id, out string[]? v))
         {
             return v;
@@ -60,7 +82,6 @@ public sealed class Templates
             CardModel => Of("cards", e + ".description"),
             RelicModel => Of("relics", e + ".description"),
             PotionModel => Of("potions", e + ".description"),
-            PowerModel pw => PowerPrinted(pw, Exists("powers", e + ".smartDescription") ? Of("powers", e + ".smartDescription") : Of("powers", e + ".description")),
             EnchantmentModel => Without(Union(Of("enchantments", e + ".extraCardText"), Of("enchantments", e + ".description")), "Amount"),
             AfflictionModel => Without(Union(Of("afflictions", e + ".extraCardText"), Of("afflictions", e + ".description")), "Amount"),
             OrbModel => Exists("orbs", e + ".smartDescription") ? Of("orbs", e + ".smartDescription") : Of("orbs", e + ".description"),
@@ -80,14 +101,15 @@ public sealed class Templates
     /// power - the tooltip is the only place the Amount is shown, so it is kept and the encoder writes it as a VARS row
     /// named "Amount" (errata E-34).
     /// </summary>
-    private static string[] PowerPrinted(PowerModel pw, string[] names)
+    private static string[] PowerPrinted(PowerModel pw, (string[] WithAmount, string[] WithoutAmount) entry)
     {
-        if (Array.IndexOf(names, PowerAmount) < 0)
+        if (ReferenceEquals(entry.WithAmount, entry.WithoutAmount))
         {
-            return names;
+            return entry.WithAmount;
         }
+        // Evaluate StackType per instance (e.g. ShrinkPower is Single when Amount < 0 and Counter when Amount >= 0).
         bool iconShowsAmount = pw.StackType == MegaCrit.Sts2.Core.Entities.Powers.PowerStackType.Counter && !OverridesDisplayAmount(pw.GetType());
-        return iconShowsAmount ? Without(names, PowerAmount) : names;
+        return iconShowsAmount ? entry.WithoutAmount : entry.WithAmount;
     }
 
     private static readonly Dictionary<Type, bool> s_displayOverride = new Dictionary<Type, bool>();

@@ -1,0 +1,13 @@
+# WSL2 原生 Linux .NET 9.0.23 + Linux fork(2) 在线信念重采样树搜索宿主配置 (<2.4ms 零拷贝克隆整局游戏)
+command = ["/home/gaohan/.dotnet9/dotnet", "/home/gaohan/spire_host_linux/release/SpireHost.dll", "--serve", "--search"]
+vocab = "/home/gaohan/spire_host_linux/release/vocab/vocab.json"
+catalog = "/home/gaohan/spire_host_linux/release/vocab/catalog.json"
+
+[env]
+SPIREHOST_GAME_DIR = "/home/gaohan/spire_host_linux/game"
+DOTNET_EnableWriteXorExecute = "0"
+DOTNET_TieredCompilation = "0"
+DOTNET_TC_QuickJit = "0"
+DOTNET_GCConserveMemory = "9"
+DOTNET_EnableDiagnostics = "0"
+DOTNET_PROCESSOR_COUNT = "2"

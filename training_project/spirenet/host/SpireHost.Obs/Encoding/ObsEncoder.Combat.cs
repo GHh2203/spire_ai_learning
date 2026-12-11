@@ -498,15 +498,23 @@ public sealed partial class ObsEncoder
             {
                 // the tooltip's {Amount} when the icon does not show it (Templates.PowerPrinted, errata E-34)
                 int a = pw.Amount;
-                _w.AddVar(ownerTable, ownerRow, -1, _v.Id("var_name", Templates.PowerAmount), a, a, a, flags);
+                int aid = _v.Id("var_name", Templates.PowerAmount);
+                if (!_w.HasVar(ownerTable, ownerRow, -1, aid))
+                {
+                    _w.AddVar(ownerTable, ownerRow, -1, aid, a, a, a, flags);
+                }
                 continue;
             }
             if (!vars.TryGetValue(printed[i], out DynamicVar? dv) || dv is BoolVar || dv is StringVar)
             {
                 continue;
             }
-            int b = (int)dv.BaseValue;
-            _w.AddVar(ownerTable, ownerRow, -1, _v.Id("var_name", printed[i]), (int)dv.PreviewValue, b, b, flags | (dv.WasJustUpgraded ? VarFlag.JustUpgraded : 0));
+            int vid = _v.Id("var_name", printed[i]);
+            if (!_w.HasVar(ownerTable, ownerRow, -1, vid))
+            {
+                int b = (int)dv.BaseValue;
+                _w.AddVar(ownerTable, ownerRow, -1, vid, (int)dv.PreviewValue, b, b, flags | (dv.WasJustUpgraded ? VarFlag.JustUpgraded : 0));
+            }
         }
     }
 }

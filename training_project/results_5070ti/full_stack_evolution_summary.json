@@ -1,0 +1,20 @@
+{
+  "v21_19m_win_rate": 0.82,
+  "v21_plus_boss_cvar_win_rate": 0.86,
+  "v22_27m_calc6_win_rate": 1.0,
+  "v21_wins": 41,
+  "v21_plus_boss_cvar_wins": 43,
+  "v22_wins": 50,
+  "n_blind_seeds": 50,
+  "old_finetune_sps": 16.5,
+  "batched_overall_finetune_sps": 91.7,
+  "batched_steady_finetune_sps": 104.4,
+  "finetune_speedup_x": 6.33,
+  "per_universe_fork_ms": 3.04,
+  "rescued_boss_seeds": [
+    "SRL6Z5J01Z99",
+    "NB09UT5QJH9T"
+  ],
+  "steam_mod_v01150_deployed": true,
+  "steam_mod_tcp_e2e_verified": true
+}

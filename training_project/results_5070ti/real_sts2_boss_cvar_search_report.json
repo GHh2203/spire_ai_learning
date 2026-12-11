@@ -1,0 +1,224 @@
+{
+  "checkpoint": "DEFECT-S48-v31332-ema.pt",
+  "device": "cuda",
+  "search_config": {
+    "top_m": 3,
+    "num_universes": 4,
+    "rollout_horizon": 16,
+    "prob_gate": 0.9,
+    "min_second_prob": 0.04,
+    "cvar_alpha": 0.5,
+    "cvar_weight": 0.6,
+    "prior_coef": 0.04,
+    "boss_only": true,
+    "elite_low_hp_gate": 0.45
+  },
+  "n_seeds_tested": 5,
+  "greedy_wins": 0,
+  "boss_cvar_wins": 2,
+  "net_rescued_games": 2,
+  "rescued_seeds": [
+    "SRL6Z5J01Z99",
+    "NB09UT5QJH9T"
+  ],
+  "regressed_seeds": [],
+  "mean_fork_batch_ms": 36.54,
+  "total_elapsed_s": 1128.26,
+  "paired_results": [
+    {
+      "seed": "DUFB72HE270Y",
+      "greedy": {
+        "seed": "DUFB72HE270Y",
+        "enable_search": false,
+        "win": false,
+        "floor": 49,
+        "decisions": 927,
+        "room_type": "Boss",
+        "foes": [
+          "AEONGLASS"
+        ],
+        "bosses_won": 3,
+        "elites_won": 8,
+        "searches_triggered": 0,
+        "greedy_overrides": 0,
+        "mean_fork_ms": 0.0,
+        "elapsed_s": 37.42
+      },
+      "boss_cvar_search": {
+        "seed": "DUFB72HE270Y",
+        "enable_search": true,
+        "win": false,
+        "floor": 49,
+        "decisions": 914,
+        "room_type": "Boss",
+        "foes": [
+          "AEONGLASS"
+        ],
+        "bosses_won": 3,
+        "elites_won": 8,
+        "searches_triggered": 112,
+        "greedy_overrides": 13,
+        "mean_fork_ms": 36.15,
+        "elapsed_s": 157.42
+      },
+      "rescued": false,
+      "regressed": false
+    },
+    {
+      "seed": "XB83R5WP3FS7",
+      "greedy": {
+        "seed": "XB83R5WP3FS7",
+        "enable_search": false,
+        "win": false,
+        "floor": 49,
+        "decisions": 1072,
+        "room_type": "Boss",
+        "foes": [
+          "AEONGLASS"
+        ],
+        "bosses_won": 3,
+        "elites_won": 8,
+        "searches_triggered": 0,
+        "greedy_overrides": 0,
+        "mean_fork_ms": 0.0,
+        "elapsed_s": 57.65
+      },
+      "boss_cvar_search": {
+        "seed": "XB83R5WP3FS7",
+        "enable_search": true,
+        "win": false,
+        "floor": 49,
+        "decisions": 1061,
+        "room_type": "Boss",
+        "foes": [
+          "AEONGLASS"
+        ],
+        "bosses_won": 3,
+        "elites_won": 8,
+        "searches_triggered": 128,
+        "greedy_overrides": 1,
+        "mean_fork_ms": 34.87,
+        "elapsed_s": 179.31
+      },
+      "rescued": false,
+      "regressed": false
+    },
+    {
+      "seed": "SRL6Z5J01Z99",
+      "greedy": {
+        "seed": "SRL6Z5J01Z99",
+        "enable_search": false,
+        "win": false,
+        "floor": 49,
+        "decisions": 940,
+        "room_type": "Boss",
+        "foes": [
+          "AEONGLASS"
+        ],
+        "bosses_won": 3,
+        "elites_won": 8,
+        "searches_triggered": 0,
+        "greedy_overrides": 0,
+        "mean_fork_ms": 0.0,
+        "elapsed_s": 49.46
+      },
+      "boss_cvar_search": {
+        "seed": "SRL6Z5J01Z99",
+        "enable_search": true,
+        "win": true,
+        "floor": 49,
+        "decisions": 963,
+        "room_type": "Boss",
+        "foes": [
+          "AEONGLASS"
+        ],
+        "bosses_won": 4,
+        "elites_won": 8,
+        "searches_triggered": 171,
+        "greedy_overrides": 24,
+        "mean_fork_ms": 37.51,
+        "elapsed_s": 211.67
+      },
+      "rescued": true,
+      "regressed": false
+    },
+    {
+      "seed": "2KE42QMDVGH1",
+      "greedy": {
+        "seed": "2KE42QMDVGH1",
+        "enable_search": false,
+        "win": false,
+        "floor": 49,
+        "decisions": 782,
+        "room_type": "Boss",
+        "foes": [
+          "TEST_SUBJECT"
+        ],
+        "bosses_won": 3,
+        "elites_won": 9,
+        "searches_triggered": 0,
+        "greedy_overrides": 0,
+        "mean_fork_ms": 0.0,
+        "elapsed_s": 41.39
+      },
+      "boss_cvar_search": {
+        "seed": "2KE42QMDVGH1",
+        "enable_search": true,
+        "win": false,
+        "floor": 49,
+        "decisions": 759,
+        "room_type": "Boss",
+        "foes": [
+          "TEST_SUBJECT"
+        ],
+        "bosses_won": 3,
+        "elites_won": 9,
+        "searches_triggered": 126,
+        "greedy_overrides": 10,
+        "mean_fork_ms": 36.86,
+        "elapsed_s": 163.25
+      },
+      "rescued": false,
+      "regressed": false
+    },
+    {
+      "seed": "NB09UT5QJH9T",
+      "greedy": {
+        "seed": "NB09UT5QJH9T",
+        "enable_search": false,
+        "win": false,
+        "floor": 49,
+        "decisions": 757,
+        "room_type": "Boss",
+        "foes": [
+          "TEST_SUBJECT"
+        ],
+        "bosses_won": 3,
+        "elites_won": 8,
+        "searches_triggered": 0,
+        "greedy_overrides": 0,
+        "mean_fork_ms": 0.0,
+        "elapsed_s": 38.27
+      },
+      "boss_cvar_search": {
+        "seed": "NB09UT5QJH9T",
+        "enable_search": true,
+        "win": true,
+        "floor": 49,
+        "decisions": 705,
+        "room_type": "Event",
+        "foes": [
+          "TEST_SUBJECT"
+        ],
+        "bosses_won": 4,
+        "elites_won": 8,
+        "searches_triggered": 151,
+        "greedy_overrides": 9,
+        "mean_fork_ms": 37.32,
+        "elapsed_s": 186.95
+      },
+      "rescued": true,
+      "regressed": false
+    }
+  ]
+}

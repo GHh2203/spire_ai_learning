@@ -54,17 +54,20 @@ from spire.tokenize import (
 )
 from spire.vocab import Catalog, Vocab, make_synthetic_catalog, make_synthetic_vocab
 from ux_guard import UXGuard, UXGuardDecision
+from v2_overlay import V2AdapterRuntime, analyze_frame_archetype_radar
 
 log = logging.getLogger("advisor_infer")
 
-# Known v0.114.0, v0.113.1, and v0.113.0 hashes (append-only category ids).
+# Known v0.115.0, v0.114.0, v0.113.1, and v0.113.0 hashes (append-only category ids).
+VOCAB_HASH_V01150 = -846198051  # 0xCD900ADD
+CATALOG_HASH_V01150 = 1086958774  # 0x40C9ACB6
 VOCAB_HASH_V01140 = -2099757099  # 0x82D83FD5
 CATALOG_HASH_V01140 = -1799481386  # 0x94BE17D6
 VOCAB_HASH_V01131 = -1205581798  # 0xB824481A
 CATALOG_HASH_V01131 = 1838713250  # 0x6D9889A2
 VOCAB_HASH_V01130 = 1201051404  # 0x4796970C
 CATALOG_HASH_V01130 = 191823033  # 0x0B6EFCB9
-COMPATIBLE_VOCAB_HASHES = frozenset({VOCAB_HASH_V01140, VOCAB_HASH_V01131, VOCAB_HASH_V01130})
+COMPATIBLE_VOCAB_HASHES = frozenset({VOCAB_HASH_V01150, VOCAB_HASH_V01140, VOCAB_HASH_V01131, VOCAB_HASH_V01130})
 
 DEFAULT_FLOORS_SCALE = 50.0
 WEIGHTS_DOWNLOAD_URL = "https://github.com/YuuLuo/spirenet/releases"
@@ -1426,6 +1429,7 @@ class AdvisorEngine:
         extra_models_dirs: Sequence[Path] = (),
         allow_auto_switch: bool | None = None,
         selection_mode: Literal["auto", "manual"] | None = None,
+        v2_adapter: Path | str | None = None,
     ) -> None:
         self.lock = threading.RLock()
         self.device_spec = device
@@ -1474,6 +1478,14 @@ class AdvisorEngine:
         self.ux_guard_enabled = bool(ux_guard)
         self.ux_guard = UXGuard(self.model.vocab, schema_mod)
         self.games: dict[str, GameTrackers] = {}
+        eff_v2 = v2_adapter or os.environ.get("SPIREADVISOR_V2_ADAPTER", "").strip() or None
+        self.v2_adapter_runtime: V2AdapterRuntime | None = None
+        if eff_v2 is not None and Path(eff_v2).is_file():
+            try:
+                self.v2_adapter_runtime = V2AdapterRuntime(eff_v2)
+                log.info("mounted EnhancedSpireNetV2 adapter: %s (d_model=%s)", eff_v2, self.v2_adapter_runtime.expected_d_model)
+            except Exception as v2e:
+                log.warning("V2 adapter mount skipped (%s: %s)", type(v2e).__name__, v2e)
 
     @property
     def auto_switch_models(self) -> bool:
@@ -2012,6 +2024,9 @@ class AdvisorEngine:
         with self.lock:
             existed = self.games.pop(game, None) is not None
             self.ux_guard.reset_env(game)
+            v2_rt = getattr(self, "v2_adapter_runtime", None)
+            if v2_rt is not None:
+                v2_rt.reset_game(game)
             return {"ok": True, "game": game, "cleared": existed}
 
     def _load_model_with_auto_fallback(
@@ -2400,6 +2415,23 @@ class AdvisorEngine:
                 assert banned_idx == set(active_bans), \
                     f"model masked rows {sorted(banned_idx)} != CycleBan active_bans {sorted(active_bans)}"
 
+                v2_delta: np.ndarray | None = None
+                v2_future: dict[str, float] | None = None
+                v2_rt = getattr(self, "v2_adapter_runtime", None)
+                if v2_rt is not None:
+                    v2_delta, v2_future = v2_rt.maybe_evaluate(
+                        game,
+                        m.net,
+                        m.tok,
+                        batch,
+                        frame,
+                        m.device,
+                        peek=(peek or same_step_rescore),
+                    )
+                    if v2_delta is not None and len(v2_delta) == n_act:
+                        masked_logits = np.where(legal, masked_logits + v2_delta, masked_logits)
+                        raw_logits = raw_logits + v2_delta
+
                 zm_base = np.where(legal, masked_logits, -np.inf)
                 orig_action = int(np.argmax(zm_base))
 
@@ -2538,6 +2570,11 @@ class AdvisorEngine:
                     "auto_switch_error": self.last_auto_switch_error,
                     "version": m.version,
                     "reset_flags": int(m.reset_flags),
+                    "v2_insights": {
+                        **analyze_frame_archetype_radar(frame, m.vocab),
+                        "v2_adapter_active": bool(v2_delta is not None),
+                        "future_prediction": v2_future,
+                    },
                 }
 
                 if not peek:

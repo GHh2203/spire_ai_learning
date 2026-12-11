@@ -104,10 +104,11 @@ class EnhancedSpireNetV2(nn.Module):
         h_macro: torch.Tensor,
         h_micro: torch.Tensor,
         action_anchor_bias: torch.Tensor | None = None,
-        update_macro_clock: bool = False,
+        update_macro_clock: bool | torch.Tensor = False,
     ) -> tuple[dict[str, torch.Tensor], torch.Tensor, torch.Tensor, torch.Tensor]:
         """
         在原版 SpireNet._forward(batch) 之上执行三层时空记忆与未来预测反哺增强。
+        支持标量 bool 或逐样本 (B,) bool Tensor 的 update_macro_clock 批量时钟掩码！
         返回: (enhanced_outputs_dict, pred_future, new_h_macro, new_h_micro)
         """
         base_out, h_tokens, _ = self.base_net._forward(batch)
@@ -115,7 +116,12 @@ class EnhancedSpireNetV2(nn.Module):
         act_mask = batch["act_mask"]
         b_sz, a_len = act_mask.shape
 
-        new_h_macro = self.macro_gru(macro_ctx, h_macro) if update_macro_clock else h_macro
+        if isinstance(update_macro_clock, torch.Tensor):
+            cand_macro = self.macro_gru(macro_ctx, h_macro)
+            mask_b = update_macro_clock.to(dtype=torch.bool, device=h_macro.device).view(-1, 1)
+            new_h_macro = torch.where(mask_b, cand_macro, h_macro)
+        else:
+            new_h_macro = self.macro_gru(macro_ctx, h_macro) if update_macro_clock else h_macro
         new_h_micro = self.micro_gru(torch.cat([g_tok.detach(), micro_evt], dim=-1), h_micro)
 
         temporal_ctx = torch.cat([g_tok, new_h_macro, new_h_micro], dim=-1)
@@ -130,9 +136,18 @@ class EnhancedSpireNetV2(nn.Module):
         ctx_exp = temporal_ctx.unsqueeze(1).expand(b_sz, a_len, -1)
         pf_exp = pred_future.detach().unsqueeze(1).expand(b_sz, a_len, -1)
         if action_anchor_bias is None:
-            bias_exp = torch.zeros(b_sz, a_len, 1, device=g_tok.device)
+            bias_exp = torch.zeros(b_sz, a_len, 1, device=g_tok.device, dtype=g_tok.dtype)
+        elif action_anchor_bias.dim() == 2:
+            # 自适应截断或补零对齐 batch padding 后的 a_len
+            cur_a = action_anchor_bias.shape[1]
+            if cur_a < a_len:
+                pad_z = torch.zeros(b_sz, a_len - cur_a, device=g_tok.device, dtype=g_tok.dtype)
+                bias_2d = torch.cat([action_anchor_bias.to(device=g_tok.device, dtype=g_tok.dtype), pad_z], dim=1)
+            else:
+                bias_2d = action_anchor_bias[:, :a_len].to(device=g_tok.device, dtype=g_tok.dtype)
+            bias_exp = bias_2d.unsqueeze(-1)
         else:
-            bias_exp = action_anchor_bias.unsqueeze(-1)
+            bias_exp = action_anchor_bias.to(device=g_tok.device, dtype=g_tok.dtype)
 
         act_feat = torch.cat([src_tok, ctx_exp, pf_exp, bias_exp], dim=-1)
         delta_logits = self.act_res_out(self.act_res_hidden(act_feat)).squeeze(-1)

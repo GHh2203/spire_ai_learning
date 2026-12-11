@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -25,6 +27,52 @@ public static class LocText
     private static readonly Regex Placeholder = new Regex(@"\{([A-Za-z_][A-Za-z0-9_]*)", RegexOptions.CultureInvariant | RegexOptions.Compiled);
     private static readonly string[] Empty = Array.Empty<string>();
     private static readonly Dictionary<string, string[]> _cache = new Dictionary<string, string[]>(StringComparer.Ordinal);
+    private static Dictionary<string, Dictionary<string, string>>? _engTables;
+
+    /// <summary>
+    /// Loads the pinned English localization table JSON (<c>fair-localization-eng.json</c>) as the primary raw-template
+    /// source for placeholder extraction so non-English client UIs (e.g. rus/zhs) and translation mods always match the
+    /// English training engine's printed variable set; modded keys absent from the baseline still fall back to live LocManager.
+    /// </summary>
+    public static int LoadEnglishBaseline(string jsonPath)
+    {
+        if (string.IsNullOrEmpty(jsonPath) || !File.Exists(jsonPath))
+        {
+            return 0;
+        }
+        using JsonDocument doc = JsonDocument.Parse(File.ReadAllBytes(jsonPath));
+        if (!doc.RootElement.TryGetProperty("tables", out JsonElement tablesEl) || tablesEl.ValueKind != JsonValueKind.Object)
+        {
+            return 0;
+        }
+        Dictionary<string, Dictionary<string, string>> loaded = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
+        int count = 0;
+        foreach (JsonProperty tableProp in tablesEl.EnumerateObject())
+        {
+            if (tableProp.Value.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+            Dictionary<string, string> entries = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (JsonProperty entryProp in tableProp.Value.EnumerateObject())
+            {
+                if (entryProp.Value.ValueKind == JsonValueKind.String)
+                {
+                    entries[entryProp.Name] = entryProp.Value.GetString() ?? "";
+                    count++;
+                }
+            }
+            loaded[tableProp.Name] = entries;
+        }
+        _engTables = loaded;
+        _cache.Clear();
+        return count;
+    }
+
+    public static void ClearCache()
+    {
+        _cache.Clear();
+    }
 
     private static LocTable? TryTable(string table)
     {
@@ -39,6 +87,10 @@ public static class LocText
 
     public static bool Exists(string table, string key)
     {
+        if (_engTables != null && _engTables.TryGetValue(table, out Dictionary<string, string>? eng) && eng.ContainsKey(key))
+        {
+            return true;
+        }
         LocTable? t = TryTable(table);
         return t != null && t.HasEntry(key);
     }
@@ -46,6 +98,10 @@ public static class LocText
     /// <summary>The raw template text of a localisation entry, or null when the table / entry does not exist.</summary>
     public static string? Raw(string table, string key)
     {
+        if (_engTables != null && _engTables.TryGetValue(table, out Dictionary<string, string>? eng) && eng.TryGetValue(key, out string? engRaw))
+        {
+            return engRaw;
+        }
         LocTable? t = TryTable(table);
         if (t == null || !t.HasEntry(key))
         {

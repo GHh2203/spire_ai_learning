@@ -330,6 +330,7 @@ internal sealed partial class HookCache
     public const int OnceDmgSkipPenNib = 1 << 4;
     public const int OnceDmgSkipGigantification = 1 << 5;
     public const int OnceDmgSkipQuietus = 1 << 6;
+    public const int OnceDmgSkipFlutter = 1 << 7;
 
     public const int OnceBlkSkipStretch = 1 << 0;
     public const int OnceBlkSkipUnmovable = 1 << 1;
@@ -347,6 +348,7 @@ internal sealed partial class HookCache
             PenNib => (skipMask & OnceDmgSkipPenNib) != 0,
             GigantificationPower => (skipMask & OnceDmgSkipGigantification) != 0,
             QuietusPower => (skipMask & OnceDmgSkipQuietus) != 0,
+            FlutterPower => (skipMask & OnceDmgSkipFlutter) != 0,
             _ => false,
         };
     }

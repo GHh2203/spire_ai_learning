@@ -28,7 +28,19 @@ public sealed partial class ObsEncoder
     //  SEATS 23-31: public combat history of the current turn / combat
     // =====================================================================================================
 
-    /// <summary>MelodyCmd.PlayedThisTurn(player, Wah/Cho/Ki) (Commands/MelodyCmd.cs:33), shown as symbols by NFoolCombatUi.</summary>
+    private static readonly Func<Player, CardTag, bool> _melodyHasTagFn = BuildMelodyHasTagFn();
+
+    private static Func<Player, CardTag, bool> BuildMelodyHasTagFn()
+    {
+        var mi = typeof(MelodyCmd).GetMethod("PlayedThisTurn", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic, null, new[] { typeof(Player), typeof(CardTag) }, null)
+              ?? typeof(MelodyCmd).GetMethod("HasMelody", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic, null, new[] { typeof(Player), typeof(CardTag) }, null)
+              ?? throw new MissingMethodException("MelodyCmd.PlayedThisTurn / HasMelody");
+        return (Func<Player, CardTag, bool>)Delegate.CreateDelegate(typeof(Func<Player, CardTag, bool>), mi);
+    }
+
+    internal static bool MelodyPlayedCompat(Player p, CardTag tag) => _melodyHasTagFn(p, tag);
+
+    /// <summary>MelodyCmd.PlayedThisTurn / HasMelody(player, Wah/Cho/Ki), shown as symbols by NFoolCombatUi.</summary>
     private static int MelodyBits(Player p)
     {
         if (p.Character.Id.Entry != "FOOL")
@@ -36,15 +48,15 @@ public sealed partial class ObsEncoder
             return 0; // only the Fool's combat UI shows the melody; the history query is pointless for others
         }
         int bits = 0;
-        if (MelodyCmd.PlayedThisTurn(p, CardTag.Wah))
+        if (MelodyPlayedCompat(p, CardTag.Wah))
         {
             bits |= 1;
         }
-        if (MelodyCmd.PlayedThisTurn(p, CardTag.Cho))
+        if (MelodyPlayedCompat(p, CardTag.Cho))
         {
             bits |= 2;
         }
-        if (MelodyCmd.PlayedThisTurn(p, CardTag.Ki))
+        if (MelodyPlayedCompat(p, CardTag.Ki))
         {
             bits |= 4;
         }

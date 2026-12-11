@@ -1474,7 +1474,7 @@ public sealed partial class ObsEncoder
     private int CalcPotionHitDamage(Player player, Creature target, decimal baseDmg, ValueProp props, out int hpLost)
     {
         decimal mod = _hooks.ModifyDamage(_run, _cs, target, player.Creature, baseDmg, props, null, null, ModifyDamageHookType.All, CardPreviewMode.None);
-        List<DamageResult> results = CreatureCmd.GetDamageResultsPreview(_run, _cs, target, mod, props, player.Creature, null!);
+        List<DamageResult> results = HookCache.GetDamageResultsPreviewCompat(_run, _cs, target, mod, props, player.Creature, null);
         int tot = 0;
         int unblk = 0;
         for (int i = 0; i < results.Count; i++)

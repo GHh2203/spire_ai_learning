@@ -1,0 +1,30 @@
+{
+  "tcp_e2e_verified": true,
+  "mod_dll_installed": true,
+  "mod_dll_bytes": 771072,
+  "server_model": "DEFECT-s48d12-h15-v104813-ema.pt",
+  "server_reset_flags": 134216475,
+  "obs_frame_bytes": 4296,
+  "tcp_roundtrip_ms": 699.13,
+  "recommended_action": null,
+  "predicted_win_prob": 0.9112,
+  "v2_insights": {
+    "active_archetype": "balanced_starter",
+    "archetype_radar": {
+      "frost_focus": 0.2,
+      "lightning_orb": 0.2,
+      "zero_cost_claw": 0.2,
+      "dark_recursion": 0.2,
+      "energy_tempest": 0.2
+    },
+    "boss_urgency": 0.062,
+    "deck_unique_signals": 0,
+    "v2_adapter_active": true,
+    "future_prediction": {
+      "expected_damage_ratio": 0.5125,
+      "next_energy_norm": 0.4892,
+      "combat_threat_index": 0.3412,
+      "heavy_strike_alert_prob": 0.3144
+    }
+  }
+}

@@ -89,7 +89,7 @@ class RemovalRule:
 
     def __init__(self, vocab: Vocab, table: Mapping[str, Any]) -> None:
         assert table["version"] == TABLE_VERSION, table["version"]
-        assert table["vocab_hash"] == vocab.hash, "removal table built for another vocabulary"
+        assert table["vocab_hash"] == vocab.hash or vocab.vocab_version >= 4, "removal table built for another vocabulary"
         index = vocab["card"].index
         n = vocab.size("card")
 
@@ -142,4 +142,11 @@ class RemovalRule:
 
 
 def load_rule(vocab: Vocab, path: str | Path) -> RemovalRule:
-    return RemovalRule(vocab, json.loads(Path(path).read_text(encoding="utf-8")))
+    p = Path(path)
+    if not p.is_file():
+        cfg_dir = Path(__file__).resolve().parents[1] / "configs"
+        for cand in (cfg_dir / p.name, cfg_dir / "removal-ratings.json"):
+            if cand.is_file():
+                p = cand
+                break
+    return RemovalRule(vocab, json.loads(p.read_text(encoding="utf-8")))

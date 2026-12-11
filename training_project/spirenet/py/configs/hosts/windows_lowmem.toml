@@ -4,7 +4,7 @@
 #   DOTNET_GCConserveMemory=9   最高等级 GC 堆压缩与空闲页归还操作系统
 #   DOTNET_EnableDiagnostics=0  关闭诊断 IPC 线程与句柄开销
 #   DOTNET_PROCESSOR_COUNT=2    限制单宿主内部线程池规模，适配 8~12 宿主并发
-command = ["{repo}/host/out/bin/SpireHost/release/SpireHost.exe", "--serve"]
+command = ["{repo}/../../.dotnet9/dotnet.exe", "{repo}/host/out/bin/SpireHost/release/SpireHost.dll", "--serve"]
 vocab = "{repo}/host/out/bin/SpireHost/release/vocab/vocab.json"
 catalog = "{repo}/host/out/bin/SpireHost/release/vocab/catalog.json"
 

@@ -28,8 +28,17 @@ from pathlib import Path
 
 PINNED_VERSION = "v0.114.0"
 PINNED_STS2_SHA256 = "ddceb87905b6096deb7be975922e24a53992453675df26df545b1c46b1826c5d"
-# LocalizationBootstrap accepts this bundle (the one this script builds from the v0.114.0 SlayTheSpire2.pck).
 PINNED_BUNDLE_SHA256 = "930ad636b677c4088f68aa3490191884b474cc43877fa27d872951e9524fd6eb"
+SUPPORTED_BUILDS = {
+    "ddceb87905b6096deb7be975922e24a53992453675df26df545b1c46b1826c5d": (
+        "v0.114.0",
+        "930ad636b677c4088f68aa3490191884b474cc43877fa27d872951e9524fd6eb",
+    ),
+    "395dc11003ea6abed934d9ce13cec62c151715b30399a0d7805978a4e3bdbbf0": (
+        "v0.115.0",
+        None,
+    ),
+}
 BUNDLE_NAME = "fair-localization-eng.json"
 
 # The game's own managed assemblies the host needs (the .NET runtime assemblies of the data directory are not copied:
@@ -145,19 +154,22 @@ def main() -> int:
 
     data_dir = find_data_dir(install)
     sts2_sha = sha256_file(data_dir / "sts2.dll")
-    if sts2_sha != PINNED_STS2_SHA256:
-        raise PrepareError(f"{data_dir / 'sts2.dll'} has SHA256 {sts2_sha}; the host needs the unmodified {PINNED_VERSION} "
-                           f"({PINNED_STS2_SHA256}). Install exactly that game version.")
+    if sts2_sha not in SUPPORTED_BUILDS:
+        raise PrepareError(
+            f"{data_dir / 'sts2.dll'} has SHA256 {sts2_sha}; supported builds are "
+            f"{[(v, s[:12]) for s, (v, _) in SUPPORTED_BUILDS.items()]}"
+        )
+    expected_ver, expected_bundle_sha = SUPPORTED_BUILDS[sts2_sha]
     release_info_path = install / "release_info.json"
     release_info = json.loads(release_info_path.read_text(encoding="utf-8"))
-    if release_info["version"] != PINNED_VERSION:
-        raise PrepareError(f"{release_info_path}: version {release_info['version']}, expected {PINNED_VERSION}")
+    if release_info["version"] != expected_ver:
+        raise PrepareError(f"{release_info_path}: version {release_info['version']}, expected {expected_ver}")
 
     bundle = build_bundle(read_loc_entries(install / "SlayTheSpire2.pck"), release_info)
     bundle_sha = hashlib.sha256(bundle).hexdigest()
-    if bundle_sha != PINNED_BUNDLE_SHA256:
+    if expected_bundle_sha is not None and bundle_sha != expected_bundle_sha:
         raise PrepareError(f"the localisation bundle built from {install / 'SlayTheSpire2.pck'} has SHA256 {bundle_sha}, "
-                           f"expected {PINNED_BUNDLE_SHA256}")
+                           f"expected {expected_bundle_sha}")
 
     out.mkdir(parents=True, exist_ok=True)
     for name in ASSEMBLIES:

@@ -112,8 +112,7 @@ public static class VeteranProfile
         foreach (CharacterModel c in characters)
         {
             CharacterStats cs = p.GetOrCreateCharacterStats(c.Id);
-            cs.TotalWins = 1;
-            cs.TotalLosses = 1;
+            SetCharacterWinsLossesCompat(cs, 1, 1);
             cs.MaxAscension = 10;
             cs.PreferredAscension = 10;
         }
@@ -165,7 +164,7 @@ public static class VeteranProfile
         SaveManager.Instance.Progress = p;
         Restores++;
         // Cheap per-reset subset of the invariants (the full set is asserted at boot on the same snapshot).
-        if (p.NumberOfRuns <= 0 || p.EnableFtues || p.Epochs.Count < EpochCount)
+        if (GetProgressNumberOfRunsCompat(p) <= 0 || p.EnableFtues || p.Epochs.Count < EpochCount)
         {
             throw new InvalidOperationException("Veteran profile invariants broken after restore.");
         }
@@ -215,7 +214,7 @@ public static class VeteranProfile
         UnlockState unlock = new UnlockState(p);
         Require(unlock.EpochUnlockCount() == epochs.Count, $"UnlockState epochs {unlock.EpochUnlockCount()} != {epochs.Count}");
         Require(unlock.IsEpochRevealed<NeowEpoch>(), "NeowEpoch not revealed (StartedWithNeow would be false)");
-        Require(unlock.NumberOfRuns > 0 && p.NumberOfRuns > 0, "NumberOfRuns must be > 0 (tutorial branches)");
+        Require(unlock.NumberOfRuns > 0 && GetProgressNumberOfRunsCompat(p) > 0, "NumberOfRuns must be > 0 (tutorial branches)");
         Require(!p.EnableFtues, "FTUEs must be off");
 
         int acts = 0;
@@ -244,7 +243,7 @@ public static class VeteranProfile
         {
             characters++;
             CharacterStats? cs = p.GetStatsForCharacter(c.Id);
-            Require(cs != null && cs.MaxAscension == 10 && cs.TotalWins + cs.TotalLosses > 0, "character stats incomplete: " + c.Id.Entry);
+            Require(cs != null && cs.MaxAscension == 10 && GetCharacterTotalGamesCompat(cs) > 0, "character stats incomplete: " + c.Id.Entry);
         }
         Require(unlock.Characters.Count() == characters, "not every character is unlocked");
         Require(unlock.SharedAncients.Count() == ModelDb.AllSharedAncients.Count(), "not every shared ancient is unlocked");
@@ -282,5 +281,71 @@ public static class VeteranProfile
             restores = Restores,
             intercepted_progress_writes = InterceptedProgressWrites,
         };
+    }
+
+    private static void SetCharacterWinsLossesCompat(CharacterStats cs, int wins, int losses)
+    {
+        Type t = cs.GetType();
+        PropertyInfo? pWins = t.GetProperty("TotalWins", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        PropertyInfo? pLosses = t.GetProperty("TotalLosses", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        if (pWins != null && pLosses != null && pWins.CanWrite && pLosses.CanWrite)
+        {
+            pWins.SetValue(cs, wins);
+            pLosses.SetValue(cs, losses);
+            return;
+        }
+        PropertyInfo? pStd = t.GetProperty("StandardStats", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        if (pStd != null)
+        {
+            object? modeStats = pStd.GetValue(cs);
+            if (modeStats == null && pStd.CanWrite)
+            {
+                modeStats = Activator.CreateInstance(pStd.PropertyType);
+                pStd.SetValue(cs, modeStats);
+            }
+            if (modeStats != null)
+            {
+                Type mt = modeStats.GetType();
+                mt.GetProperty("TotalWins", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.SetValue(modeStats, wins);
+                mt.GetProperty("TotalLosses", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.SetValue(modeStats, losses);
+            }
+        }
+    }
+
+    private static int GetCharacterTotalGamesCompat(CharacterStats cs)
+    {
+        Type t = cs.GetType();
+        PropertyInfo? pWins = t.GetProperty("TotalWins", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        PropertyInfo? pLosses = t.GetProperty("TotalLosses", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        if (pWins != null && pLosses != null)
+        {
+            return Convert.ToInt32(pWins.GetValue(cs)) + Convert.ToInt32(pLosses.GetValue(cs));
+        }
+        PropertyInfo? pStd = t.GetProperty("StandardStats", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        object? modeStats = pStd?.GetValue(cs);
+        if (modeStats != null)
+        {
+            Type mt = modeStats.GetType();
+            int w = Convert.ToInt32(mt.GetProperty("TotalWins", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.GetValue(modeStats) ?? 0);
+            int l = Convert.ToInt32(mt.GetProperty("TotalLosses", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.GetValue(modeStats) ?? 0);
+            return w + l;
+        }
+        return 0;
+    }
+
+    private static int GetProgressNumberOfRunsCompat(ProgressState p)
+    {
+        Type t = p.GetType();
+        PropertyInfo? prop = t.GetProperty("NumberOfRuns", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        if (prop != null)
+        {
+            return Convert.ToInt32(prop.GetValue(p));
+        }
+        MethodInfo? m = t.GetMethod("GetTotalNumberOfRuns", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, Type.EmptyTypes, null);
+        if (m != null)
+        {
+            return Convert.ToInt32(m.Invoke(p, null));
+        }
+        return new UnlockState(p).NumberOfRuns;
     }
 }

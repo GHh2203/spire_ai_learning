@@ -211,9 +211,15 @@ def run_ab_eval(
         if fake:
             return FakeHost(vocab, seed=42, config=FakeHostConfig(hashes=False, win_prob=0.65, mean_decisions=20.0))
         spec = real_host_spec(Path(host_config).resolve() if host_config else None)
-        hp = HostProcess(spec.command, HostConfig(start_timeout=180.0, reset_timeout=60.0, step_timeout=60.0), env=spec.env)
-        hp.start()
-        return hp
+        return HostProcess(
+            HostConfig(
+                command=spec.command,
+                env=spec.process_env(),
+                start_timeout=180.0,
+                reset_timeout=60.0,
+                step_timeout=60.0,
+            )
+        )
 
     t0 = time.time()
     h_base = make_one_host()

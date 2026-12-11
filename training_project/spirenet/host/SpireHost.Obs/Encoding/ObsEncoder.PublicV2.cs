@@ -58,6 +58,53 @@ public sealed partial class ObsEncoder
     /// Derived public trigger-armed status for the 7 (+ Fake) relics whose "already triggered this turn / combat"
     /// state is publicly observable by a human player. Never mutates RelicC.Status.
     /// </summary>
+    internal static bool IsConductorsBatonTriggeredCompat(ConductorsBaton cb)
+    {
+        var t = typeof(ConductorsBaton);
+        var fBool = t.GetField("_triggeredThisTurn", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+        if (fBool != null)
+        {
+            return (bool)(fBool.GetValue(cb) ?? false);
+        }
+        var fComp = t.GetField("_triggeredCompletions", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+        if (fComp != null)
+        {
+            object? val = fComp.GetValue(cb);
+            if (val is int n) return n > 0;
+            if (val is System.Collections.ICollection col) return col.Count > 0;
+            if (val is System.Collections.IEnumerable en)
+            {
+                var e = en.GetEnumerator();
+                return e.MoveNext();
+            }
+        }
+        return false;
+    }
+
+    internal static void SetConductorsBatonTriggeredCompat(ConductorsBaton cb)
+    {
+        var t = typeof(ConductorsBaton);
+        var fBool = t.GetField("_triggeredThisTurn", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+        if (fBool != null)
+        {
+            fBool.SetValue(cb, true);
+            return;
+        }
+        var fComp = t.GetField("_triggeredCompletions", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+        if (fComp != null)
+        {
+            if (fComp.FieldType == typeof(int))
+            {
+                fComp.SetValue(cb, 1);
+            }
+            else
+            {
+                object? val = fComp.GetValue(cb);
+                val?.GetType().GetMethod("Add")?.Invoke(val, new object[] { 1 });
+            }
+        }
+    }
+
     private bool IsRelicTriggerArmed(RelicModel relic)
     {
         return relic switch
@@ -69,7 +116,7 @@ public sealed partial class ObsEncoder
             Permafrost pf => _inCombat && !pf._activatedThisCombat,
             VenerableTeaSet vts => vts.GainEnergyInNextCombat,
             FakeVenerableTeaSet fvts => fvts.GainEnergyInNextCombat,
-            ConductorsBaton cb => _inCombat && !cb._triggeredThisTurn,
+            ConductorsBaton cb => _inCombat && !IsConductorsBatonTriggeredCompat(cb),
             LavaLamp ll => Options.Calc4Truth && _inCombat && !ll.TookDamageThisCombat,
             MusicBox mb => Options.Calc4Truth && _inCombat && !mb._wasUsedThisTurn,
             CentennialPuzzle cp => Options.Calc4Truth && _inCombat && !cp.UsedThisCombat,

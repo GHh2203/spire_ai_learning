@@ -577,7 +577,7 @@ public static class PublicInputsV2Tests
                             ctx.LocalPlayer.Creature, 1m, ctx.LocalPlayer.Creature, null).GetAwaiter().GetResult();
                         // Permafrost: mark activated (or play a Power) & ConductorsBaton: mark triggered
                         ctx.LocalPlayer.Relics.OfType<Permafrost>().First()._activatedThisCombat = true;
-                        ctx.LocalPlayer.Relics.OfType<ConductorsBaton>().First()._triggeredThisTurn = true;
+                        ObsEncoder.SetConductorsBatonTriggeredCompat(ctx.LocalPlayer.Relics.OfType<ConductorsBaton>().First());
 
                         EncodedPair epAfter = EncodePair(l, ctx, d, Flags6939);
                         CheckClean(epAfter, "relics-after");

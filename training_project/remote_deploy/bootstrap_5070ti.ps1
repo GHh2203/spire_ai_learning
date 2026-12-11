@@ -24,19 +24,28 @@ nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
 Write-Host "=== [2/5] 自动搜索 Steam《杀戮尖塔 2》(Slay the Spire 2) 安装路径 ===" -ForegroundColor Cyan
 if (-not $GameDir) {
     $Candidates = @(
+        "C:\aba\steamapps\common\Slay the Spire 2",
         "C:\Program Files (x86)\Steam\steamapps\common\Slay the Spire 2",
         "D:\SteamLibrary\steamapps\common\Slay the Spire 2",
         "D:\Steam\steamapps\common\Slay the Spire 2",
         "E:\SteamLibrary\steamapps\common\Slay the Spire 2",
         "F:\SteamLibrary\steamapps\common\Slay the Spire 2"
     )
-    $VdfPath = "C:\Program Files (x86)\Steam\steamapps\libraryfolders.vdf"
-    if (Test-Path $VdfPath) {
-        $VdfLines = Get-Content $VdfPath
-        foreach ($line in $VdfLines) {
-            if ($line -match '"path"\s+"([^"]+)"') {
-                $lib = $Matches[1] -replace '\\\\', '\'
-                $Candidates += (Join-Path $lib "steamapps\common\Slay the Spire 2")
+    $RegSteam = (Get-ItemProperty -Path "HKCU:\Software\Valve\Steam" -ErrorAction SilentlyContinue).SteamPath
+    $VdfList = @("C:\aba\steamapps\libraryfolders.vdf", "C:\Program Files (x86)\Steam\steamapps\libraryfolders.vdf")
+    if ($RegSteam) {
+        $RegWin = $RegSteam -replace '/', '\'
+        $Candidates = @((Join-Path $RegWin "steamapps\common\Slay the Spire 2")) + $Candidates
+        $VdfList = @((Join-Path $RegWin "steamapps\libraryfolders.vdf")) + $VdfList
+    }
+    foreach ($VdfPath in $VdfList) {
+        if (Test-Path $VdfPath) {
+            $VdfLines = Get-Content $VdfPath
+            foreach ($line in $VdfLines) {
+                if ($line -match '"path"\s+"([^"]+)"') {
+                    $lib = $Matches[1] -replace '\\\\', '\'
+                    $Candidates += (Join-Path $lib "steamapps\common\Slay the Spire 2")
+                }
             }
         }
     }

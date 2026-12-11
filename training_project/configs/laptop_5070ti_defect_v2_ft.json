@@ -3,7 +3,7 @@
  "character": "DEFECT",
  "ascension": 10,
  "base_checkpoint": "training_project/checkpoints/DEFECT-S48-v31332-ema.pt",
- "host_config": "training_project/spirenet/py/configs/hosts/windows_lowmem.toml",
+ "host_config": "training_project/spirenet/py/configs/hosts/wsl2_5070ti_lowmem.toml",
  "freeze_backbone": true,
  "device": "cuda",
  "bf16": true,

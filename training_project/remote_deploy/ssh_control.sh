@@ -71,7 +71,7 @@ case "$cmd" in
   eval-baseline)
     check_port22
     SEEDS="${2:-50}"
-    "${SSH_CMD[@]}" "wsl -d Ubuntu -- bash -lc \"cd '$WSL_REPO_DIR' && ~/spire_venv/bin/python training_project/v2_trainer/ab_panel_eval.py --base-checkpoint training_project/checkpoints/DEFECT-S48-v31332-ema.pt --panel training_project/spirenet/eval/panels/DEFECT-a10-blind1000.json --host-config training_project/spirenet/py/configs/hosts/windows_lowmem.toml --limit-seeds $SEEDS --device cuda\""
+    "${SSH_CMD[@]}" "wsl -d Ubuntu -- bash -lc \"cd '$WSL_REPO_DIR' && ~/spire_venv/bin/python training_project/v2_trainer/real_sts2_5070ti_blind_eval.py --limit-seeds $SEEDS --envs 8 --device cuda\""
     ;;
 
   train-v2)

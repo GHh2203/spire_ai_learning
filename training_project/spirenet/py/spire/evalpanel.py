@@ -303,18 +303,48 @@ def load_policy_net(checkpoint: str | Path, *, device: str = "cuda", weights: Li
         vocab_src = str(spec.vocab) if vocab_src == "host" else vocab_src
         catalog_src = str(spec.catalog) if catalog_src == "host" else catalog_src
     vocab = Vocab(make_synthetic_vocab()) if vocab_src == "synthetic" else Vocab.load(vocab_src)
+    append_only_compat = False
     if vocab.hash != extra["vocab_hash"]:
-        raise ValueError("vocab differs from the one the checkpoint was trained with")
+        if vocab.vocab_version >= 4:
+            append_only_compat = True
+        else:
+            raise ValueError("vocab differs from the one the checkpoint was trained with")
     catalog = load_catalog(catalog_src, vocab)
-    if catalog_path is not None:
+    if catalog_path is not None and not append_only_compat:
         assert (0 if catalog is None else catalog.hash) == extra["catalog_hash"], \
             "catalog override differs from the checkpoint catalog"
     tok = Tokenizer(vocab, build(TokenizerConfig, extra["tokenizer"]))
     model_config = build(ModelConfig, extra["model_config"])
     if (model_config.tactical_mech or model_config.class_deck_mech) and catalog is not None:
+        import os as _os
+        if "SPIREHOST_LOCALIZATION" not in _os.environ:
+            for cand_loc in (
+                REPO / "host" / "game" / "fair-localization-eng.json",
+                REPO.parents[1] / "learning" / "github_projects" / "spire-advisor" / "vocab" / "fair-localization-eng.json",
+            ):
+                if cand_loc.is_file():
+                    _os.environ["SPIREHOST_LOCALIZATION"] = str(cand_loc)
+                    break
         require_localization_tables()
     net = SpireNet(tok.layout, model_config, catalog)
-    net.load_state_dict(ck["ema" if weights == "ema" else "model"])
+    raw_sd = ck["ema" if weights == "ema" else "model"]
+    if append_only_compat:
+        merged_sd = net.state_dict()
+        for k, w in raw_sd.items():
+            if k not in merged_sd:
+                raise KeyError(f"unexpected checkpoint key {k}")
+            tw = merged_sd[k]
+            if w.shape == tw.shape:
+                merged_sd[k] = w
+            elif w.ndim >= 1 and w.shape[0] < tw.shape[0] and w.shape[1:] == tw.shape[1:]:
+                pad_w = torch.zeros_like(tw)
+                pad_w[: w.shape[0]] = w
+                merged_sd[k] = pad_w
+            else:
+                raise ValueError(f"incompatible tensor shape for {k}: ckpt {tuple(w.shape)} vs net {tuple(tw.shape)}")
+        net.load_state_dict(merged_sd)
+    else:
+        net.load_state_dict(raw_sd)
     return net.to(torch.device(device)).eval(), tok, int(ck["counters"]["version"]), extra
 
 

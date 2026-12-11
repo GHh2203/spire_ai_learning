@@ -1,0 +1,13 @@
+# WSL2 Ubuntu + RTX 5070 Ti (CUDA 13.0) 跨界直驱 Windows .NET 9 SpireHost 无头宿主低内存配置
+# WSL2 Python 进程直接通过 stdio 管道驱动 .NET 9 SpireHost.dll，单宿主稳态内存 ~130-170 MiB
+command = ["{repo}/../../.dotnet9/dotnet.exe", "D:\\spire_ai_learning\\training_project\\spirenet\\host\\out\\bin\\SpireHost\\release\\SpireHost.dll", "--serve"]
+vocab = "{repo}/host/out/bin/SpireHost/release/vocab/vocab.json"
+catalog = "{repo}/host/out/bin/SpireHost/release/vocab/catalog.json"
+
+[env]
+SPIREHOST_GAME_DIR = "D:\\spire_ai_learning\\training_project\\spirenet\\host\\game"
+DOTNET_TC_QuickJit = "0"
+DOTNET_GCConserveMemory = "9"
+DOTNET_EnableDiagnostics = "0"
+DOTNET_PROCESSOR_COUNT = "2"
+WSLENV = "SPIREHOST_GAME_DIR/u:DOTNET_TC_QuickJit/u:DOTNET_GCConserveMemory/u:DOTNET_EnableDiagnostics/u:DOTNET_PROCESSOR_COUNT/u"

@@ -197,7 +197,10 @@ def build_model_and_hosts(cfg: V2FineTuneConfig) -> tuple[EnhancedSpireNetV2, To
             vocab_p = advisor_vocab_dir / "vocab.json"
             catalog_p = advisor_vocab_dir / "catalog.json"
         else:
-            spec = real_host_spec(Path(cfg.host_config).resolve() if cfg.host_config else None)
+            hcp = Path(cfg.host_config) if cfg.host_config else None
+            if hcp is not None and not hcp.is_absolute():
+                hcp = (REPO_ROOT / hcp).resolve() if (REPO_ROOT / hcp).is_file() else (REPO_ROOT / "training_project" / "configs" / hcp).resolve()
+            spec = real_host_spec(hcp)
             vocab_p = spec.vocab if Path(spec.vocab).is_file() else (advisor_vocab_dir / "vocab.json")
             catalog_p = spec.catalog if Path(spec.catalog).is_file() else (advisor_vocab_dir / "catalog.json")
         base_net, tokenizer, _, extra = load_policy_net(
@@ -224,11 +227,21 @@ def build_model_and_hosts(cfg: V2FineTuneConfig) -> tuple[EnhancedSpireNetV2, To
                 FakeHost(vocab, seed=1000 + i, config=FakeHostConfig(hashes=False, win_prob=0.5, mean_decisions=24.0))
             )
     else:
-        spec = real_host_spec(Path(cfg.host_config).resolve() if cfg.host_config else None)
-        hcfg = HostConfig(start_timeout=180.0, reset_timeout=60.0, step_timeout=60.0)
-        for _ in range(cfg.num_envs):
-            hp = HostProcess(spec.command, hcfg, env=spec.env)
-            hp.start()
+        host_cfg_p = Path(cfg.host_config)
+        if not host_cfg_p.is_absolute():
+            host_cfg_p = (REPO_ROOT / host_cfg_p).resolve() if (REPO_ROOT / host_cfg_p).is_file() else (REPO_ROOT / "training_project" / "configs" / host_cfg_p).resolve()
+        spec = real_host_spec(host_cfg_p)
+        for i in range(cfg.num_envs):
+            hp = HostProcess(
+                HostConfig(
+                    command=spec.command,
+                    env=spec.process_env(),
+                    name=f"v2host{i}",
+                    start_timeout=180.0,
+                    reset_timeout=60.0,
+                    step_timeout=60.0,
+                )
+            )
             hosts.append(hp)
 
     return v2_model, tokenizer, vocab, hosts, reset_flags

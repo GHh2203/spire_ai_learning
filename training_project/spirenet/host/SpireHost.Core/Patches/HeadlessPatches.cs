@@ -46,9 +46,9 @@ public static class HeadlessPatches
         string json = System.IO.File.ReadAllText(System.IO.Path.Combine(GameAssemblies.GameDir, "release_info.json"));
         using (System.Text.Json.JsonDocument doc = System.Text.Json.JsonDocument.Parse(json))
         {
-            if (doc.RootElement.GetProperty("version").GetString() != GameAssemblies.PinnedVersion || doc.RootElement.GetProperty("commit").GetString() != GameAssemblies.PinnedCommit)
+            if (doc.RootElement.GetProperty("version").GetString() != GameAssemblies.ActiveVersion || doc.RootElement.GetProperty("commit").GetString() != GameAssemblies.ActiveCommit)
             {
-                throw new InvalidOperationException("release_info.json does not describe the pinned " + GameAssemblies.PinnedVersion + " build.");
+                throw new InvalidOperationException("release_info.json does not describe the pinned " + GameAssemblies.ActiveVersion + " build.");
             }
         }
         _releaseInfo = System.Text.Json.JsonSerializer.Deserialize(json, load.ReturnType)

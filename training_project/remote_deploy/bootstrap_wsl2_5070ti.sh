@@ -22,6 +22,11 @@ fi
 
 "${VENV_DIR}/bin/python" -c "import torch; print('PyTorch:', torch.__version__, 'CUDA:', torch.cuda.is_available(), 'GPU:', torch.cuda.get_device_name(0), 'CC:', torch.cuda.get_device_capability(0))"
 
+echo "=== [2.5/4] 编译原生 C 批量 Tokenizer 加速模块 (_native.so) ==="
+if command -v gcc >/dev/null 2>&1; then
+  "${VENV_DIR}/bin/python" -B "${REPO_DIR}/training_project/spirenet/py/native/build.py"
+fi
+
 echo "=== [3/4] 检查 Steam《杀戮尖塔 2》目录 (如已下载则自动编译 SpireHost) ==="
 STS2_WIN="/mnt/c/aba/steamapps/common/Slay the Spire 2"
 if [ -f "${STS2_WIN}/SlayTheSpire2.pck" ]; then

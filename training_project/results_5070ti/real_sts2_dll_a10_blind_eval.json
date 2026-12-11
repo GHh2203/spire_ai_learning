@@ -1,0 +1,67 @@
+{
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+  "torch_version": "2.14.1+cu130",
+  "native_c_tokenizer": true,
+  "checkpoint": "DEFECT-S48-v31332-ema.pt",
+  "checkpoint_version": 31332,
+  "panel": "strack-DEFECT-a10-blind1000-top50",
+  "num_parallel_hosts": 8,
+  "completed_episodes": 50,
+  "expected_episodes": 50,
+  "total_decisions": 44647,
+  "elapsed_s": 399.1,
+  "decisions_per_sec": 111.9,
+  "summary": {
+    "DEFECT|A10": {
+      "n": 50,
+      "wins": 41,
+      "win_rate": 0.82,
+      "lo": 0.6920394631403839,
+      "hi": 0.9022980733458925,
+      "lower_one_sided": 0.7149922763244068,
+      "failures": {},
+      "mean_floor": 47.3
+    },
+    "all": {
+      "n": 50,
+      "wins": 41,
+      "win_rate": 0.82,
+      "lo": 0.6920394631403839,
+      "hi": 0.9022980733458925,
+      "lower_one_sided": 0.7149922763244068,
+      "failures": {},
+      "mean_floor": 47.3
+    }
+  },
+  "strata": {
+    "DEFECT|A10|OVERGROWTH": {
+      "n": 19,
+      "wins": 15,
+      "win_rate": 0.7894736842105263,
+      "lo": 0.566657215370657,
+      "hi": 0.9149232337314461,
+      "lower_one_sided": 0.6050035731928093,
+      "failures": {},
+      "mean_floor": 47.21052631578947
+    },
+    "DEFECT|A10|UNDERDOCKS": {
+      "n": 31,
+      "wins": 26,
+      "win_rate": 0.8387096774193549,
+      "lo": 0.67365646025905,
+      "hi": 0.9290737556122124,
+      "lower_one_sided": 0.7038284578606389,
+      "failures": {},
+      "mean_floor": 47.354838709677416
+    },
+    "DEFECT|A10|stratified": {
+      "n": 50,
+      "win_rate": 0.8200000000000001,
+      "act1_share": {
+        "OVERGROWTH": 0.38,
+        "UNDERDOCKS": 0.62
+      }
+    }
+  }
+}

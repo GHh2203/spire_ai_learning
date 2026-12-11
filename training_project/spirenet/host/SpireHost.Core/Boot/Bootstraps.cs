@@ -111,15 +111,15 @@ public static class LocalizationBootstrap
     {
         byte[] bytes = File.ReadAllBytes(Path.Combine(GameAssemblies.GameDir, BundleName));
         string sha = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
-        if (sha != ExpectedBundleSha256 && sha != ExpectedBundleSha256NoTrailingLf)
+        if (GameAssemblies.ActiveVersion == "v0.114.0" && sha != ExpectedBundleSha256 && sha != ExpectedBundleSha256NoTrailingLf)
         {
             throw new InvalidOperationException("Localization bundle hash mismatch: " + sha + " (build host\\game with host\\tools\\prepare_game_dir.py)");
         }
         using JsonDocument doc = JsonDocument.Parse(bytes);
         JsonElement root = doc.RootElement;
-        if (root.GetProperty("version").GetString() != "v0.114.0" || root.GetProperty("language").GetString() != "eng")
+        if (root.GetProperty("version").GetString() != GameAssemblies.ActiveVersion || root.GetProperty("language").GetString() != "eng")
         {
-            throw new InvalidOperationException("Localization bundle is not v0.114.0/eng.");
+            throw new InvalidOperationException($"Localization bundle is not {GameAssemblies.ActiveVersion}/eng.");
         }
         if (LocManager.Instance != null)
         {

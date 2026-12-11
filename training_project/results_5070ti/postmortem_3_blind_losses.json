@@ -1,0 +1,3698 @@
+[
+  {
+    "seed": "PBR6BF8JAYB9",
+    "floor_history": [
+      "F1:Event(60/75HP,p=0.90)",
+      "F2:Monster(60/75HP,p=0.89)",
+      "F3:Shop(50/75HP,p=0.86)",
+      "F4:Event(50/75HP,p=0.86)",
+      "F5:Event(50/75HP,p=0.80)",
+      "F6:RestSite(50/75HP,p=0.78)",
+      "F7:Monster(72/75HP,p=0.76)",
+      "F8:RestSite(64/75HP,p=0.72)",
+      "F9:Elite(64/75HP,p=0.68)",
+      "F10:Treasure(45/75HP,p=0.68)",
+      "F11:Event(45/75HP,p=0.50)",
+      "F12:Event(45/75HP,p=0.36)",
+      "F13:RestSite(45/75HP,p=0.37)",
+      "F14:Monster(67/75HP,p=0.41)",
+      "F15:Elite(65/75HP,p=0.38)",
+      "F16:RestSite(59/75HP,p=0.47)",
+      "F17:Boss(59/75HP,p=0.46)"
+    ],
+    "last_seen_floor": 17,
+    "relics": [
+      "CRACKED_CORE",
+      "NEOWS_TALISMAN",
+      "RIPPLE_BASIN",
+      "BAG_OF_MARBLES",
+      "JUZU_BRACELET",
+      "LASTING_CANDY",
+      "PETRIFIED_TOAD",
+      "GREMLIN_HORN"
+    ],
+    "potions": [],
+    "gold": 256,
+    "elites_won": 2,
+    "combats_won": 5,
+    "boss_fight_rounds": {
+      "F17_R1": {
+        "floor": 17,
+        "round": 1,
+        "p_win": 0.4574,
+        "player": "HP=59/75 Blk=0 E=3 OrbCap=3",
+        "player_powers": [],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "ASCENDERS_BANE[-1]",
+          "BOOST_AWAY[0]",
+          "GLASSWORK[1]",
+          "STRIKE_DEFECT[1]",
+          "DEFEND_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "WATERFALL_GIANT",
+            "hp": "250/250",
+            "block": 0,
+            "intents": [
+              "Buff"
+            ],
+            "powers": [
+              "VULNERABLE_POWER(1)"
+            ]
+          }
+        ]
+      },
+      "F17_R2": {
+        "floor": 17,
+        "round": 2,
+        "p_win": 0.4591,
+        "player": "HP=59/75 Blk=0 E=3 OrbCap=3",
+        "player_powers": [],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)",
+          "GLASS_ORB(3/6)"
+        ],
+        "hand": [
+          "GUILTY[-1]",
+          "CLUMSY[-1]",
+          "LEAP[1]",
+          "CLASH[0]",
+          "DUALCAST[1]"
+        ],
+        "enemies": [
+          {
+            "name": "WATERFALL_GIANT",
+            "hp": "234/250",
+            "block": 0,
+            "intents": [
+              "Attack:16x1",
+              "Debuff",
+              "Buff"
+            ],
+            "powers": [
+              "STEAM_ERUPTION_POWER(20)"
+            ]
+          }
+        ]
+      },
+      "F17_R3": {
+        "floor": 17,
+        "round": 3,
+        "p_win": 0.4422,
+        "player": "HP=56/75 Blk=0 E=3 OrbCap=3",
+        "player_powers": [
+          "WEAK_POWER(1)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)",
+          "GLASS_ORB(2/4)"
+        ],
+        "hand": [
+          "INJURY[-1]",
+          "STRIKE_DEFECT[1]",
+          "DEFEND_DEFECT[1]",
+          "DEFEND_DEFECT[1]",
+          "STRIKE_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "WATERFALL_GIANT",
+            "hp": "228/250",
+            "block": 0,
+            "intents": [
+              "Attack:11x1",
+              "Buff"
+            ],
+            "powers": [
+              "STEAM_ERUPTION_POWER(23)"
+            ]
+          }
+        ]
+      },
+      "F17_R4": {
+        "floor": 17,
+        "round": 4,
+        "p_win": 0.4297,
+        "player": "HP=56/75 Blk=0 E=3 OrbCap=3",
+        "player_powers": [],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)",
+          "GLASS_ORB(1/2)"
+        ],
+        "hand": [
+          "UPROAR[2]",
+          "ZAP+[0]",
+          "BULK_UP+[2]",
+          "STRIKE_DEFECT+[1]",
+          "DEFEND_DEFECT+[1]"
+        ],
+        "enemies": [
+          {
+            "name": "WATERFALL_GIANT",
+            "hp": "223/250",
+            "block": 0,
+            "intents": [
+              "Heal",
+              "Buff"
+            ],
+            "powers": [
+              "STEAM_ERUPTION_POWER(26)"
+            ]
+          }
+        ]
+      },
+      "F17_R5": {
+        "floor": 17,
+        "round": 5,
+        "p_win": 0.4613,
+        "player": "HP=56/75 Blk=0 E=3 OrbCap=2",
+        "player_powers": [
+          "STRENGTH_POWER(3)",
+          "DEXTERITY_POWER(3)"
+        ],
+        "orbs": [
+          "GLASS_ORB(0/0)",
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "HOLOGRAM[1]",
+          "GUILTY[-1]",
+          "STRIKE_DEFECT[1]",
+          "BOOST_AWAY[0]",
+          "GLASSWORK[1]"
+        ],
+        "enemies": [
+          {
+            "name": "WATERFALL_GIANT",
+            "hp": "214/250",
+            "block": 0,
+            "intents": [
+              "Attack:23x1",
+              "Buff"
+            ],
+            "powers": [
+              "STEAM_ERUPTION_POWER(29)"
+            ]
+          }
+        ]
+      },
+      "F17_R6": {
+        "floor": 17,
+        "round": 6,
+        "p_win": 0.4829,
+        "player": "HP=56/75 Blk=0 E=3 OrbCap=2",
+        "player_powers": [
+          "STRENGTH_POWER(3)",
+          "DEXTERITY_POWER(3)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)",
+          "GLASS_ORB(3/6)"
+        ],
+        "hand": [
+          "STRIKE_DEFECT[1]",
+          "ZAP+[0]",
+          "DEFEND_DEFECT[1]",
+          "DEFEND_DEFECT[1]",
+          "STRIKE_DEFECT+[1]"
+        ],
+        "enemies": [
+          {
+            "name": "WATERFALL_GIANT",
+            "hp": "198/250",
+            "block": 0,
+            "intents": [
+              "Attack:14x1",
+              "Buff"
+            ],
+            "powers": [
+              "STEAM_ERUPTION_POWER(32)"
+            ]
+          }
+        ]
+      },
+      "F17_R7": {
+        "floor": 17,
+        "round": 7,
+        "p_win": 0.4888,
+        "player": "HP=56/75 Blk=0 E=3 OrbCap=2",
+        "player_powers": [
+          "STRENGTH_POWER(3)",
+          "DEXTERITY_POWER(3)"
+        ],
+        "orbs": [
+          "GLASS_ORB(2/4)",
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "LEAP[1]",
+          "DUALCAST[1]",
+          "GUILTY[-1]",
+          "INJURY[-1]",
+          "DEFEND_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "WATERFALL_GIANT",
+            "hp": "172/250",
+            "block": 0,
+            "intents": [
+              "Attack:16x1",
+              "Debuff",
+              "Buff"
+            ],
+            "powers": [
+              "STEAM_ERUPTION_POWER(35)"
+            ]
+          }
+        ]
+      },
+      "F17_R8": {
+        "floor": 17,
+        "round": 8,
+        "p_win": 0.4627,
+        "player": "HP=56/75 Blk=0 E=3 OrbCap=2",
+        "player_powers": [
+          "STRENGTH_POWER(3)",
+          "DEXTERITY_POWER(3)",
+          "WEAK_POWER(1)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "STRIKE_DEFECT[1]",
+          "DEFEND_DEFECT+[1]",
+          "CLASH[0]",
+          "UPROAR[2]",
+          "STRIKE_DEFECT+[1]"
+        ],
+        "enemies": [
+          {
+            "name": "WATERFALL_GIANT",
+            "hp": "161/250",
+            "block": 0,
+            "intents": [
+              "Attack:11x1",
+              "Buff"
+            ],
+            "powers": [
+              "STEAM_ERUPTION_POWER(38)"
+            ]
+          }
+        ]
+      },
+      "F17_R9": {
+        "floor": 17,
+        "round": 9,
+        "p_win": 0.5004,
+        "player": "HP=56/75 Blk=0 E=3 OrbCap=2",
+        "player_powers": [
+          "STRENGTH_POWER(3)",
+          "DEXTERITY_POWER(3)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "DUALCAST[1]",
+          "INJURY[-1]",
+          "LEAP[1]",
+          "DEFEND_DEFECT[1]",
+          "GUILTY[-1]"
+        ],
+        "enemies": [
+          {
+            "name": "WATERFALL_GIANT",
+            "hp": "128/250",
+            "block": 0,
+            "intents": [
+              "Heal",
+              "Buff"
+            ],
+            "powers": [
+              "STEAM_ERUPTION_POWER(41)"
+            ]
+          }
+        ]
+      },
+      "F17_R10": {
+        "floor": 17,
+        "round": 10,
+        "p_win": 0.434,
+        "player": "HP=56/75 Blk=0 E=3 OrbCap=2",
+        "player_powers": [
+          "STRENGTH_POWER(3)",
+          "DEXTERITY_POWER(3)"
+        ],
+        "orbs": [],
+        "hand": [
+          "STRIKE_DEFECT[1]",
+          "DEFEND_DEFECT[1]",
+          "ZAP+[0]",
+          "GUILTY[-1]",
+          "DEFEND_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "WATERFALL_GIANT",
+            "hp": "127/250",
+            "block": 0,
+            "intents": [
+              "Attack:28x1",
+              "Buff"
+            ],
+            "powers": [
+              "STEAM_ERUPTION_POWER(44)"
+            ]
+          }
+        ]
+      },
+      "F17_R11": {
+        "floor": 17,
+        "round": 11,
+        "p_win": 0.4388,
+        "player": "HP=48/75 Blk=0 E=3 OrbCap=2",
+        "player_powers": [
+          "STRENGTH_POWER(3)",
+          "DEXTERITY_POWER(3)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "GLASSWORK[1]",
+          "BOOST_AWAY[0]",
+          "LEAP[1]",
+          "STRIKE_DEFECT[1]",
+          "DUALCAST[1]"
+        ],
+        "enemies": [
+          {
+            "name": "WATERFALL_GIANT",
+            "hp": "124/250",
+            "block": 0,
+            "intents": [
+              "Attack:14x1",
+              "Buff"
+            ],
+            "powers": [
+              "STEAM_ERUPTION_POWER(47)"
+            ]
+          }
+        ]
+      },
+      "F17_R12": {
+        "floor": 17,
+        "round": 12,
+        "p_win": 0.4373,
+        "player": "HP=48/75 Blk=0 E=3 OrbCap=2",
+        "player_powers": [
+          "STRENGTH_POWER(3)",
+          "DEXTERITY_POWER(3)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)",
+          "GLASS_ORB(3/6)"
+        ],
+        "hand": [
+          "INJURY[-1]",
+          "DEFEND_DEFECT[1]",
+          "ZAP+[0]",
+          "DEFEND_DEFECT+[1]",
+          "DEFEND_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "WATERFALL_GIANT",
+            "hp": "108/250",
+            "block": 0,
+            "intents": [
+              "Attack:16x1",
+              "Debuff",
+              "Buff"
+            ],
+            "powers": [
+              "STEAM_ERUPTION_POWER(50)"
+            ]
+          }
+        ]
+      },
+      "F17_R13": {
+        "floor": 17,
+        "round": 13,
+        "p_win": 0.433,
+        "player": "HP=48/75 Blk=0 E=3 OrbCap=2",
+        "player_powers": [
+          "STRENGTH_POWER(3)",
+          "DEXTERITY_POWER(3)",
+          "WEAK_POWER(1)"
+        ],
+        "orbs": [
+          "GLASS_ORB(2/4)",
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "STRIKE_DEFECT+[1]",
+          "STRIKE_DEFECT[1]",
+          "GUILTY[-1]",
+          "DEFEND_DEFECT[1]",
+          "CLASH[0]"
+        ],
+        "enemies": [
+          {
+            "name": "WATERFALL_GIANT",
+            "hp": "94/250",
+            "block": 0,
+            "intents": [
+              "Attack:11x1",
+              "Buff"
+            ],
+            "powers": [
+              "STEAM_ERUPTION_POWER(53)"
+            ]
+          }
+        ]
+      },
+      "F17_R14": {
+        "floor": 17,
+        "round": 14,
+        "p_win": 0.4802,
+        "player": "HP=45/75 Blk=0 E=3 OrbCap=2",
+        "player_powers": [
+          "STRENGTH_POWER(3)",
+          "DEXTERITY_POWER(3)"
+        ],
+        "orbs": [
+          "GLASS_ORB(1/2)",
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "UPROAR[2]",
+          "STRIKE_DEFECT[1]",
+          "GUILTY[-1]",
+          "DEFEND_DEFECT[1]",
+          "LEAP[1]"
+        ],
+        "enemies": [
+          {
+            "name": "WATERFALL_GIANT",
+            "hp": "74/250",
+            "block": 0,
+            "intents": [
+              "Heal",
+              "Buff"
+            ],
+            "powers": [
+              "STEAM_ERUPTION_POWER(56)"
+            ]
+          }
+        ]
+      },
+      "F17_R15": {
+        "floor": 17,
+        "round": 15,
+        "p_win": 0.3923,
+        "player": "HP=45/75 Blk=0 E=3 OrbCap=2",
+        "player_powers": [
+          "STRENGTH_POWER(3)",
+          "DEXTERITY_POWER(3)"
+        ],
+        "orbs": [
+          "GLASS_ORB(0/0)",
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "INJURY[-1]",
+          "DEFEND_DEFECT[1]",
+          "ZAP+[0]",
+          "DEFEND_DEFECT[1]",
+          "CLASH[0]"
+        ],
+        "enemies": [
+          {
+            "name": "WATERFALL_GIANT",
+            "hp": "49/250",
+            "block": 0,
+            "intents": [
+              "Attack:33x1",
+              "Buff"
+            ],
+            "powers": [
+              "STEAM_ERUPTION_POWER(59)"
+            ]
+          }
+        ]
+      },
+      "F17_R16": {
+        "floor": 17,
+        "round": 16,
+        "p_win": 0.4012,
+        "player": "HP=41/75 Blk=0 E=3 OrbCap=2",
+        "player_powers": [
+          "STRENGTH_POWER(3)",
+          "DEXTERITY_POWER(3)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)",
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "STRIKE_DEFECT+[1]",
+          "GUILTY[-1]",
+          "DUALCAST[1]",
+          "BOOST_AWAY[0]",
+          "STRIKE_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "WATERFALL_GIANT",
+            "hp": "43/250",
+            "block": 0,
+            "intents": [
+              "Attack:10x1",
+              "Buff"
+            ],
+            "powers": [
+              "STEAM_ERUPTION_POWER(62)",
+              "WEAK_POWER(2)"
+            ]
+          }
+        ]
+      },
+      "F17_R17": {
+        "floor": 17,
+        "round": 17,
+        "p_win": 0.015,
+        "player": "HP=41/75 Blk=0 E=3 OrbCap=2",
+        "player_powers": [
+          "STRENGTH_POWER(3)",
+          "DEXTERITY_POWER(3)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "GLASSWORK[1]",
+          "DUALCAST[1]",
+          "GUILTY[-1]",
+          "INJURY[-1]",
+          "BOOST_AWAY[0]"
+        ],
+        "enemies": [
+          {
+            "name": "WATERFALL_GIANT",
+            "hp": "-1/-1",
+            "block": 0,
+            "intents": [
+              "DeathBlow:62x1"
+            ],
+            "powers": []
+          }
+        ]
+      }
+    },
+    "last_combat_snap": {
+      "floor": 17,
+      "round": 17,
+      "p_win": 0.0023,
+      "player": "HP=41/75 Blk=17 E=2 OrbCap=2",
+      "player_powers": [
+        "STRENGTH_POWER(3)",
+        "DEXTERITY_POWER(3)"
+      ],
+      "orbs": [
+        "LIGHTNING_ORB(3/8)",
+        "GLASS_ORB(4/8)"
+      ],
+      "hand": [
+        "DUALCAST[1]",
+        "GUILTY[-1]",
+        "INJURY[-1]"
+      ],
+      "enemies": [
+        {
+          "name": "WATERFALL_GIANT",
+          "hp": "-1/-1",
+          "block": 0,
+          "intents": [
+            "DeathBlow:62x1"
+          ],
+          "powers": []
+        }
+      ]
+    },
+    "pwin_by_floor": {
+      "1": 0.902,
+      "2": 0.879,
+      "3": 0.871,
+      "4": 0.85,
+      "5": 0.777,
+      "6": 0.783,
+      "7": 0.722,
+      "8": 0.717,
+      "9": 0.667,
+      "10": 0.58,
+      "11": 0.415,
+      "12": 0.363,
+      "13": 0.372,
+      "14": 0.394,
+      "15": 0.48,
+      "16": 0.483,
+      "17": 0.002
+    },
+    "deck_summary": [
+      "ASCENDERS_BANE",
+      "BOOST_AWAY",
+      "CLASH",
+      "CLUMSY",
+      "DAZED x2",
+      "DEFEND_DEFECT x3",
+      "DEFEND_DEFECT+",
+      "DUALCAST",
+      "GLASSWORK",
+      "GUILTY x2",
+      "HOLOGRAM",
+      "INJURY",
+      "LEAP",
+      "STRIKE_DEFECT x3",
+      "STRIKE_DEFECT+",
+      "UPROAR",
+      "ZAP+"
+    ],
+    "deck_size": 23
+  },
+  {
+    "seed": "4G72DUPCF941",
+    "floor_history": [
+      "F1:Event(60/75HP,p=0.90)",
+      "F2:Monster(60/75HP,p=0.92)",
+      "F3:Event(54/75HP,p=0.90)",
+      "F4:Event(54/75HP,p=0.93)",
+      "F5:Shop(54/75HP,p=0.93)",
+      "F6:Event(54/75HP,p=0.90)",
+      "F7:RestSite(54/75HP,p=0.92)",
+      "F8:Monster(75/75HP,p=0.92)",
+      "F9:Elite(66/75HP,p=0.89)",
+      "F10:Treasure(33/75HP,p=0.86)",
+      "F11:Treasure(33/75HP,p=0.87)",
+      "F12:Monster(33/75HP,p=0.90)",
+      "F13:RestSite(33/75HP,p=0.91)",
+      "F14:Monster(55/75HP,p=0.91)",
+      "F15:Elite(50/75HP,p=0.92)",
+      "F16:RestSite(33/75HP,p=0.90)",
+      "F17:Boss(55/75HP,p=0.91)",
+      "F18:Event(66/75HP,p=0.90)",
+      "F19:Monster(66/75HP,p=0.87)",
+      "F20:Shop(69/75HP,p=0.88)",
+      "F21:Monster(69/75HP,p=0.87)",
+      "F22:Event(62/75HP,p=0.89)",
+      "F23:Monster(62/75HP,p=0.90)",
+      "F24:Elite(60/75HP,p=0.91)",
+      "F25:RestSite(56/75HP,p=0.92)",
+      "F26:Treasure(56/75HP,p=0.92)",
+      "F27:RestSite(56/75HP,p=0.90)",
+      "F28:Elite(56/75HP,p=0.88)",
+      "F29:Event(19/75HP,p=0.63)",
+      "F30:Treasure(19/75HP,p=0.60)",
+      "F31:Event(19/75HP,p=0.38)",
+      "F32:RestSite(19/75HP,p=0.16)",
+      "F33:Boss(41/75HP,p=0.08)"
+    ],
+    "last_seen_floor": 33,
+    "relics": [
+      "INFUSED_CORE",
+      "SMALL_CAPSULE",
+      "PENDULUM",
+      "ORNAMENTAL_FAN",
+      "WING_CHARM",
+      "MEAL_TICKET",
+      "STRIKE_DUMMY",
+      "NUNCHAKU",
+      "FESTIVE_POPPER",
+      "TOUCH_OF_OROBAS",
+      "ODDLY_SMOOTH_STONE",
+      "LUCKY_FYSH",
+      "MINIATURE_CANNON",
+      "ANCHOR",
+      "JUZU_BRACELET",
+      "OBSIDIAN_VICE"
+    ],
+    "potions": [],
+    "gold": 220,
+    "elites_won": 4,
+    "combats_won": 12,
+    "boss_fight_rounds": {
+      "F17_R1": {
+        "floor": 17,
+        "round": 1,
+        "p_win": 0.9099,
+        "player": "HP=55/75 Blk=0 E=3 OrbCap=3",
+        "player_powers": [],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "CLUMSY[-1]",
+          "DEFEND_DEFECT[1]",
+          "DEFEND_DEFECT[1]",
+          "STRIKE_DEFECT[1]",
+          "LIGHTNING_ROD[1]"
+        ],
+        "enemies": [
+          {
+            "name": "SOUL_FYSH",
+            "hp": "212/221",
+            "block": 0,
+            "intents": [
+              "StatusCard"
+            ],
+            "powers": []
+          }
+        ]
+      },
+      "F17_R2": {
+        "floor": 17,
+        "round": 2,
+        "p_win": 0.9086,
+        "player": "HP=55/75 Blk=0 E=3 OrbCap=3",
+        "player_powers": [
+          "LIGHTNING_ROD_POWER(1)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)",
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "DUALCAST[1]",
+          "CHARGE_BATTERY[1]",
+          "COLD_SNAP[1]",
+          "STRIKE_DEFECT[1]",
+          "BECKON[1]"
+        ],
+        "enemies": [
+          {
+            "name": "SOUL_FYSH",
+            "hp": "200/221",
+            "block": 0,
+            "intents": [
+              "Attack:18x1"
+            ],
+            "powers": []
+          }
+        ]
+      },
+      "F17_R3": {
+        "floor": 17,
+        "round": 3,
+        "p_win": 0.9099,
+        "player": "HP=44/75 Blk=0 E=4 OrbCap=3",
+        "player_powers": [],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)",
+          "FROST_ORB(2/5)",
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "STRIKE_DEFECT[1]",
+          "BOLAS[0]",
+          "ASCENDERS_BANE[-1]",
+          "GREED[-1]",
+          "UPROAR[2]",
+          "DEFEND_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "SOUL_FYSH",
+            "hp": "161/221",
+            "block": 0,
+            "intents": [
+              "Attack:8x1",
+              "StatusCard"
+            ],
+            "powers": []
+          }
+        ]
+      },
+      "F17_R4": {
+        "floor": 17,
+        "round": 4,
+        "p_win": 0.9137,
+        "player": "HP=44/75 Blk=0 E=3 OrbCap=3",
+        "player_powers": [],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)",
+          "FROST_ORB(2/5)",
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "BOLAS[0]",
+          "BOOST_AWAY[0]",
+          "ZAP[1]",
+          "COOLHEADED[1]",
+          "BEAM_CELL[0]",
+          "DEFEND_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "SOUL_FYSH",
+            "hp": "97/221",
+            "block": 0,
+            "intents": [
+              "Buff"
+            ],
+            "powers": []
+          }
+        ]
+      },
+      "F17_R5": {
+        "floor": 17,
+        "round": 5,
+        "p_win": 0.9124,
+        "player": "HP=44/75 Blk=0 E=3 OrbCap=3",
+        "player_powers": [],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)",
+          "FROST_ORB(2/5)",
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "BOLAS[0]",
+          "STRIKE_DEFECT[1]",
+          "CHARGE_BATTERY[1]",
+          "DEFEND_DEFECT[1]",
+          "GREED[-1]",
+          "STRIKE_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "SOUL_FYSH",
+            "hp": "76/221",
+            "block": 0,
+            "intents": [
+              "Attack:15x1",
+              "Debuff"
+            ],
+            "powers": [
+              "INTANGIBLE_POWER(1)"
+            ]
+          }
+        ]
+      },
+      "F17_R6": {
+        "floor": 17,
+        "round": 6,
+        "p_win": 0.9124,
+        "player": "HP=43/75 Blk=0 E=4 OrbCap=3",
+        "player_powers": [
+          "VULNERABLE_POWER(3)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)",
+          "FROST_ORB(2/5)",
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "BOLAS[0]",
+          "COLD_SNAP[1]",
+          "STRIKE_DEFECT[1]",
+          "STRIKE_DEFECT[1]",
+          "BECKON[1]",
+          "DEFEND_DEFECT[1]",
+          "UPROAR[2]"
+        ],
+        "enemies": [
+          {
+            "name": "SOUL_FYSH",
+            "hp": "72/221",
+            "block": 0,
+            "intents": [
+              "StatusCard"
+            ],
+            "powers": []
+          }
+        ]
+      },
+      "F17_R7": {
+        "floor": 17,
+        "round": 7,
+        "p_win": 0.9112,
+        "player": "HP=43/75 Blk=0 E=3 OrbCap=3",
+        "player_powers": [
+          "VULNERABLE_POWER(2)"
+        ],
+        "orbs": [
+          "FROST_ORB(2/5)",
+          "LIGHTNING_ORB(3/8)",
+          "FROST_ORB(2/5)"
+        ],
+        "hand": [
+          "BOLAS[0]",
+          "DEFEND_DEFECT[1]",
+          "LIGHTNING_ROD[1]",
+          "BECKON[1]",
+          "DUALCAST[1]",
+          "BECKON[1]"
+        ],
+        "enemies": [
+          {
+            "name": "SOUL_FYSH",
+            "hp": "34/221",
+            "block": 0,
+            "intents": [
+              "Attack:27x1"
+            ],
+            "powers": []
+          }
+        ]
+      },
+      "F17_R8": {
+        "floor": 17,
+        "round": 8,
+        "p_win": 0.9124,
+        "player": "HP=31/75 Blk=5 E=3 OrbCap=3",
+        "player_powers": [
+          "VULNERABLE_POWER(1)",
+          "LIGHTNING_ROD_POWER(1)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)",
+          "FROST_ORB(2/5)",
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "BOLAS[0]",
+          "STRIKE_DEFECT[1]",
+          "BECKON[1]",
+          "ZAP[1]",
+          "BECKON[1]",
+          "STRIKE_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "SOUL_FYSH",
+            "hp": "28/221",
+            "block": 0,
+            "intents": [
+              "Attack:12x1",
+              "StatusCard"
+            ],
+            "powers": []
+          }
+        ]
+      },
+      "F33_R1": {
+        "floor": 33,
+        "round": 1,
+        "p_win": 0.0804,
+        "player": "HP=41/75 Blk=10 E=3 OrbCap=3",
+        "player_powers": [
+          "DEXTERITY_POWER(1)",
+          "SURROUNDED_POWER(0)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(4/9)",
+          "LIGHTNING_ORB(4/9)",
+          "LIGHTNING_ORB(4/9)"
+        ],
+        "hand": [
+          "UPROAR[2]",
+          "FIGHT_THROUGH[1]",
+          "BEAM_CELL[0]",
+          "DUALCAST[1]",
+          "BOOST_AWAY[0]"
+        ],
+        "enemies": [
+          {
+            "name": "CRUSHER",
+            "hp": "210/219",
+            "block": 0,
+            "intents": [
+              "Attack:21x1"
+            ],
+            "powers": [
+              "BACK_ATTACK_LEFT_POWER(0)",
+              "CRAB_RAGE_POWER(0)"
+            ]
+          },
+          {
+            "name": "ROCKET",
+            "hp": "200/209",
+            "block": 0,
+            "intents": [
+              "Attack:4x1"
+            ],
+            "powers": [
+              "BACK_ATTACK_RIGHT_POWER(0)",
+              "CRAB_RAGE_POWER(0)"
+            ]
+          }
+        ]
+      },
+      "F33_R2": {
+        "floor": 33,
+        "round": 2,
+        "p_win": 0.0121,
+        "player": "HP=41/75 Blk=0 E=3 OrbCap=3",
+        "player_powers": [
+          "DEXTERITY_POWER(1)",
+          "SURROUNDED_POWER(0)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(4/9)",
+          "LIGHTNING_ORB(4/9)",
+          "LIGHTNING_ORB(4/9)"
+        ],
+        "hand": [
+          "DEFEND_DEFECT[1]",
+          "STRIKE_DEFECT[1]",
+          "ZAP[1]",
+          "ASCENDERS_BANE[-1]",
+          "STRIKE_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "CRUSHER",
+            "hp": "196/219",
+            "block": 0,
+            "intents": [
+              "Attack:6x1"
+            ],
+            "powers": [
+              "BACK_ATTACK_LEFT_POWER(0)",
+              "CRAB_RAGE_POWER(0)"
+            ]
+          },
+          {
+            "name": "ROCKET",
+            "hp": "151/209",
+            "block": 0,
+            "intents": [
+              "Attack:20x1"
+            ],
+            "powers": [
+              "BACK_ATTACK_RIGHT_POWER(0)",
+              "CRAB_RAGE_POWER(0)",
+              "VULNERABLE_POWER(2)"
+            ]
+          }
+        ]
+      },
+      "F33_R3": {
+        "floor": 33,
+        "round": 3,
+        "p_win": 0.0203,
+        "player": "HP=21/75 Blk=0 E=3 OrbCap=3",
+        "player_powers": [
+          "DEXTERITY_POWER(1)",
+          "SURROUNDED_POWER(0)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(4/9)",
+          "LIGHTNING_ORB(4/9)",
+          "LIGHTNING_ORB(4/9)"
+        ],
+        "hand": [
+          "CHARGE_BATTERY[1]",
+          "STRIKE_DEFECT[1]",
+          "CLUMSY[-1]",
+          "DEFEND_DEFECT[1]",
+          "BULK_UP+[2]",
+          "BOLAS[0]"
+        ],
+        "enemies": [
+          {
+            "name": "CRUSHER",
+            "hp": "192/219",
+            "block": 0,
+            "intents": [
+              "Attack:10x2",
+              "Debuff"
+            ],
+            "powers": [
+              "BACK_ATTACK_LEFT_POWER(0)",
+              "CRAB_RAGE_POWER(0)"
+            ]
+          },
+          {
+            "name": "ROCKET",
+            "hp": "115/209",
+            "block": 0,
+            "intents": [
+              "Buff"
+            ],
+            "powers": [
+              "BACK_ATTACK_RIGHT_POWER(0)",
+              "CRAB_RAGE_POWER(0)",
+              "VULNERABLE_POWER(1)"
+            ]
+          }
+        ]
+      },
+      "F33_R4": {
+        "floor": 33,
+        "round": 4,
+        "p_win": 0.0016,
+        "player": "HP=12/75 Blk=0 E=4 OrbCap=2",
+        "player_powers": [
+          "DEXTERITY_POWER(4)",
+          "SURROUNDED_POWER(0)",
+          "STRENGTH_POWER(3)",
+          "WEAK_POWER(2)",
+          "FRAIL_POWER(2)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(4/9)",
+          "LIGHTNING_ORB(4/9)"
+        ],
+        "hand": [
+          "BOLAS[0]",
+          "GREED[-1]",
+          "DEFEND_DEFECT[1]",
+          "STRIKE_DEFECT[1]",
+          "SUPERCRITICAL[0]",
+          "COLD_SNAP[1]"
+        ],
+        "enemies": [
+          {
+            "name": "CRUSHER",
+            "hp": "184/219",
+            "block": 0,
+            "intents": [
+              "Buff"
+            ],
+            "powers": [
+              "BACK_ATTACK_LEFT_POWER(0)",
+              "CRAB_RAGE_POWER(0)"
+            ]
+          },
+          {
+            "name": "ROCKET",
+            "hp": "102/209",
+            "block": 0,
+            "intents": [
+              "Attack:38x1"
+            ],
+            "powers": [
+              "BACK_ATTACK_RIGHT_POWER(0)",
+              "CRAB_RAGE_POWER(0)",
+              "STRENGTH_POWER(3)"
+            ]
+          }
+        ]
+      }
+    },
+    "last_combat_snap": {
+      "floor": 33,
+      "round": 4,
+      "p_win": 0.0008,
+      "player": "HP=12/75 Blk=4 E=7 OrbCap=2",
+      "player_powers": [
+        "DEXTERITY_POWER(4)",
+        "SURROUNDED_POWER(0)",
+        "STRENGTH_POWER(3)",
+        "WEAK_POWER(2)",
+        "FRAIL_POWER(2)"
+      ],
+      "orbs": [
+        "LIGHTNING_ORB(4/9)",
+        "FROST_ORB(2/5)"
+      ],
+      "hand": [
+        "GREED[-1]",
+        "DEFEND_DEFECT[1]"
+      ],
+      "enemies": [
+        {
+          "name": "CRUSHER",
+          "hp": "175/219",
+          "block": 0,
+          "intents": [
+            "Buff"
+          ],
+          "powers": [
+            "BACK_ATTACK_LEFT_POWER(0)",
+            "CRAB_RAGE_POWER(0)"
+          ]
+        },
+        {
+          "name": "ROCKET",
+          "hp": "83/209",
+          "block": 0,
+          "intents": [
+            "Attack:38x1"
+          ],
+          "powers": [
+            "BACK_ATTACK_RIGHT_POWER(0)",
+            "CRAB_RAGE_POWER(0)",
+            "STRENGTH_POWER(3)"
+          ]
+        }
+      ]
+    },
+    "pwin_by_floor": {
+      "1": 0.902,
+      "2": 0.901,
+      "3": 0.927,
+      "4": 0.925,
+      "5": 0.907,
+      "6": 0.903,
+      "7": 0.92,
+      "8": 0.916,
+      "9": 0.849,
+      "10": 0.849,
+      "11": 0.882,
+      "12": 0.909,
+      "13": 0.912,
+      "14": 0.928,
+      "15": 0.91,
+      "16": 0.907,
+      "17": 0.884,
+      "18": 0.887,
+      "19": 0.871,
+      "20": 0.889,
+      "21": 0.89,
+      "22": 0.902,
+      "23": 0.914,
+      "24": 0.92,
+      "25": 0.915,
+      "26": 0.909,
+      "27": 0.901,
+      "28": 0.748,
+      "29": 0.598,
+      "30": 0.58,
+      "31": 0.376,
+      "32": 0.161,
+      "33": 0.001
+    },
+    "deck_summary": [
+      "ADAPTIVE_STRIKE",
+      "ASCENDERS_BANE",
+      "BEAM_CELL x2",
+      "BOLAS",
+      "BOOST_AWAY",
+      "CHARGE_BATTERY",
+      "CLUMSY",
+      "COLD_SNAP",
+      "COOLHEADED",
+      "DEFEND_DEFECT x4",
+      "DUALCAST",
+      "FIGHT_THROUGH",
+      "GREED",
+      "HOLOGRAM x2",
+      "HOLOGRAM+",
+      "LIGHTNING_ROD",
+      "NORMALITY",
+      "STRIKE_DEFECT x4",
+      "SUPERCRITICAL",
+      "TESLA_COIL",
+      "UPROAR",
+      "ZAP"
+    ],
+    "deck_size": 30
+  },
+  {
+    "seed": "Q4SGAJZ7UQ87",
+    "floor_history": [
+      "F1:Event(60/75HP,p=0.90)",
+      "F2:Monster(60/75HP,p=0.91)",
+      "F3:Event(58/75HP,p=0.88)",
+      "F4:Monster(58/75HP,p=0.80)",
+      "F5:Event(54/75HP,p=0.73)",
+      "F6:Event(54/75HP,p=0.69)",
+      "F7:Elite(54/75HP,p=0.70)",
+      "F8:Monster(40/75HP,p=0.73)",
+      "F9:Shop(40/75HP,p=0.79)",
+      "F10:Treasure(40/75HP,p=0.78)",
+      "F11:RestSite(40/75HP,p=0.80)",
+      "F12:Elite(62/75HP,p=0.78)",
+      "F13:RestSite(37/80HP,p=0.83)",
+      "F14:Elite(61/80HP,p=0.81)",
+      "F15:Monster(47/80HP,p=0.82)",
+      "F16:RestSite(44/80HP,p=0.76)",
+      "F17:Boss(68/80HP,p=0.80)",
+      "F18:Event(73/80HP,p=0.87)",
+      "F19:Monster(73/80HP,p=0.88)",
+      "F20:Event(64/80HP,p=0.93)",
+      "F21:Event(80/80HP,p=0.92)",
+      "F22:Event(80/80HP,p=0.92)",
+      "F23:Monster(43/80HP,p=0.93)",
+      "F24:Treasure(43/80HP,p=0.94)",
+      "F25:RestSite(43/80HP,p=0.93)",
+      "F26:Treasure(67/80HP,p=0.94)",
+      "F27:Shop(67/80HP,p=0.95)",
+      "F28:Elite(67/80HP,p=0.95)",
+      "F29:Treasure(49/80HP,p=0.96)",
+      "F30:Shop(49/80HP,p=0.97)",
+      "F31:Monster(49/80HP,p=0.97)",
+      "F32:RestSite(41/80HP,p=0.96)",
+      "F33:Boss(65/80HP,p=0.96)",
+      "F34:Event(65/80HP,p=0.96)",
+      "F35:Monster(65/80HP,p=0.95)",
+      "F36:Monster(62/80HP,p=0.95)",
+      "F37:Monster(78/80HP,p=0.95)",
+      "F38:Monster(77/80HP,p=0.93)",
+      "F39:Shop(44/80HP,p=0.89)",
+      "F40:RestSite(44/80HP,p=0.89)",
+      "F41:Treasure(44/80HP,p=0.88)",
+      "F42:Elite(44/80HP,p=0.78)",
+      "F43:RestSite(23/80HP,p=0.82)",
+      "F44:Monster(47/80HP,p=0.75)",
+      "F45:Shop(44/80HP,p=0.72)",
+      "F46:Elite(44/80HP,p=0.59)",
+      "F47:RestSite(64/80HP,p=0.64)",
+      "F48:Boss(80/80HP,p=0.61)",
+      "F49:Boss(45/80HP,p=0.72)"
+    ],
+    "last_seen_floor": 49,
+    "relics": [
+      "CRACKED_CORE",
+      "SCROLL_BOXES",
+      "JUZU_BRACELET",
+      "EMBER_TEA",
+      "MUMMIFIED_HAND",
+      "PENDULUM",
+      "MERCURY_HOURGLASS",
+      "POTION_BELT",
+      "PAELS_BLOOD",
+      "NUNCHAKU",
+      "BOOK_OF_FIVE_RINGS",
+      "BRONZE_SCALES",
+      "FESTIVE_POPPER",
+      "SHURIKEN",
+      "BEAUTIFUL_BRACELET",
+      "PETRIFIED_TOAD",
+      "ANCHOR",
+      "KUSARIGAMA"
+    ],
+    "potions": [],
+    "gold": 32,
+    "elites_won": 6,
+    "combats_won": 22,
+    "boss_fight_rounds": {
+      "F17_R1": {
+        "floor": 17,
+        "round": 1,
+        "p_win": 0.7969,
+        "player": "HP=68/80 Blk=0 E=3 OrbCap=3",
+        "player_powers": [],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "WHITE_NOISE[1]",
+          "COMPACT[1]",
+          "ASCENDERS_BANE[-1]",
+          "DEFEND_DEFECT[1]",
+          "SUNDER[3]"
+        ],
+        "enemies": [
+          {
+            "name": "KIN_FOLLOWER",
+            "hp": "60/63",
+            "block": 0,
+            "intents": [
+              "Buff"
+            ],
+            "powers": [
+              "MINION_POWER(0)"
+            ]
+          },
+          {
+            "name": "KIN_FOLLOWER",
+            "hp": "59/62",
+            "block": 0,
+            "intents": [
+              "Attack:5x1"
+            ],
+            "powers": [
+              "MINION_POWER(0)"
+            ]
+          },
+          {
+            "name": "KIN_PRIEST",
+            "hp": "196/199",
+            "block": 0,
+            "intents": [
+              "Attack:9x1",
+              "Debuff"
+            ],
+            "powers": []
+          }
+        ]
+      },
+      "F17_R2": {
+        "floor": 17,
+        "round": 2,
+        "p_win": 0.8199,
+        "player": "HP=65/80 Blk=0 E=3 OrbCap=3",
+        "player_powers": [
+          "SPINNER_POWER(1)",
+          "FRAIL_POWER(1)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "BOOST_AWAY[0]",
+          "STRIKE_DEFECT[1]",
+          "CLUMSY[-1]",
+          "DEFEND_DEFECT[1]",
+          "GLACIER[2]"
+        ],
+        "enemies": [
+          {
+            "name": "KIN_FOLLOWER",
+            "hp": "28/63",
+            "block": 0,
+            "intents": [
+              "Attack:8x1"
+            ],
+            "powers": [
+              "MINION_POWER(0)",
+              "STRENGTH_POWER(3)"
+            ]
+          },
+          {
+            "name": "KIN_FOLLOWER",
+            "hp": "56/62",
+            "block": 0,
+            "intents": [
+              "Attack:2x2"
+            ],
+            "powers": [
+              "MINION_POWER(0)"
+            ]
+          },
+          {
+            "name": "KIN_PRIEST",
+            "hp": "193/199",
+            "block": 0,
+            "intents": [
+              "Attack:9x1",
+              "Debuff"
+            ],
+            "powers": []
+          }
+        ]
+      },
+      "F17_R3": {
+        "floor": 17,
+        "round": 3,
+        "p_win": 0.8256,
+        "player": "HP=59/80 Blk=0 E=3 OrbCap=3",
+        "player_powers": [
+          "SPINNER_POWER(1)",
+          "WEAK_POWER(1)"
+        ],
+        "orbs": [
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "DEFEND_DEFECT[1]",
+          "COMPILE_DRIVER[1]",
+          "GLASSWORK[1]",
+          "STRIKE_DEFECT[1]",
+          "DUALCAST[1]",
+          "UPROAR[2]"
+        ],
+        "enemies": [
+          {
+            "name": "KIN_FOLLOWER",
+            "hp": "15/63",
+            "block": 0,
+            "intents": [
+              "Attack:5x2"
+            ],
+            "powers": [
+              "MINION_POWER(0)",
+              "STRENGTH_POWER(3)"
+            ]
+          },
+          {
+            "name": "KIN_FOLLOWER",
+            "hp": "43/62",
+            "block": 0,
+            "intents": [
+              "Buff"
+            ],
+            "powers": [
+              "MINION_POWER(0)"
+            ]
+          },
+          {
+            "name": "KIN_PRIEST",
+            "hp": "172/199",
+            "block": 0,
+            "intents": [
+              "Attack:3x3"
+            ],
+            "powers": []
+          }
+        ]
+      },
+      "F17_R4": {
+        "floor": 17,
+        "round": 4,
+        "p_win": 0.821,
+        "player": "HP=59/80 Blk=5 E=3 OrbCap=3",
+        "player_powers": [
+          "SPINNER_POWER(1)"
+        ],
+        "orbs": [
+          "GLASS_ORB(3/6)",
+          "GLASS_ORB(3/6)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "DEFEND_DEFECT[1]",
+          "STRIKE_DEFECT[1]",
+          "CHARGE_BATTERY[1]",
+          "BOOST_AWAY[0]",
+          "STRIKE_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "KIN_FOLLOWER",
+            "hp": "32/62",
+            "block": 0,
+            "intents": [
+              "Attack:8x1"
+            ],
+            "powers": [
+              "MINION_POWER(0)",
+              "STRENGTH_POWER(3)"
+            ]
+          },
+          {
+            "name": "KIN_PRIEST",
+            "hp": "161/199",
+            "block": 0,
+            "intents": [
+              "Buff"
+            ],
+            "powers": []
+          }
+        ]
+      },
+      "F17_R5": {
+        "floor": 17,
+        "round": 5,
+        "p_win": 0.8222,
+        "player": "HP=59/80 Blk=0 E=4 OrbCap=3",
+        "player_powers": [
+          "SPINNER_POWER(1)"
+        ],
+        "orbs": [
+          "GLASS_ORB(2/4)",
+          "GLASS_ORB(3/6)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "UPROAR[2]",
+          "ZAP[1]",
+          "COMPACT[1]",
+          "STRIKE_DEFECT[1]",
+          "DEFEND_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "KIN_FOLLOWER",
+            "hp": "3/62",
+            "block": 0,
+            "intents": [
+              "Attack:5x2"
+            ],
+            "powers": [
+              "MINION_POWER(0)",
+              "STRENGTH_POWER(3)"
+            ]
+          },
+          {
+            "name": "KIN_PRIEST",
+            "hp": "144/199",
+            "block": 0,
+            "intents": [
+              "Attack:12x1",
+              "Debuff"
+            ],
+            "powers": [
+              "STRENGTH_POWER(3)"
+            ]
+          }
+        ]
+      },
+      "F17_R6": {
+        "floor": 17,
+        "round": 6,
+        "p_win": 0.8176,
+        "player": "HP=58/80 Blk=0 E=3 OrbCap=3",
+        "player_powers": [
+          "SPINNER_POWER(1)",
+          "FRAIL_POWER(1)"
+        ],
+        "orbs": [
+          "GLASS_ORB(3/6)",
+          "LIGHTNING_ORB(3/8)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "DUALCAST[1]",
+          "SUNDER[3]",
+          "DAZED[-1]",
+          "DEFEND_DEFECT[1]",
+          "GLASSWORK[1]",
+          "DEFEND_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "KIN_PRIEST",
+            "hp": "117/199",
+            "block": 0,
+            "intents": [
+              "Attack:12x1",
+              "Debuff"
+            ],
+            "powers": [
+              "STRENGTH_POWER(3)"
+            ]
+          }
+        ]
+      },
+      "F17_R7": {
+        "floor": 17,
+        "round": 7,
+        "p_win": 0.8222,
+        "player": "HP=55/80 Blk=0 E=3 OrbCap=3",
+        "player_powers": [
+          "SPINNER_POWER(1)",
+          "WEAK_POWER(1)"
+        ],
+        "orbs": [
+          "GLASS_ORB(3/6)",
+          "GLASS_ORB(3/6)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "GLACIER[2]",
+          "STRIKE_DEFECT[1]",
+          "COMPILE_DRIVER[1]",
+          "STRIKE_DEFECT[1]",
+          "DUALCAST[1]"
+        ],
+        "enemies": [
+          {
+            "name": "KIN_PRIEST",
+            "hp": "89/199",
+            "block": 0,
+            "intents": [
+              "Attack:6x3"
+            ],
+            "powers": [
+              "STRENGTH_POWER(3)"
+            ]
+          }
+        ]
+      },
+      "F17_R8": {
+        "floor": 17,
+        "round": 8,
+        "p_win": 0.8289,
+        "player": "HP=47/80 Blk=0 E=3 OrbCap=3",
+        "player_powers": [
+          "SPINNER_POWER(1)"
+        ],
+        "orbs": [
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "ZAP[1]",
+          "GLASSWORK[1]",
+          "UPROAR[2]",
+          "CHARGE_BATTERY[1]",
+          "STRIKE_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "KIN_PRIEST",
+            "hp": "59/199",
+            "block": 0,
+            "intents": [
+              "Buff"
+            ],
+            "powers": [
+              "STRENGTH_POWER(3)"
+            ]
+          }
+        ]
+      },
+      "F17_R9": {
+        "floor": 17,
+        "round": 9,
+        "p_win": 0.8245,
+        "player": "HP=47/80 Blk=5 E=3 OrbCap=3",
+        "player_powers": [
+          "SPINNER_POWER(1)"
+        ],
+        "orbs": [
+          "GLASS_ORB(3/6)",
+          "LIGHTNING_ORB(3/8)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "DEFEND_DEFECT[1]",
+          "DEFEND_DEFECT[1]",
+          "DEFEND_DEFECT[1]",
+          "BOOST_AWAY[0]",
+          "DEFEND_DEFECT[1]",
+          "DUALCAST[1]"
+        ],
+        "enemies": [
+          {
+            "name": "KIN_PRIEST",
+            "hp": "11/199",
+            "block": 0,
+            "intents": [
+              "Attack:15x1",
+              "Debuff"
+            ],
+            "powers": [
+              "STRENGTH_POWER(6)"
+            ]
+          }
+        ]
+      },
+      "F33_R1": {
+        "floor": 33,
+        "round": 1,
+        "p_win": 0.9553,
+        "player": "HP=65/80 Blk=0 E=3 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SURROUNDED_POWER(0)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "BUFFER[2]",
+          "SKIM[1]",
+          "CHARGE_BATTERY[1]",
+          "CHARGE_BATTERY[1]",
+          "DEFEND_DEFECT[1]",
+          "ITERATION[1]",
+          "STRIKE_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "CRUSHER",
+            "hp": "207/219",
+            "block": 0,
+            "intents": [
+              "Attack:21x1"
+            ],
+            "powers": [
+              "BACK_ATTACK_LEFT_POWER(0)",
+              "CRAB_RAGE_POWER(0)"
+            ]
+          },
+          {
+            "name": "ROCKET",
+            "hp": "197/209",
+            "block": 0,
+            "intents": [
+              "Attack:4x1"
+            ],
+            "powers": [
+              "BACK_ATTACK_RIGHT_POWER(0)",
+              "CRAB_RAGE_POWER(0)"
+            ]
+          }
+        ]
+      },
+      "F33_R2": {
+        "floor": 33,
+        "round": 2,
+        "p_win": 0.954,
+        "player": "HP=59/80 Blk=0 E=5 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SURROUNDED_POWER(0)",
+          "ITERATION_POWER(2)",
+          "FOCUS_POWER(2)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(5/10)"
+        ],
+        "hand": [
+          "STRIKE_DEFECT[1]",
+          "TURBO+[0]",
+          "DISCOVERY[1]",
+          "DEFEND_DEFECT[1]",
+          "DUALCAST[1]",
+          "GLASSWORK[1]"
+        ],
+        "enemies": [
+          {
+            "name": "CRUSHER",
+            "hp": "201/219",
+            "block": 0,
+            "intents": [
+              "Attack:6x1"
+            ],
+            "powers": [
+              "BACK_ATTACK_LEFT_POWER(0)",
+              "CRAB_RAGE_POWER(0)"
+            ]
+          },
+          {
+            "name": "ROCKET",
+            "hp": "186/209",
+            "block": 0,
+            "intents": [
+              "Attack:20x1"
+            ],
+            "powers": [
+              "BACK_ATTACK_RIGHT_POWER(0)",
+              "CRAB_RAGE_POWER(0)"
+            ]
+          }
+        ]
+      },
+      "F33_R3": {
+        "floor": 33,
+        "round": 3,
+        "p_win": 0.9433,
+        "player": "HP=52/80 Blk=0 E=3 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SURROUNDED_POWER(0)",
+          "ITERATION_POWER(2)",
+          "FOCUS_POWER(2)"
+        ],
+        "orbs": [
+          "GLASS_ORB(5/10)"
+        ],
+        "hand": [
+          "DEFEND_DEFECT[1]",
+          "COMPILE_DRIVER[1]",
+          "METAMORPHOSIS[2]",
+          "GLACIER[2]",
+          "COMPACT[1]",
+          "WHITE_NOISE[1]"
+        ],
+        "enemies": [
+          {
+            "name": "CRUSHER",
+            "hp": "179/219",
+            "block": 0,
+            "intents": [
+              "Attack:10x2",
+              "Debuff"
+            ],
+            "powers": [
+              "BACK_ATTACK_LEFT_POWER(0)",
+              "CRAB_RAGE_POWER(0)"
+            ]
+          },
+          {
+            "name": "ROCKET",
+            "hp": "158/209",
+            "block": 0,
+            "intents": [
+              "Buff"
+            ],
+            "powers": [
+              "BACK_ATTACK_RIGHT_POWER(0)",
+              "CRAB_RAGE_POWER(0)"
+            ]
+          }
+        ]
+      },
+      "F33_R4": {
+        "floor": 33,
+        "round": 4,
+        "p_win": 0.9284,
+        "player": "HP=52/80 Blk=0 E=3 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SURROUNDED_POWER(0)",
+          "ITERATION_POWER(2)",
+          "FOCUS_POWER(2)",
+          "STORM_POWER(1)",
+          "WEAK_POWER(2)",
+          "FRAIL_POWER(2)"
+        ],
+        "orbs": [
+          "GLASS_ORB(4/8)",
+          "FROST_ORB(4/7)",
+          "FROST_ORB(4/7)"
+        ],
+        "hand": [
+          "LANTERN_KEY[-1]",
+          "UPROAR[2]",
+          "COOLHEADED[1]",
+          "STRIKE_DEFECT[1]",
+          "STRIKE_DEFECT[1]",
+          "ASCENDERS_BANE[-1]",
+          "ZAP[1]"
+        ],
+        "enemies": [
+          {
+            "name": "CRUSHER",
+            "hp": "165/219",
+            "block": 0,
+            "intents": [
+              "Buff"
+            ],
+            "powers": [
+              "BACK_ATTACK_LEFT_POWER(0)",
+              "CRAB_RAGE_POWER(0)"
+            ]
+          },
+          {
+            "name": "ROCKET",
+            "hp": "143/209",
+            "block": 0,
+            "intents": [
+              "Attack:38x1"
+            ],
+            "powers": [
+              "BACK_ATTACK_RIGHT_POWER(0)",
+              "CRAB_RAGE_POWER(0)",
+              "STRENGTH_POWER(3)"
+            ]
+          }
+        ]
+      },
+      "F33_R5": {
+        "floor": 33,
+        "round": 5,
+        "p_win": 0.906,
+        "player": "HP=42/80 Blk=0 E=3 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SURROUNDED_POWER(0)",
+          "ITERATION_POWER(2)",
+          "FOCUS_POWER(2)",
+          "STORM_POWER(1)",
+          "WEAK_POWER(1)",
+          "FRAIL_POWER(1)"
+        ],
+        "orbs": [
+          "FROST_ORB(4/7)",
+          "FROST_ORB(4/7)",
+          "LIGHTNING_ORB(5/10)"
+        ],
+        "hand": [
+          "LANTERN_KEY[-1]",
+          "UPROAR[2]",
+          "STRIKE_DEFECT[1]",
+          "STRIKE_DEFECT[1]",
+          "DEFEND_DEFECT[1]",
+          "DUALCAST[1]",
+          "STRIKE_DEFECT[1]",
+          "LEAP[1]",
+          "SKIM[1]",
+          "DEFEND_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "CRUSHER",
+            "hp": "149/219",
+            "block": 0,
+            "intents": [
+              "Attack:25x1",
+              "Defend"
+            ],
+            "powers": [
+              "BACK_ATTACK_LEFT_POWER(0)",
+              "CRAB_RAGE_POWER(0)",
+              "STRENGTH_POWER(3)"
+            ]
+          },
+          {
+            "name": "ROCKET",
+            "hp": "129/209",
+            "block": 0,
+            "intents": [
+              "Sleep"
+            ],
+            "powers": [
+              "BACK_ATTACK_RIGHT_POWER(0)",
+              "CRAB_RAGE_POWER(0)",
+              "STRENGTH_POWER(3)"
+            ]
+          }
+        ]
+      },
+      "F33_R6": {
+        "floor": 33,
+        "round": 6,
+        "p_win": 0.923,
+        "player": "HP=37/80 Blk=0 E=3 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SURROUNDED_POWER(0)",
+          "ITERATION_POWER(2)",
+          "FOCUS_POWER(2)",
+          "STORM_POWER(1)"
+        ],
+        "orbs": [
+          "FROST_ORB(4/7)",
+          "FROST_ORB(4/7)",
+          "LIGHTNING_ORB(5/10)"
+        ],
+        "hand": [
+          "GLASSWORK[1]",
+          "STRIKE_DEFECT[1]",
+          "GLACIER[2]",
+          "CHARGE_BATTERY[1]",
+          "CHARGE_BATTERY[1]",
+          "DEFEND_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "CRUSHER",
+            "hp": "141/219",
+            "block": 15,
+            "intents": [
+              "Attack:25x1"
+            ],
+            "powers": [
+              "BACK_ATTACK_LEFT_POWER(0)",
+              "CRAB_RAGE_POWER(0)",
+              "STRENGTH_POWER(3)"
+            ]
+          },
+          {
+            "name": "ROCKET",
+            "hp": "126/209",
+            "block": 0,
+            "intents": [
+              "Attack:7x1"
+            ],
+            "powers": [
+              "BACK_ATTACK_RIGHT_POWER(0)",
+              "CRAB_RAGE_POWER(0)",
+              "STRENGTH_POWER(3)"
+            ]
+          }
+        ]
+      },
+      "F33_R7": {
+        "floor": 33,
+        "round": 7,
+        "p_win": 0.9185,
+        "player": "HP=37/80 Blk=0 E=4 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SURROUNDED_POWER(0)",
+          "ITERATION_POWER(2)",
+          "FOCUS_POWER(2)",
+          "STORM_POWER(1)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(5/10)",
+          "FROST_ORB(4/7)",
+          "FROST_ORB(4/7)"
+        ],
+        "hand": [
+          "DEFEND_DEFECT[1]",
+          "COMPILE_DRIVER[1]",
+          "TURBO+[0]",
+          "BUFFER[2]",
+          "DAZED[-1]",
+          "METAMORPHOSIS[2]",
+          "BOOST_AWAY[0]",
+          "LEAP[1]",
+          "DUALCAST[1]"
+        ],
+        "enemies": [
+          {
+            "name": "CRUSHER",
+            "hp": "135/219",
+            "block": 0,
+            "intents": [
+              "Attack:10x1"
+            ],
+            "powers": [
+              "BACK_ATTACK_LEFT_POWER(0)",
+              "CRAB_RAGE_POWER(0)",
+              "STRENGTH_POWER(3)"
+            ]
+          },
+          {
+            "name": "ROCKET",
+            "hp": "115/209",
+            "block": 0,
+            "intents": [
+              "Attack:23x1"
+            ],
+            "powers": [
+              "BACK_ATTACK_RIGHT_POWER(0)",
+              "CRAB_RAGE_POWER(0)",
+              "STRENGTH_POWER(3)"
+            ]
+          }
+        ]
+      },
+      "F33_R8": {
+        "floor": 33,
+        "round": 8,
+        "p_win": 0.9284,
+        "player": "HP=37/80 Blk=0 E=3 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SURROUNDED_POWER(0)",
+          "ITERATION_POWER(2)",
+          "FOCUS_POWER(2)",
+          "STORM_POWER(1)",
+          "STRENGTH_POWER(1)"
+        ],
+        "orbs": [
+          "FROST_ORB(4/7)",
+          "FROST_ORB(4/7)",
+          "LIGHTNING_ORB(5/10)"
+        ],
+        "hand": [
+          "DEFEND_DEFECT[1]",
+          "EQUILIBRIUM[2]",
+          "CHARGE_BATTERY[1]",
+          "GLACIER[2]",
+          "STRIKE_DEFECT[1]",
+          "CHARGE_BATTERY[1]"
+        ],
+        "enemies": [
+          {
+            "name": "CRUSHER",
+            "hp": "129/219",
+            "block": 0,
+            "intents": [
+              "Attack:15x2",
+              "Debuff"
+            ],
+            "powers": [
+              "BACK_ATTACK_LEFT_POWER(0)",
+              "CRAB_RAGE_POWER(0)",
+              "STRENGTH_POWER(3)"
+            ]
+          },
+          {
+            "name": "ROCKET",
+            "hp": "67/209",
+            "block": 0,
+            "intents": [
+              "Buff"
+            ],
+            "powers": [
+              "BACK_ATTACK_RIGHT_POWER(0)",
+              "CRAB_RAGE_POWER(0)",
+              "STRENGTH_POWER(3)"
+            ]
+          }
+        ]
+      },
+      "F33_R9": {
+        "floor": 33,
+        "round": 9,
+        "p_win": 0.9137,
+        "player": "HP=37/80 Blk=0 E=4 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SURROUNDED_POWER(0)",
+          "ITERATION_POWER(2)",
+          "FOCUS_POWER(2)",
+          "STORM_POWER(1)",
+          "STRENGTH_POWER(1)",
+          "WEAK_POWER(2)",
+          "FRAIL_POWER(2)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(5/10)",
+          "FROST_ORB(4/7)",
+          "FROST_ORB(4/7)"
+        ],
+        "hand": [
+          "UPROAR[2]",
+          "TESLA_COIL[0]",
+          "DEFEND_DEFECT[1]",
+          "GLASSWORK[1]",
+          "LANTERN_KEY[-1]",
+          "COMPILE_DRIVER[0]"
+        ],
+        "enemies": [
+          {
+            "name": "CRUSHER",
+            "hp": "120/219",
+            "block": 0,
+            "intents": [
+              "Buff"
+            ],
+            "powers": [
+              "BACK_ATTACK_LEFT_POWER(0)",
+              "CRAB_RAGE_POWER(0)",
+              "STRENGTH_POWER(3)"
+            ]
+          },
+          {
+            "name": "ROCKET",
+            "hp": "59/209",
+            "block": 0,
+            "intents": [
+              "Attack:41x1"
+            ],
+            "powers": [
+              "BACK_ATTACK_RIGHT_POWER(0)",
+              "CRAB_RAGE_POWER(0)",
+              "STRENGTH_POWER(6)"
+            ]
+          }
+        ]
+      },
+      "F33_R10": {
+        "floor": 33,
+        "round": 10,
+        "p_win": 0.7649,
+        "player": "HP=11/80 Blk=0 E=3 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SURROUNDED_POWER(0)",
+          "ITERATION_POWER(2)",
+          "FOCUS_POWER(2)",
+          "STORM_POWER(1)",
+          "STRENGTH_POWER(2)",
+          "WEAK_POWER(1)",
+          "FRAIL_POWER(1)"
+        ],
+        "orbs": [
+          "FROST_ORB(4/7)",
+          "FROST_ORB(4/7)",
+          "GLASS_ORB(5/10)"
+        ],
+        "hand": [
+          "DEFEND_DEFECT[1]",
+          "CHARGE_BATTERY[1]",
+          "STRIKE_DEFECT[1]",
+          "SKIM[1]",
+          "STRIKE_DEFECT[1]",
+          "GLACIER[2]",
+          "STRIKE_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "CRUSHER",
+            "hp": "114/219",
+            "block": 96,
+            "intents": [
+              "Attack:26x1",
+              "Defend"
+            ],
+            "powers": [
+              "BACK_ATTACK_LEFT_POWER(0)",
+              "STRENGTH_POWER(12)"
+            ]
+          }
+        ]
+      },
+      "F33_R11": {
+        "floor": 33,
+        "round": 11,
+        "p_win": 0.8289,
+        "player": "HP=11/80 Blk=0 E=4 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SURROUNDED_POWER(0)",
+          "ITERATION_POWER(2)",
+          "FOCUS_POWER(2)",
+          "STORM_POWER(1)",
+          "STRENGTH_POWER(2)"
+        ],
+        "orbs": [
+          "GLASS_ORB(4/8)",
+          "FROST_ORB(4/7)",
+          "FROST_ORB(4/7)"
+        ],
+        "hand": [
+          "LEAP[1]",
+          "DUALCAST[1]",
+          "UPROAR[2]",
+          "TURBO+[0]",
+          "DEFEND_DEFECT[1]",
+          "STRIKE_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "CRUSHER",
+            "hp": "111/219",
+            "block": 15,
+            "intents": [
+              "Attack:26x1"
+            ],
+            "powers": [
+              "BACK_ATTACK_LEFT_POWER(0)",
+              "STRENGTH_POWER(12)"
+            ]
+          }
+        ]
+      },
+      "F33_R12": {
+        "floor": 33,
+        "round": 12,
+        "p_win": 0.884,
+        "player": "HP=7/80 Blk=0 E=2 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SURROUNDED_POWER(0)",
+          "ITERATION_POWER(2)",
+          "FOCUS_POWER(2)",
+          "STORM_POWER(1)",
+          "STRENGTH_POWER(3)"
+        ],
+        "orbs": [
+          "FROST_ORB(4/7)",
+          "FROST_ORB(4/7)"
+        ],
+        "hand": [
+          "SYNTHESIS[0]",
+          "LANTERN_KEY[-1]",
+          "ZAP[1]",
+          "BOOST_AWAY[0]",
+          "VOID[-1]",
+          "EQUILIBRIUM[2]",
+          "COMPACT[1]",
+          "COMPILE_DRIVER[1]"
+        ],
+        "enemies": [
+          {
+            "name": "CRUSHER",
+            "hp": "58/219",
+            "block": 0,
+            "intents": [
+              "Attack:16x1"
+            ],
+            "powers": [
+              "BACK_ATTACK_LEFT_POWER(0)",
+              "STRENGTH_POWER(12)"
+            ]
+          }
+        ]
+      },
+      "F33_R13": {
+        "floor": 33,
+        "round": 13,
+        "p_win": 0.9019,
+        "player": "HP=7/80 Blk=0 E=3 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SURROUNDED_POWER(0)",
+          "ITERATION_POWER(2)",
+          "FOCUS_POWER(2)",
+          "STORM_POWER(1)",
+          "STRENGTH_POWER(3)",
+          "FREE_POWER_POWER(1)"
+        ],
+        "orbs": [
+          "FROST_ORB(4/7)",
+          "FROST_ORB(4/7)",
+          "LIGHTNING_ORB(5/10)"
+        ],
+        "hand": [
+          "CHARGE_BATTERY[1]",
+          "GLASSWORK[1]",
+          "DEFEND_DEFECT[1]",
+          "COMPILE_DRIVER[0]",
+          "COOLHEADED[1]",
+          "DEFEND_DEFECT[1]",
+          "ZAP[1]"
+        ],
+        "enemies": [
+          {
+            "name": "CRUSHER",
+            "hp": "20/219",
+            "block": 0,
+            "intents": [
+              "Attack:19x2",
+              "Debuff"
+            ],
+            "powers": [
+              "BACK_ATTACK_LEFT_POWER(0)",
+              "STRENGTH_POWER(12)"
+            ]
+          }
+        ]
+      },
+      "F48_R1": {
+        "floor": 48,
+        "round": 1,
+        "p_win": 0.6105,
+        "player": "HP=80/80 Blk=10 E=3 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "COLD_SNAP[1]",
+          "DISCOVERY[1]",
+          "DEFEND_DEFECT[1]",
+          "ASCENDERS_BANE[-1]",
+          "GLASSWORK[1]",
+          "TURBO+[0]",
+          "LANTERN_KEY[-1]"
+        ],
+        "enemies": [
+          {
+            "name": "TEST_SUBJECT",
+            "hp": "99/111",
+            "block": 0,
+            "intents": [
+              "Attack:22x1"
+            ],
+            "powers": [
+              "ADAPTABLE_POWER(0)",
+              "ENRAGE_POWER(3)"
+            ]
+          }
+        ]
+      },
+      "F48_R2": {
+        "floor": 48,
+        "round": 2,
+        "p_win": 0.4884,
+        "player": "HP=72/80 Blk=5 E=3 OrbCap=5",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SPINNER_POWER(1)"
+        ],
+        "orbs": [
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "GLASS_ORB(3/6)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "ZAP[1]",
+          "STRIKE_DEFECT[1]",
+          "CHARGE_BATTERY[1]",
+          "BUFFER+[2]",
+          "UPROAR[2]",
+          "COMPILE_DRIVER[1]"
+        ],
+        "enemies": [
+          {
+            "name": "TEST_SUBJECT",
+            "hp": "69/111",
+            "block": 0,
+            "intents": [
+              "Attack:31x1",
+              "Debuff"
+            ],
+            "powers": [
+              "ADAPTABLE_POWER(0)",
+              "ENRAGE_POWER(3)",
+              "STRENGTH_POWER(15)"
+            ]
+          }
+        ]
+      },
+      "F48_R3": {
+        "floor": 48,
+        "round": 3,
+        "p_win": 0.4822,
+        "player": "HP=72/80 Blk=5 E=3 OrbCap=5",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SPINNER_POWER(1)",
+          "BUFFER_POWER(1)",
+          "VULNERABLE_POWER(1)"
+        ],
+        "orbs": [
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "GLASS_ORB(2/4)",
+          "GLASS_ORB(3/6)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "CHARGE_BATTERY[1]",
+          "COOLANT[1]",
+          "DEFEND_DEFECT[1]",
+          "BOOST_AWAY[0]",
+          "GLACIER+[2]",
+          "STRIKE_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "TEST_SUBJECT",
+            "hp": "43/111",
+            "block": 0,
+            "intents": [
+              "Attack:55x1"
+            ],
+            "powers": [
+              "ADAPTABLE_POWER(0)",
+              "ENRAGE_POWER(3)",
+              "STRENGTH_POWER(15)"
+            ]
+          }
+        ]
+      },
+      "F48_R4": {
+        "floor": 48,
+        "round": 4,
+        "p_win": 0.4059,
+        "player": "HP=72/80 Blk=4 E=3 OrbCap=5",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SPINNER_POWER(1)",
+          "COOLANT_POWER(2)"
+        ],
+        "orbs": [
+          "GLASS_ORB(2/4)",
+          "GLASS_ORB(3/6)",
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "WHITE_NOISE[1]",
+          "SKIM[1]",
+          "GO_FOR_THE_EYES[0]",
+          "ITERATION[1]",
+          "DUALCAST[1]",
+          "HAILSTORM[1]",
+          "METAMORPHOSIS[2]"
+        ],
+        "enemies": [
+          {
+            "name": "TEST_SUBJECT",
+            "hp": "20/111",
+            "block": 0,
+            "intents": [
+              "Attack:37x1",
+              "Debuff"
+            ],
+            "powers": [
+              "ADAPTABLE_POWER(0)",
+              "ENRAGE_POWER(3)",
+              "STRENGTH_POWER(21)"
+            ]
+          }
+        ]
+      },
+      "F48_R5": {
+        "floor": 48,
+        "round": 5,
+        "p_win": 0.5109,
+        "player": "HP=72/80 Blk=4 E=3 OrbCap=5",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SPINNER_POWER(1)",
+          "COOLANT_POWER(2)",
+          "SUBROUTINE_POWER(1)",
+          "HAILSTORM_POWER(6)",
+          "ITERATION_POWER(2)",
+          "STRENGTH_POWER(1)"
+        ],
+        "orbs": [
+          "GLASS_ORB(2/4)",
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "GLASS_ORB(3/6)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "ZAP[1]",
+          "STRIKE_DEFECT[1]",
+          "DEFEND_DEFECT[1]",
+          "GLACIER+[2]",
+          "COMPILE_DRIVER[1]",
+          "COLD_SNAP[1]"
+        ],
+        "enemies": [
+          {
+            "name": "TEST_SUBJECT",
+            "hp": "207/212",
+            "block": 0,
+            "intents": [
+              "Attack:11x3"
+            ],
+            "powers": [
+              "ADAPTABLE_POWER(0)",
+              "PAINFUL_STABS_POWER(1)"
+            ]
+          }
+        ]
+      },
+      "F48_R6": {
+        "floor": 48,
+        "round": 6,
+        "p_win": 0.481,
+        "player": "HP=68/80 Blk=4 E=3 OrbCap=5",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SPINNER_POWER(1)",
+          "COOLANT_POWER(2)",
+          "SUBROUTINE_POWER(1)",
+          "HAILSTORM_POWER(6)",
+          "ITERATION_POWER(2)",
+          "STRENGTH_POWER(1)"
+        ],
+        "orbs": [
+          "GLASS_ORB(3/6)",
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "TURBO+[0]",
+          "CHARGE_BATTERY[1]",
+          "GLACIER[2]",
+          "BOOST_AWAY[0]",
+          "GLASSWORK[1]",
+          "DEFEND_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "TEST_SUBJECT",
+            "hp": "167/212",
+            "block": 0,
+            "intents": [
+              "Attack:11x4"
+            ],
+            "powers": [
+              "ADAPTABLE_POWER(0)",
+              "PAINFUL_STABS_POWER(1)"
+            ]
+          }
+        ]
+      },
+      "F48_R7": {
+        "floor": 48,
+        "round": 7,
+        "p_win": 0.4851,
+        "player": "HP=68/80 Blk=9 E=4 OrbCap=5",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SPINNER_POWER(1)",
+          "COOLANT_POWER(2)",
+          "SUBROUTINE_POWER(1)",
+          "HAILSTORM_POWER(6)",
+          "ITERATION_POWER(2)",
+          "STRENGTH_POWER(1)"
+        ],
+        "orbs": [
+          "GLASS_ORB(3/6)",
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "GLASS_ORB(3/6)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "STRIKE_DEFECT[1]",
+          "COOLHEADED[1]",
+          "CHARGE_BATTERY[1]",
+          "COMPILE_DRIVER[1]",
+          "DAZED[-1]",
+          "CHARGE_BATTERY[1]",
+          "DEFEND_DEFECT[1]",
+          "STRIKE_DEFECT[1]",
+          "ALL_FOR_ONE[0]"
+        ],
+        "enemies": [
+          {
+            "name": "TEST_SUBJECT",
+            "hp": "111/212",
+            "block": 0,
+            "intents": [
+              "Attack:11x5"
+            ],
+            "powers": [
+              "ADAPTABLE_POWER(0)",
+              "PAINFUL_STABS_POWER(1)"
+            ]
+          }
+        ]
+      },
+      "F48_R8": {
+        "floor": 48,
+        "round": 8,
+        "p_win": 0.5518,
+        "player": "HP=62/80 Blk=9 E=5 OrbCap=5",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SPINNER_POWER(1)",
+          "COOLANT_POWER(2)",
+          "SUBROUTINE_POWER(1)",
+          "HAILSTORM_POWER(6)",
+          "ITERATION_POWER(2)",
+          "STRENGTH_POWER(3)"
+        ],
+        "orbs": [
+          "FROST_ORB(2/5)",
+          "GLASS_ORB(2/4)",
+          "GLASS_ORB(3/6)",
+          "FROST_ORB(2/5)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "SKIM[1]",
+          "BOOST_AWAY[0]",
+          "ZAP[1]",
+          "COMPACT[1]",
+          "COMPILE_DRIVER[1]",
+          "DUALCAST[1]"
+        ],
+        "enemies": [
+          {
+            "name": "TEST_SUBJECT",
+            "hp": "9/212",
+            "block": 0,
+            "intents": [
+              "Attack:8x6"
+            ],
+            "powers": [
+              "ADAPTABLE_POWER(0)",
+              "PAINFUL_STABS_POWER(1)",
+              "WEAK_POWER(1)"
+            ]
+          }
+        ]
+      },
+      "F48_R9": {
+        "floor": 48,
+        "round": 9,
+        "p_win": 0.5145,
+        "player": "HP=62/80 Blk=9 E=3 OrbCap=5",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SPINNER_POWER(1)",
+          "COOLANT_POWER(2)",
+          "SUBROUTINE_POWER(1)",
+          "HAILSTORM_POWER(6)",
+          "ITERATION_POWER(2)",
+          "STRENGTH_POWER(3)"
+        ],
+        "orbs": [
+          "GLASS_ORB(1/2)",
+          "GLASS_ORB(2/4)",
+          "FROST_ORB(2/5)",
+          "GLASS_ORB(3/6)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "GLACIER[2]",
+          "DEFEND_DEFECT[1]",
+          "STRIKE_DEFECT[1]",
+          "UPROAR[2]",
+          "GLASSWORK[1]",
+          "SHATTER[0]"
+        ],
+        "enemies": [
+          {
+            "name": "TEST_SUBJECT",
+            "hp": "312/313",
+            "block": 0,
+            "intents": [
+              "Attack:11x3"
+            ],
+            "powers": [
+              "NEMESIS_POWER(0)",
+              "INTANGIBLE_POWER(1)"
+            ]
+          }
+        ]
+      },
+      "F48_R10": {
+        "floor": 48,
+        "round": 10,
+        "p_win": 0.413,
+        "player": "HP=55/80 Blk=9 E=3 OrbCap=5",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SPINNER_POWER(1)",
+          "COOLANT_POWER(2)",
+          "SUBROUTINE_POWER(1)",
+          "HAILSTORM_POWER(6)",
+          "ITERATION_POWER(2)",
+          "STRENGTH_POWER(3)"
+        ],
+        "orbs": [
+          "GLASS_ORB(2/4)",
+          "GLASS_ORB(3/6)",
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "GLACIER+[2]",
+          "NULL+[2]",
+          "STRIKE_DEFECT[1]",
+          "COMPILE_DRIVER[1]",
+          "BOOST_AWAY[0]",
+          "COOLHEADED[1]",
+          "FLAK_CANNON[0]"
+        ],
+        "enemies": [
+          {
+            "name": "TEST_SUBJECT",
+            "hp": "301/313",
+            "block": 0,
+            "intents": [
+              "Attack:45x1"
+            ],
+            "powers": [
+              "NEMESIS_POWER(0)"
+            ]
+          }
+        ]
+      },
+      "F48_R11": {
+        "floor": 48,
+        "round": 11,
+        "p_win": 0.4359,
+        "player": "HP=48/80 Blk=9 E=3 OrbCap=5",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SPINNER_POWER(1)",
+          "COOLANT_POWER(2)",
+          "SUBROUTINE_POWER(1)",
+          "HAILSTORM_POWER(6)",
+          "ITERATION_POWER(2)",
+          "STRENGTH_POWER(4)"
+        ],
+        "orbs": [
+          "FROST_ORB(2/5)",
+          "GLASS_ORB(3/6)",
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "COMPILE_DRIVER[1]",
+          "COLD_SNAP[1]",
+          "DEFEND_DEFECT[1]",
+          "SKIM[1]",
+          "CHARGE_BATTERY[1]",
+          "LANTERN_KEY[-1]"
+        ],
+        "enemies": [
+          {
+            "name": "TEST_SUBJECT",
+            "hp": "226/313",
+            "block": 0,
+            "intents": [
+              "StatusCard",
+              "Buff"
+            ],
+            "powers": [
+              "NEMESIS_POWER(0)",
+              "INTANGIBLE_POWER(1)"
+            ]
+          }
+        ]
+      },
+      "F48_R12": {
+        "floor": 48,
+        "round": 12,
+        "p_win": 0.3381,
+        "player": "HP=48/80 Blk=4 E=4 OrbCap=5",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SPINNER_POWER(1)",
+          "COOLANT_POWER(2)",
+          "SUBROUTINE_POWER(1)",
+          "HAILSTORM_POWER(6)",
+          "ITERATION_POWER(2)",
+          "STRENGTH_POWER(4)"
+        ],
+        "orbs": [
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "GLASS_ORB(3/6)",
+          "FROST_ORB(2/5)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "ZAP[1]",
+          "TURBO+[0]",
+          "DEFEND_DEFECT[1]",
+          "GLACIER[2]",
+          "STRIKE_DEFECT[1]",
+          "GLASSWORK[1]"
+        ],
+        "enemies": [
+          {
+            "name": "TEST_SUBJECT",
+            "hp": "214/313",
+            "block": 0,
+            "intents": [
+              "Attack:14x3"
+            ],
+            "powers": [
+              "NEMESIS_POWER(0)",
+              "STRENGTH_POWER(3)"
+            ]
+          }
+        ]
+      },
+      "F48_R13": {
+        "floor": 48,
+        "round": 13,
+        "p_win": 0.3355,
+        "player": "HP=45/80 Blk=6 E=3 OrbCap=5",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SPINNER_POWER(1)",
+          "COOLANT_POWER(2)",
+          "SUBROUTINE_POWER(1)",
+          "HAILSTORM_POWER(6)",
+          "ITERATION_POWER(2)",
+          "STRENGTH_POWER(4)"
+        ],
+        "orbs": [
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "GLASS_ORB(3/6)",
+          "LIGHTNING_ORB(3/8)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "DEFEND_DEFECT[1]",
+          "UPROAR[2]",
+          "CHARGE_BATTERY[1]",
+          "DEFEND_DEFECT[1]",
+          "DUALCAST[1]",
+          "SHATTER[0]",
+          "COMPACT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "TEST_SUBJECT",
+            "hp": "170/313",
+            "block": 0,
+            "intents": [
+              "Attack:48x1"
+            ],
+            "powers": [
+              "NEMESIS_POWER(0)",
+              "STRENGTH_POWER(3)",
+              "INTANGIBLE_POWER(1)"
+            ]
+          }
+        ]
+      },
+      "F48_R14": {
+        "floor": 48,
+        "round": 14,
+        "p_win": 0.4158,
+        "player": "HP=45/80 Blk=2 E=4 OrbCap=5",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SPINNER_POWER(1)",
+          "COOLANT_POWER(2)",
+          "SUBROUTINE_POWER(1)",
+          "HAILSTORM_POWER(6)",
+          "ITERATION_POWER(2)",
+          "STRENGTH_POWER(4)"
+        ],
+        "orbs": [
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "BURN[-1]",
+          "ZAP[1]",
+          "STRIKE_DEFECT[1]",
+          "DEFEND_DEFECT[1]",
+          "GLACIER[2]",
+          "TURBO+[0]",
+          "COMPILE_DRIVER[1]",
+          "ALL_FOR_ONE[0]"
+        ],
+        "enemies": [
+          {
+            "name": "TEST_SUBJECT",
+            "hp": "159/313",
+            "block": 0,
+            "intents": [
+              "StatusCard",
+              "Buff"
+            ],
+            "powers": [
+              "NEMESIS_POWER(0)",
+              "STRENGTH_POWER(3)"
+            ]
+          }
+        ]
+      },
+      "F48_R15": {
+        "floor": 48,
+        "round": 15,
+        "p_win": 0.3979,
+        "player": "HP=45/80 Blk=6 E=3 OrbCap=5",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SPINNER_POWER(1)",
+          "COOLANT_POWER(2)",
+          "SUBROUTINE_POWER(1)",
+          "HAILSTORM_POWER(6)",
+          "ITERATION_POWER(2)",
+          "STRENGTH_POWER(5)"
+        ],
+        "orbs": [
+          "GLASS_ORB(3/6)",
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "LIGHTNING_ORB(3/8)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "FLAK_CANNON[0]",
+          "STRIKE_DEFECT[1]",
+          "LANTERN_KEY[-1]",
+          "DEFEND_DEFECT[1]",
+          "CHARGE_BATTERY[1]",
+          "BURN[-1]",
+          "BOOST_AWAY[0]",
+          "GLACIER+[2]"
+        ],
+        "enemies": [
+          {
+            "name": "TEST_SUBJECT",
+            "hp": "81/313",
+            "block": 0,
+            "intents": [
+              "Attack:17x3"
+            ],
+            "powers": [
+              "NEMESIS_POWER(0)",
+              "STRENGTH_POWER(6)",
+              "INTANGIBLE_POWER(1)"
+            ]
+          }
+        ]
+      },
+      "F48_R16": {
+        "floor": 48,
+        "round": 16,
+        "p_win": 0.4301,
+        "player": "HP=45/80 Blk=11 E=4 OrbCap=5",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "SPINNER_POWER(1)",
+          "COOLANT_POWER(2)",
+          "SUBROUTINE_POWER(1)",
+          "HAILSTORM_POWER(6)",
+          "ITERATION_POWER(2)",
+          "STRENGTH_POWER(5)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)",
+          "GLASS_ORB(3/6)",
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "GLASS_ORB(4/8)"
+        ],
+        "hand": [
+          "SKIM[1]",
+          "GLASSWORK[1]",
+          "STRIKE_DEFECT[1]",
+          "COLD_SNAP[1]",
+          "COOLHEADED[1]",
+          "NULL+[2]",
+          "GO_FOR_THE_EYES[0]"
+        ],
+        "enemies": [
+          {
+            "name": "TEST_SUBJECT",
+            "hp": "58/313",
+            "block": 0,
+            "intents": [
+              "Attack:51x1"
+            ],
+            "powers": [
+              "NEMESIS_POWER(0)",
+              "STRENGTH_POWER(6)"
+            ]
+          }
+        ]
+      },
+      "F49_R1": {
+        "floor": 49,
+        "round": 1,
+        "p_win": 0.7233,
+        "player": "HP=45/80 Blk=10 E=3 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)"
+        ],
+        "orbs": [
+          "LIGHTNING_ORB(3/8)"
+        ],
+        "hand": [
+          "SKIM[1]",
+          "COMPACT[1]",
+          "TURBO+[0]",
+          "HAILSTORM[1]",
+          "COOLANT[1]",
+          "GLACIER[2]"
+        ],
+        "enemies": [
+          {
+            "name": "AEONGLASS",
+            "hp": "523/535",
+            "block": 0,
+            "intents": [
+              "Attack:26x1",
+              "Defend"
+            ],
+            "powers": [
+              "WITHERING_PRESENCE_POWER(6)",
+              "ARTIFACT_POWER(3)"
+            ]
+          }
+        ]
+      },
+      "F49_R2": {
+        "floor": 49,
+        "round": 2,
+        "p_win": 0.7106,
+        "player": "HP=45/80 Blk=4 E=3 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "COOLANT_POWER(2)",
+          "HAILSTORM_POWER(6)"
+        ],
+        "orbs": [
+          "DARK_ORB(6/12)",
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)"
+        ],
+        "hand": [
+          "STRIKE_DEFECT[1]",
+          "ASCENDERS_BANE[-1]",
+          "ITERATION[1]",
+          "ZAP[1]",
+          "DEFEND_DEFECT[1]",
+          "GLACIER+[2]"
+        ],
+        "enemies": [
+          {
+            "name": "AEONGLASS",
+            "hp": "487/535",
+            "block": 30,
+            "intents": [
+              "Attack:12x2"
+            ],
+            "powers": [
+              "WITHERING_PRESENCE_POWER(3)",
+              "ARTIFACT_POWER(2)"
+            ]
+          }
+        ]
+      },
+      "F49_R3": {
+        "floor": 49,
+        "round": 3,
+        "p_win": 0.6343,
+        "player": "HP=45/80 Blk=2 E=3 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "COOLANT_POWER(2)",
+          "HAILSTORM_POWER(6)",
+          "ITERATION_POWER(2)"
+        ],
+        "orbs": [
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)"
+        ],
+        "hand": [
+          "BUFFER+[2]",
+          "UPROAR[2]",
+          "BOOST_AWAY[0]",
+          "CHARGE_BATTERY[1]",
+          "DEFEND_DEFECT[1]",
+          "GLASSWORK[1]",
+          "DISCOVERY[1]"
+        ],
+        "enemies": [
+          {
+            "name": "AEONGLASS",
+            "hp": "478/535",
+            "block": 0,
+            "intents": [
+              "StatusCard",
+              "Buff"
+            ],
+            "powers": [
+              "WITHERING_PRESENCE_POWER(6)",
+              "ARTIFACT_POWER(2)"
+            ]
+          }
+        ]
+      },
+      "F49_R4": {
+        "floor": 49,
+        "round": 4,
+        "p_win": 0.3576,
+        "player": "HP=45/80 Blk=2 E=3 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "COOLANT_POWER(2)",
+          "HAILSTORM_POWER(6)",
+          "ITERATION_POWER(2)",
+          "STRENGTH_POWER(1)"
+        ],
+        "orbs": [
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)"
+        ],
+        "hand": [
+          "CHARGE_BATTERY[1]",
+          "METAMORPHOSIS[2]",
+          "COOLHEADED[1]",
+          "DEFEND_DEFECT[1]",
+          "COMPILE_DRIVER[1]",
+          "NULL+[2]"
+        ],
+        "enemies": [
+          {
+            "name": "AEONGLASS",
+            "hp": "441/535",
+            "block": 0,
+            "intents": [
+              "Attack:30x1",
+              "Defend"
+            ],
+            "powers": [
+              "WITHERING_PRESENCE_POWER(2)",
+              "ARTIFACT_POWER(2)",
+              "STRENGTH_POWER(4)"
+            ]
+          }
+        ]
+      },
+      "F49_R5": {
+        "floor": 49,
+        "round": 5,
+        "p_win": 0.2759,
+        "player": "HP=24/80 Blk=2 E=4 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "COOLANT_POWER(2)",
+          "HAILSTORM_POWER(6)",
+          "ITERATION_POWER(2)",
+          "STRENGTH_POWER(1)"
+        ],
+        "orbs": [
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)"
+        ],
+        "hand": [
+          "WHITE_NOISE[1]",
+          "STRIKE_DEFECT[1]",
+          "COMPILE_DRIVER[1]",
+          "TURBO+[0]",
+          "BUFFER+[2]",
+          "ADAPTIVE_STRIKE[0]"
+        ],
+        "enemies": [
+          {
+            "name": "AEONGLASS",
+            "hp": "432/535",
+            "block": 30,
+            "intents": [
+              "Attack:16x2"
+            ],
+            "powers": [
+              "WITHERING_PRESENCE_POWER(6)",
+              "ARTIFACT_POWER(2)",
+              "STRENGTH_POWER(4)"
+            ]
+          }
+        ]
+      },
+      "F49_R6": {
+        "floor": 49,
+        "round": 6,
+        "p_win": 0.0901,
+        "player": "HP=24/80 Blk=2 E=4 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "COOLANT_POWER(2)",
+          "HAILSTORM_POWER(6)",
+          "ITERATION_POWER(2)",
+          "STRENGTH_POWER(2)",
+          "SUBROUTINE_POWER(1)"
+        ],
+        "orbs": [
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)"
+        ],
+        "hand": [
+          "DUALCAST[1]",
+          "GLACIER+[2]",
+          "WITHER[-1]",
+          "UPROAR[2]",
+          "DEFEND_DEFECT[1]",
+          "COMPACT[1]",
+          "ZAP[1]",
+          "REFRACT[0]",
+          "BOOST_AWAY[0]"
+        ],
+        "enemies": [
+          {
+            "name": "AEONGLASS",
+            "hp": "391/535",
+            "block": 0,
+            "intents": [
+              "StatusCard",
+              "Buff"
+            ],
+            "powers": [
+              "WITHERING_PRESENCE_POWER(6)",
+              "ARTIFACT_POWER(2)",
+              "STRENGTH_POWER(4)"
+            ]
+          }
+        ]
+      },
+      "F49_R7": {
+        "floor": 49,
+        "round": 7,
+        "p_win": 0.0136,
+        "player": "HP=24/80 Blk=2 E=3 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "COOLANT_POWER(2)",
+          "HAILSTORM_POWER(6)",
+          "ITERATION_POWER(2)",
+          "STRENGTH_POWER(3)",
+          "SUBROUTINE_POWER(1)"
+        ],
+        "orbs": [
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)"
+        ],
+        "hand": [
+          "DEFEND_DEFECT[1]",
+          "GLASSWORK[1]",
+          "STRIKE_DEFECT[1]",
+          "WITHER[-1]",
+          "WITHER[-1]",
+          "LANTERN_KEY[-1]",
+          "GO_FOR_THE_EYES[0]",
+          "SWEEPING_BEAM[0]"
+        ],
+        "enemies": [
+          {
+            "name": "AEONGLASS",
+            "hp": "312/535",
+            "block": 0,
+            "intents": [
+              "Attack:35x1",
+              "Defend"
+            ],
+            "powers": [
+              "WITHERING_PRESENCE_POWER(6)",
+              "ARTIFACT_POWER(1)",
+              "STRENGTH_POWER(9)"
+            ]
+          }
+        ]
+      },
+      "F49_R8": {
+        "floor": 49,
+        "round": 8,
+        "p_win": 0.0628,
+        "player": "HP=24/80 Blk=4 E=3 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "COOLANT_POWER(2)",
+          "HAILSTORM_POWER(6)",
+          "ITERATION_POWER(2)",
+          "STRENGTH_POWER(4)",
+          "SUBROUTINE_POWER(1)"
+        ],
+        "orbs": [
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "GLASS_ORB(3/6)"
+        ],
+        "hand": [
+          "UPROAR[2]",
+          "GO_FOR_THE_EYES[0]",
+          "CHARGE_BATTERY[1]",
+          "TURBO+[0]",
+          "SKIM[1]",
+          "DUALCAST[1]"
+        ],
+        "enemies": [
+          {
+            "name": "AEONGLASS",
+            "hp": "269/535",
+            "block": 30,
+            "intents": [
+              "Attack:21x2"
+            ],
+            "powers": [
+              "WITHERING_PRESENCE_POWER(1)",
+              "STRENGTH_POWER(9)"
+            ]
+          }
+        ]
+      },
+      "F49_R9": {
+        "floor": 49,
+        "round": 9,
+        "p_win": 0.1294,
+        "player": "HP=24/80 Blk=4 E=4 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "COOLANT_POWER(2)",
+          "HAILSTORM_POWER(6)",
+          "ITERATION_POWER(2)",
+          "STRENGTH_POWER(5)",
+          "SUBROUTINE_POWER(1)"
+        ],
+        "orbs": [
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "GLASS_ORB(2/4)"
+        ],
+        "hand": [
+          "STRIKE_DEFECT[1]",
+          "WITHER[-1]",
+          "COMPILE_DRIVER[1]",
+          "WITHER[-1]",
+          "WITHER[-1]",
+          "GLACIER+[2]",
+          "VOID[-1]",
+          "WITHER[-1]",
+          "STRIKE_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "AEONGLASS",
+            "hp": "215/535",
+            "block": 0,
+            "intents": [
+              "StatusCard",
+              "Buff"
+            ],
+            "powers": [
+              "WITHERING_PRESENCE_POWER(4)",
+              "STRENGTH_POWER(9)"
+            ]
+          }
+        ]
+      },
+      "F49_R10": {
+        "floor": 49,
+        "round": 10,
+        "p_win": 0.0083,
+        "player": "HP=17/80 Blk=2 E=3 OrbCap=3",
+        "player_powers": [
+          "THORNS_POWER(3)",
+          "COOLANT_POWER(2)",
+          "HAILSTORM_POWER(6)",
+          "ITERATION_POWER(2)",
+          "STRENGTH_POWER(5)",
+          "SUBROUTINE_POWER(1)"
+        ],
+        "orbs": [
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)",
+          "FROST_ORB(2/5)"
+        ],
+        "hand": [
+          "GLACIER[2]",
+          "ZAP[1]",
+          "BOOST_AWAY[0]",
+          "WITHER[-1]",
+          "ADAPTIVE_STRIKE[0]",
+          "REFRACT[0]",
+          "DEFEND_DEFECT[1]",
+          "DEFEND_DEFECT[1]"
+        ],
+        "enemies": [
+          {
+            "name": "AEONGLASS",
+            "hp": "190/535",
+            "block": 0,
+            "intents": [
+              "Attack:41x1",
+              "Defend"
+            ],
+            "powers": [
+              "WITHERING_PRESENCE_POWER(1)",
+              "STRENGTH_POWER(15)"
+            ]
+          }
+        ]
+      }
+    },
+    "last_combat_snap": {
+      "floor": 49,
+      "round": 10,
+      "p_win": 0.0012,
+      "player": "HP=17/80 Blk=29 E=1 OrbCap=3",
+      "player_powers": [
+        "THORNS_POWER(3)",
+        "COOLANT_POWER(2)",
+        "HAILSTORM_POWER(6)",
+        "ITERATION_POWER(2)",
+        "STRENGTH_POWER(5)",
+        "SUBROUTINE_POWER(1)"
+      ],
+      "orbs": [
+        "GLASS_ORB(4/8)",
+        "FROST_ORB(2/5)",
+        "FROST_ORB(2/5)"
+      ],
+      "hand": [
+        "ZAP[1]",
+        "WITHER[-1]",
+        "DEFEND_DEFECT[1]",
+        "DEFEND_DEFECT[1]",
+        "WITHER[-1]"
+      ],
+      "enemies": [
+        {
+          "name": "AEONGLASS",
+          "hp": "114/535",
+          "block": 0,
+          "intents": [
+            "Attack:41x1",
+            "Defend"
+          ],
+          "powers": [
+            "WITHERING_PRESENCE_POWER(3)",
+            "STRENGTH_POWER(15)"
+          ]
+        }
+      ]
+    },
+    "pwin_by_floor": {
+      "1": 0.91,
+      "2": 0.884,
+      "3": 0.881,
+      "4": 0.779,
+      "5": 0.734,
+      "6": 0.704,
+      "7": 0.755,
+      "8": 0.839,
+      "9": 0.792,
+      "10": 0.794,
+      "11": 0.797,
+      "12": 0.824,
+      "13": 0.821,
+      "14": 0.827,
+      "15": 0.766,
+      "16": 0.758,
+      "17": 0.81,
+      "18": 0.866,
+      "19": 0.88,
+      "20": 0.911,
+      "21": 0.893,
+      "22": 0.882,
+      "23": 0.909,
+      "24": 0.923,
+      "25": 0.926,
+      "26": 0.945,
+      "27": 0.956,
+      "28": 0.947,
+      "29": 0.973,
+      "30": 0.972,
+      "31": 0.956,
+      "32": 0.958,
+      "33": 0.948,
+      "34": 0.962,
+      "35": 0.948,
+      "36": 0.959,
+      "37": 0.95,
+      "38": 0.926,
+      "39": 0.893,
+      "40": 0.89,
+      "41": 0.839,
+      "42": 0.813,
+      "43": 0.793,
+      "44": 0.756,
+      "45": 0.721,
+      "46": 0.633,
+      "47": 0.601,
+      "48": 0.71,
+      "49": 0.001
+    },
+    "deck_summary": [
+      "ADAPTIVE_STRIKE x4",
+      "ASCENDERS_BANE",
+      "BOOST_AWAY x2",
+      "CHARGE_BATTERY x2",
+      "COLD_SNAP",
+      "COMPACT",
+      "COMPILE_DRIVER x2",
+      "COOLHEADED",
+      "DAZED x2",
+      "DEFEND_DEFECT x4",
+      "DISCOVERY",
+      "DUALCAST",
+      "FUEL x6",
+      "GLACIER",
+      "GLACIER+",
+      "GLASSWORK",
+      "GO_FOR_THE_EYES",
+      "LANTERN_KEY",
+      "METAMORPHOSIS",
+      "NULL+",
+      "REFRACT",
+      "SKIM",
+      "STRIKE_DEFECT x4",
+      "SWEEPING_BEAM",
+      "TURBO+",
+      "UPROAR",
+      "VOID x3",
+      "WHITE_NOISE",
+      "WITHER x11",
+      "ZAP"
+    ],
+    "deck_size": 60
+  }
+]

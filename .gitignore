@@ -31,3 +31,11 @@ training_project/checkpoints/
 *.dll
 *.exe
 *.pdb
+
+# SSH 私钥与集群本地虚拟环境（严禁提交任何密钥文件）
+*.key
+*.pem
+*id_rsa*
+*id_ed25519*
+.env-cuda/
+.env-hip/

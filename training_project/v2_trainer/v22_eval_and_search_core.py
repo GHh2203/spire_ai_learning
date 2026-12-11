@@ -54,6 +54,17 @@ from training_project.v2_trainer.real_engine_boss_cvar_search import (
     wire_msg_type,
 )
 from training_project.v2_trainer.v22_trunk_adapter import V22TrunkResidualAdapter, extract_v22_step_features
+from training_project.v2_trainer.v23_macro_shaped_adapter import (
+    EpisodeTrendTracker,
+    V23MacroShapedAdapter,
+    clone_owned_sample,
+    extract_v23_step_features,
+)
+
+
+def resolve_char_name_and_id(m: advisor_infer.LoadedModel, character_name: str | None = None) -> tuple[str, int]:
+    ch = (character_name or getattr(m, "effective_character", None) or "DEFECT").strip().upper()
+    return ch, int(m.vocab.id("character", ch))
 
 
 @dataclass
@@ -182,19 +193,42 @@ def compute_combined_action(
     base_lg: np.ndarray,
     base_pw: float,
     g_vec: np.ndarray | None,
-    adapter: V22TrunkResidualAdapter | None,
+    adapter: V22TrunkResidualAdapter | V23MacroShapedAdapter | None,
     alpha: float,
     h_mac: torch.Tensor | None,
     h_mic: torch.Tensor | None,
     vocab: Any,
     device: torch.device,
+    *,
+    character_name: str | None = None,
+    ep_tracker: EpisodeTrendTracker | None = None,
 ) -> tuple[int, np.ndarray, torch.Tensor | None, torch.Tensor | None]:
     if adapter is None or alpha <= 0.0 or g_vec is None or h_mac is None or h_mic is None:
+        if ep_tracker is not None:
+            seats = fr.tables[int(Table.SEATS)]
+            hp_r = (
+                min(1.0, max(0, int(seats[0, int(SeatCol.HP)])) / max(1, int(seats[0, int(SeatCol.MAX_HP)])))
+                if (seats is not None and len(seats) > 0)
+                else 1.0
+            )
+            fl_cur = int(fr.gvals[G.TOTAL_FLOOR]) if len(fr.gvals) > int(G.TOTAL_FLOOR) else 0
+            ep_tracker.observe(fl_cur, hp_r)
         finite = np.isfinite(base_lg)
         act = int(np.argmax(np.where(finite, base_lg, -np.inf))) if bool(finite.any()) else 0
         return act, base_lg, h_mac, h_mic
 
-    mac, mic, af, _, is_mac = extract_v22_step_features(fr, base_lg, base_pw, vocab, schema_mod)
+    if getattr(adapter, "version", "") == "v2.3_macro_shaped":
+        mac, mic, af, _, is_mac, _ = extract_v23_step_features(
+            fr,
+            base_lg,
+            base_pw,
+            vocab,
+            schema_mod,
+            character_name=character_name,
+            ep_tracker=ep_tracker,
+        )
+    else:
+        mac, mic, af, _, is_mac = extract_v22_step_features(fr, base_lg, base_pw, vocab, schema_mod)
     with torch.no_grad():
         g_t = torch.from_numpy(g_vec).unsqueeze(0).to(device)
         mac_t = torch.from_numpy(mac).unsqueeze(0).to(device)
@@ -215,7 +249,7 @@ def evaluate_panel_v22(
     seeds: Sequence[str],
     *,
     ascension: int = 10,
-    adapter: V22TrunkResidualAdapter | None = None,
+    adapter: V22TrunkResidualAdapter | V23MacroShapedAdapter | None = None,
     alpha: float = 0.0,
     gate_cfg: V22BossGateConfig | None = None,
     envs: int = 12,
@@ -225,11 +259,12 @@ def evaluate_panel_v22(
     jsonl_path: Path | None = None,
     reuse_cached_jsonl: bool = False,
     label: str = "Eval",
+    character_name: str | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
-    """多宿主高速评估面板, 同时精确捕获每个触发 Boss-CVaR 门控种子的首次分叉前缀."""
+    """多宿主高速评估面板 (支持全 5 官方角色), 同时精确捕获每个触发 Boss-CVaR 门控种子的首次分叉前缀."""
     device = m.device
     rf = int(m.reset_flags)
-    defect_cid = int(m.vocab.id("character", "DEFECT"))
+    char_key, char_cid = resolve_char_name_and_id(m, character_name)
     use_v2 = adapter is not None and alpha > 0.0
     if reuse_cached_jsonl and gate_cfg is None and jsonl_path is not None and jsonl_path.is_file():
         cached_map: dict[str, dict[str, Any]] = {}
@@ -281,7 +316,7 @@ def evaluate_panel_v22(
         return fr
 
     def make_reset(sd: str) -> bytes:
-        return encode_reset(ResetCmd(characters=(defect_cid,), ascension=ascension, seed=seed_to_wire(sd), flags=rf))
+        return encode_reset(ResetCmd(characters=(char_cid,), ascension=ascension, seed=seed_to_wire(sd), flags=rf))
 
     episodes: list[dict[str, Any]] = []
     trigger_prefixes: dict[str, dict[str, Any]] = {}
@@ -289,6 +324,7 @@ def evaluate_panel_v22(
     act_seeds: list[str | None] = [None] * envs
     act_frames: list[advisor_infer.Frame | None] = [None] * envs
     act_states: list[Any] = [m.make_trackers() for _ in range(envs)]
+    act_trends: list[EpisodeTrendTracker] = [EpisodeTrendTracker() for _ in range(envs)]
     act_actions: list[list[int]] = [[] for _ in range(envs)]
     act_triggered: list[bool] = [False] * envs
     act_floor: list[int] = [0] * envs
@@ -314,6 +350,7 @@ def evaluate_panel_v22(
                     next_idx += 1
                     act_seeds[i] = sd
                     act_states[i] = m.make_trackers()
+                    act_trends[i].reset()
                     act_actions[i] = []
                     act_triggered[i] = False
                     init_f.append((i, pool.submit(send_and_recv, procs[i], make_reset(sd))))
@@ -367,6 +404,7 @@ def evaluate_panel_v22(
                             next_idx += 1
                             act_seeds[i] = sd_new
                             act_states[i] = m.make_trackers()
+                            act_trends[i].reset()
                             act_actions[i] = []
                             act_triggered[i] = False
                             act_floor[i] = 0
@@ -404,6 +442,7 @@ def evaluate_panel_v22(
                     assert sd_cur is not None
                     pre_hm = None if h_macs[env_i] is None else h_macs[env_i].detach().cpu().numpy().copy()
                     pre_hc = None if h_mics[env_i] is None else h_mics[env_i].detach().cpu().numpy().copy()
+                    pre_trend = act_trends[env_i].snapshot()
 
                     act, comb_lg, nhm, nhc = compute_combined_action(
                         fr,
@@ -416,6 +455,8 @@ def evaluate_panel_v22(
                         h_mics[env_i],
                         m.vocab,
                         device,
+                        character_name=char_key,
+                        ep_tracker=act_trends[env_i],
                     )
                     h_macs[env_i], h_mics[env_i] = nhm, nhc
 
@@ -429,6 +470,7 @@ def evaluate_panel_v22(
                                 "prefix_actions": list(act_actions[env_i]),
                                 "h_macro": pre_hm,
                                 "h_micro": pre_hc,
+                                "trend_snapshot": pre_trend,
                             }
 
                     act_actions[env_i].append(act)
@@ -461,7 +503,7 @@ def run_single_boss_cvar_from_prefix(
     prefix_info: dict[str, Any],
     *,
     ascension: int,
-    adapter: V22TrunkResidualAdapter | None,
+    adapter: V22TrunkResidualAdapter | V23MacroShapedAdapter | None,
     alpha: float,
     gate_cfg: V22BossGateConfig,
     dotnet: str = "/home/gaohan/.dotnet9/dotnet",
@@ -469,8 +511,11 @@ def run_single_boss_cvar_from_prefix(
     game_dir: str = "/home/gaohan/spire_host_linux/game",
     worker_id: int = 0,
     gpu_lock: threading.Lock | None = None,
+    character_name: str | None = None,
+    collect_exit_samples: bool = False,
+    stop_after_searches: int = 0,
 ) -> dict[str, Any]:
-    """在独立 --serve --search 宿主上快进确定性前缀至首次触发步 t_0, 并全程执行真引擎 Linux fork(2) CVaR 搜索至终局."""
+    """在独立 --serve --search 宿主上快进确定性前缀至首次触发步 t_0, 并执行真引擎 Linux fork(2) CVaR 搜索 (支持提取 ExIt 蒸馏样本)."""
     device = m.device
     use_v2 = adapter is not None and alpha > 0.0
     seed_str = prefix_info["seed"]
@@ -516,12 +561,12 @@ def run_single_boss_cvar_from_prefix(
         return raw
 
     try:
-        defect_cid = int(m.vocab.id("character", "DEFECT"))
+        char_key, char_cid = resolve_char_name_and_id(m, character_name)
         fr = parse_frame(
             parent_call(
                 encode_reset(
                     ResetCmd(
-                        characters=(defect_cid,),
+                        characters=(char_cid,),
                         ascension=ascension,
                         seed=seed_to_wire(seed_str),
                         flags=int(m.reset_flags),
@@ -530,6 +575,7 @@ def run_single_boss_cvar_from_prefix(
             )
         )
         st = m.make_trackers()
+        ep_tracker = EpisodeTrendTracker.from_snapshot(prefix_info.get("trend_snapshot"))
 
         # 1. 无 GPU 极速重放确定性前缀 actions[:t_0], 同步维护 history & cycle 追踪器!
         for act_p in prefix_actions:
@@ -559,6 +605,7 @@ def run_single_boss_cvar_from_prefix(
         searches = 0
         searches_by_floor: dict[int, int] = {}
         overrides = 0
+        exit_collected: list[dict[str, Any]] = []
         decisions = len(prefix_actions)
         last_floor = 0
         last_room = ""
@@ -581,18 +628,23 @@ def run_single_boss_cvar_from_prefix(
                 last_foes = foes
             last_hp = hp_r
 
-            _, logits_l, pwins, g_mat, samps = locked_fwd([fr], [st], use_v2)
+            _, logits_l, pwins, g_mat, samps = locked_fwd([fr], [st], use_v2 or collect_exit_samples)
             samp = samps[0]
+            pre_hm_np = None if h_mac is None else h_mac[0].detach().float().cpu().numpy().copy()
+            pre_hc_np = None if h_mic is None else h_mic[0].detach().float().cpu().numpy().copy()
+            pre_trend_step = ep_tracker.snapshot()
             if gpu_lock is not None:
                 with gpu_lock:
                     chosen, comb_lg, h_mac, h_mic = compute_combined_action(
                         fr, logits_l[0], float(pwins[0]), None if g_mat is None else g_mat[0],
                         adapter, alpha, h_mac, h_mic, m.vocab, device,
+                        character_name=char_key, ep_tracker=ep_tracker,
                     )
             else:
                 chosen, comb_lg, h_mac, h_mic = compute_combined_action(
                     fr, logits_l[0], float(pwins[0]), None if g_mat is None else g_mat[0],
                     adapter, alpha, h_mac, h_mic, m.vocab, device,
+                    character_name=char_key, ep_tracker=ep_tracker,
                 )
 
             if searches_by_floor.get(last_floor, 0) < gate_cfg.max_searches_per_episode:
@@ -717,7 +769,7 @@ def run_single_boss_cvar_from_prefix(
                                 except OSError:
                                     pass
 
-                    best_m, _, _, _ = compute_cvar_action_scores(
+                    best_m, cvar_scores, _, _ = compute_cvar_action_scores(
                         ret_mat,
                         cand_logp,
                         cvar_alpha=gate_cfg.cvar_alpha,
@@ -725,9 +777,41 @@ def run_single_boss_cvar_from_prefix(
                         prior_coef=gate_cfg.prior_coef,
                     )
                     new_act = int(cand_acts[best_m])
+                    if collect_exit_samples and g_mat is not None and pre_hm_np is not None and pre_hc_np is not None:
+                        ex_tr = EpisodeTrendTracker.from_snapshot(pre_trend_step)
+                        ex_mac, ex_mic, ex_af, _, ex_ismac, _ = extract_v23_step_features(
+                            fr, logits_l[0], float(pwins[0]), m.vocab, schema_mod,
+                            character_name=char_key, ep_tracker=ex_tr,
+                        )
+                        n_act_cur = len(logits_l[0])
+                        tgt_probs = np.zeros((n_act_cur,), dtype=np.float32)
+                        sc_shift = (np.asarray(cvar_scores, dtype=np.float64) - float(np.max(cvar_scores))) / 0.18
+                        sc_exp = np.exp(np.clip(sc_shift, -20.0, 0.0))
+                        sc_probs = sc_exp / max(1e-8, float(np.sum(sc_exp)))
+                        for m_k, a_k in enumerate(cand_acts):
+                            if 0 <= int(a_k) < n_act_cur:
+                                tgt_probs[int(a_k)] = float(sc_probs[m_k])
+                        exit_collected.append(
+                            {
+                                "g": g_mat[0].astype(np.float32).copy(),
+                                "mac": ex_mac,
+                                "mic": ex_mic,
+                                "af": ex_af.astype(np.float32),
+                                "base_lg": logits_l[0].astype(np.float32).copy(),
+                                "hm": pre_hm_np,
+                                "hc": pre_hc_np,
+                                "is_mac": ex_ismac,
+                                "sample": clone_owned_sample(samp),
+                                "target_probs": tgt_probs,
+                                "best_act": new_act,
+                                "was_override": new_act != chosen,
+                            }
+                        )
                     if new_act != chosen:
                         overrides += 1
                     chosen = new_act
+                    if stop_after_searches > 0 and searches >= stop_after_searches:
+                        break
 
             if st.history is not None:
                 st.history.record(fr, samp, chosen)
@@ -740,7 +824,7 @@ def run_single_boss_cvar_from_prefix(
         if fl <= 0:
             fl = last_floor
         won = int(fr.result) == int(Result.WIN)
-        return {
+        out_rec: dict[str, Any] = {
             "seed": seed_str,
             "win": won,
             "floor": fl,
@@ -752,6 +836,9 @@ def run_single_boss_cvar_from_prefix(
             "searches_triggered": searches,
             "greedy_overrides": overrides,
         }
+        if collect_exit_samples:
+            out_rec["exit_samples"] = exit_collected
+        return out_rec
     finally:
         try:
             if proc.stdin:
@@ -776,11 +863,15 @@ def evaluate_boss_cvar_panel_from_prefixes(
     trigger_prefixes: dict[str, dict[str, Any]],
     *,
     ascension: int,
-    adapter: V22TrunkResidualAdapter | None,
+    adapter: V22TrunkResidualAdapter | V23MacroShapedAdapter | None,
     alpha: float,
     gate_cfg: V22BossGateConfig,
     label: str = "Boss-CVaR",
     max_search_workers: int = 3,
+    dotnet: str = "/home/gaohan/.dotnet9/dotnet",
+    host_dll: str = "/home/gaohan/spire_host_linux/release/SpireHost.dll",
+    game_dir: str = "/home/gaohan/spire_host_linux/game",
+    character_name: str | None = None,
 ) -> list[dict[str, Any]]:
     """对所有触发 Boss 门控的种子 (含胜局与败局, 严格双向公平校验!) 并行执行真引擎 Linux fork(2) CVaR 推演."""
     out_map: dict[str, dict[str, Any]] = {}
@@ -808,8 +899,12 @@ def evaluate_boss_cvar_panel_from_prefixes(
             adapter=adapter,
             alpha=alpha,
             gate_cfg=gate_cfg,
+            dotnet=dotnet,
+            host_dll=host_dll,
+            game_dir=game_dir,
             worker_id=idx,
             gpu_lock=gpu_lock,
+            character_name=character_name,
         )
         return idx, sd, r
 

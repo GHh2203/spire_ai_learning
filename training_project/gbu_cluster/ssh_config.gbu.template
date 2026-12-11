@@ -1,0 +1,67 @@
+# ============================================================================
+# 大湾区大学高性能计算集群 1 (RTX 4090 / K100) & 集群 2 (H100 80GB) SSH 配置模板
+# ============================================================================
+# 支持两种连通模式：
+#   1. 默认别名 (gbu-cluster1 / gbu-h100):
+#      通过已接入校园网的 Windows 5070 Ti 笔记本 (spire5070, Tailscale 100.87.184.48)
+#      做 SSH ProxyJump 端到端加密跳板 —— Mac 即使在校外、不连学校 VPN 也能直通集群！
+#   2. 校园网/VPN 直连别名 (gbu-cluster1-direct / gbu-h100-direct):
+#      当本机已接入大湾区大学校园网或学校 VPN 时直接连接。
+# ============================================================================
+
+Host spire5070
+    HostName 100.87.184.48
+    User 高寒
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+    StrictHostKeyChecking accept-new
+    ConnectTimeout 10
+    ServerAliveInterval 15
+    ServerAliveCountMax 40
+    TCPKeepAlive yes
+
+# --- 模式 A：通过 spire5070 (校园网内节点) 自动跳板直通 (校外免 VPN 推荐) ---
+Host gbu-cluster1
+    HostName 10.10.3.99
+    Port 18022
+    User sci_hangao
+    ProxyJump spire5070
+    IdentityFile ~/.ssh/gbu_cluster1.key
+    IdentitiesOnly yes
+    StrictHostKeyChecking yes
+    ConnectTimeout 15
+    ServerAliveInterval 30
+    ServerAliveCountMax 20
+
+Host gbu-h100
+    HostName 10.10.4.99
+    Port 18022
+    User sci_hangao
+    ProxyJump spire5070
+    IdentityFile ~/.ssh/gbu_cluster2.key
+    IdentitiesOnly yes
+    StrictHostKeyChecking yes
+    ConnectTimeout 15
+    ServerAliveInterval 30
+    ServerAliveCountMax 20
+
+# --- 模式 B：本机已连入校园网或学校 VPN 时直连 ---
+Host gbu-cluster1-direct
+    HostName 10.10.3.99
+    Port 18022
+    User sci_hangao
+    IdentityFile ~/.ssh/gbu_cluster1.key
+    IdentitiesOnly yes
+    StrictHostKeyChecking yes
+    ConnectTimeout 10
+    ServerAliveInterval 30
+
+Host gbu-h100-direct
+    HostName 10.10.4.99
+    Port 18022
+    User sci_hangao
+    IdentityFile ~/.ssh/gbu_cluster2.key
+    IdentitiesOnly yes
+    StrictHostKeyChecking yes
+    ConnectTimeout 10
+    ServerAliveInterval 30

@@ -1011,7 +1011,8 @@ class LoadedModel:
         dev = self.device
         captured_g: list[Tensor | None] = [None]
         hook_handle = None
-        if want_g and not use_compile:
+        has_direct_fwd = hasattr(self.net, "_forward")
+        if want_g and (not use_compile) and (not has_direct_fwd):
             def _capture_trunk_g(_mod: Any, inp: tuple[Tensor, ...]) -> None:
                 captured_g[0] = inp[0]
 
@@ -1023,11 +1024,14 @@ class LoadedModel:
                 dev.type, dtype=torch.bfloat16, enabled=bf16
             ):
                 dev_batch = batch_to(batch, dev, non_blocking=(dev.type == "cuda"))
+                flags = batch_fast_flags_from_encoded(enc, 0, len(sub_frames), self.tok.layout)
                 if use_compile:
-                    flags = batch_fast_flags_from_encoded(enc, 0, len(sub_frames), self.tok.layout)
                     compiled = self._get_compiled(backend=compile_backend)
                     out = compiled(dev_batch, flags=flags)
                     g_t = out.get("trunk_g") if want_g else None
+                elif has_direct_fwd:
+                    out, h_tok, _ = self.net._forward(dev_batch, flags=flags)
+                    g_t = h_tok[:, 0, :] if want_g else None
                 else:
                     out = self.net(dev_batch)
                     g_t = captured_g[0] if want_g else None

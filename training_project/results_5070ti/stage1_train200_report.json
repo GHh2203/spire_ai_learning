@@ -1,0 +1,89 @@
+{
+  "split": "train",
+  "n_train_seeds": 80,
+  "baseline_27m_train_wins": 75,
+  "baseline_27m_train_losses": 5,
+  "baseline_27m_train_win_rate": 0.9375,
+  "train_loss_episodes": [
+    {
+      "seed": "ZY7K1VM9V4B7",
+      "win": false,
+      "floor": 17,
+      "decisions": 212,
+      "room_type": "Boss",
+      "foes": [
+        "LAGAVULIN_MATRIARCH"
+      ],
+      "end_hp_ratio": 0.0
+    },
+    {
+      "seed": "9B12TNT2833H",
+      "win": false,
+      "floor": 48,
+      "decisions": 978,
+      "room_type": "Boss",
+      "foes": [
+        "QUEEN"
+      ],
+      "end_hp_ratio": 0.0
+    },
+    {
+      "seed": "USBGLM9TY0NC",
+      "win": false,
+      "floor": 49,
+      "decisions": 960,
+      "room_type": "Boss",
+      "foes": [
+        "AEONGLASS"
+      ],
+      "end_hp_ratio": 0.0
+    },
+    {
+      "seed": "46E43SGQGUG4",
+      "win": false,
+      "floor": 17,
+      "decisions": 235,
+      "room_type": "Boss",
+      "foes": [
+        "CEREMONIAL_BEAST"
+      ],
+      "end_hp_ratio": 0.0
+    },
+    {
+      "seed": "44FFB66E37HY",
+      "win": false,
+      "floor": 31,
+      "decisions": 554,
+      "room_type": "Elite",
+      "foes": [
+        "ENTOMANCER"
+      ],
+      "end_hp_ratio": 0.0
+    }
+  ],
+  "on_policy_replay_episodes": 16,
+  "unique_train_hard_seeds_flipped_in_exploration": [
+    "44FFB66E37HY",
+    "46E43SGQGUG4",
+    "9B12TNT2833H",
+    "USBGLM9TY0NC"
+  ],
+  "warmstart_metrics": {
+    "pi_loss": 0.06633,
+    "vf_bce": 0.22108,
+    "future_mse": 0.04153,
+    "mean_kl_to_teacher": 0.004585
+  },
+  "final_rl_metrics": {
+    "pi_loss": 0.12143,
+    "vf_bce": 0.25867,
+    "future_mse": 0.03947,
+    "mean_kl_to_teacher": 0.016002
+  },
+  "elapsed_s": 3510.14,
+  "checkpoints": {
+    "warm": "/mnt/d/spire_ai_learning/training_project/runs/strict_500_v22/v22_adapter_warm.pt",
+    "online": "/mnt/d/spire_ai_learning/training_project/runs/strict_500_v22/v22_adapter_online.pt",
+    "ema": "/mnt/d/spire_ai_learning/training_project/runs/strict_500_v22/v22_adapter_ema.pt"
+  }
+}

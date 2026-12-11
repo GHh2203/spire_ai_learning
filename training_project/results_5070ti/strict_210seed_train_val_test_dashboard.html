@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>210 种子严格零泄露 Train / Val / Blind Test 终局评测报告 (STS2 v0.115.0)</title>
+<style>
+  body { background:#0b1120; color:#e2e8f0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; margin:0; padding:28px 36px; }
+  h1 { font-size:23px; margin:0 0 6px 0; color:#f8fafc; }
+  .sub { color:#94a3b8; font-size:13.5px; margin-bottom:22px; }
+  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:22px; }
+  .card { background:#1e293b; border:1px solid #334155; border-radius:12px; padding:16px 18px; }
+  .lbl { color:#94a3b8; font-size:12px; text-transform:uppercase; }
+  .val { font-size:26px; font-weight:700; margin:6px 0 4px 0; color:#38bdf8; }
+  .val.green { color:#34d399; }
+  .note { font-size:12.5px; color:#cbd5e1; }
+  .sec { background:#1e293b; border:1px solid #334155; border-radius:12px; padding:20px 22px; margin-bottom:18px; }
+  h2 { font-size:17px; margin:0 0 12px 0; color:#f1f5f9; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid #334155; }
+  th { color:#94a3b8; }
+  code { background:#0f172a; padding:2px 6px; border-radius:4px; color:#7dd3fc; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:99px; font-size:12px; font-weight:600; background:#065f46; color:#6ee7b7; }
+</style>
+</head>
+<body>
+  <h1>Slay the Spire 2 (v0.115.0) 210 种子严格零泄露三集划分 (Train / Val / Blind Test) 实验看板</h1>
+  <div class="sub">实验协议：Train (80 种子, dev[0:80]) &cap; Val (50 种子, dev[80:130]) &cap; Blind Test (80 种子, blind[50:130]) = &empty; (SHA-256 零重叠校验通过)</div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="lbl">总覆盖独立 A10 种子</div>
+      <div class="val">210 种子</div>
+      <div class="note">80 Train + 50 Val + 80 Blind Test (避开前 50 已测种子)</div>
+    </div>
+    <div class="card">
+      <div class="lbl">Train 集难例探索翻盘</div>
+      <div class="val">4 / 5 死局翻盘</div>
+      <div class="note">原版 27.86M Train 胜率 93.75% (75/80)</div>
+    </div>
+    <div class="card">
+      <div class="lbl">Val 验证集优选超参</div>
+      <div class="val">&alpha;* = 0.22</div>
+      <div class="note">Val 胜率：49/50 &rarr; 49/50 (98.00%)</div>
+    </div>
+    <div class="card">
+      <div class="lbl">独立盲测集 (N=80) 最终胜率</div>
+      <div class="val green">95.00% &rarr; 96.25%</div>
+      <div class="note">净增 +1 胜场 (76/80 &rarr; 77/80, McNemar p=0.5)</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>独立盲测集 (Test = DEFECT-a10-blind1000[50:130], N=80) 一次性揭盲三方对决结果</h2>
+    <table>
+      <thead>
+        <tr><th>对比组</th><th>策略与权重来源</th><th>盲测胜场</th><th>A10 盲测胜率</th><th>Wilson 95% CI</th><th>平均到达层数</th><th>配对净翻盘种子</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Arm A (官方最强基线)</td>
+          <td>DEFECT-s48d12-h15-v104813-ema.pt (27.86M, 34表贪心)</td>
+          <td>76 / 80</td>
+          <td>95.00%</td>
+          <td>[87.84%, 98.04%]</td>
+          <td>48.4</td>
+          <td>基准参照</td>
+        </tr>
+        <tr>
+          <td>Arm B (我们的微调模型)</td>
+          <td>27.86M + V22TrunkResidualAdapter (仅 Train 训练, Val 冻结 &alpha;*=0.22)</td>
+          <td>76 / 80</td>
+          <td>95.00%</td>
+          <td>[87.84%, 98.04%]</td>
+          <td>48.4</td>
+          <td>+0 局</td>
+        </tr>
+        <tr>
+          <td>Arm C (我们的完整系统)</td>
+          <td>27.86M + V2 Adapter + 真引擎 Linux fork(2) Boss-CVaR 搜索</td>
+          <td><b>77 / 80</b></td>
+          <td><span class="badge">96.25%</span></td>
+          <td>[89.55%, 98.72%]</td>
+          <td>48.4</td>
+          <td><b>+1 局</b> (挽救: KVS8QK2HBRCH; 退化: 0 退化)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

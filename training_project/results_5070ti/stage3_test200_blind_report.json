@@ -1,0 +1,265 @@
+{
+  "split": "test",
+  "n_test_seeds": 80,
+  "zero_leakage_verified": true,
+  "frozen_val_config": {
+    "selected_on_split": "val",
+    "n_val_seeds": 50,
+    "adapter_ckpt": "training_project/runs/strict_500_v22/v22_adapter_ema.pt",
+    "selected_v2_alpha": 0.22,
+    "boss_gate_config": {
+      "top_m": 3,
+      "num_universes": 3,
+      "rollout_horizon": 10,
+      "prob_gate": 0.66,
+      "min_second_prob": 0.16,
+      "act12_boss_hp_gate": 0.36,
+      "act12_boss_pwin_gate": 0.56,
+      "boss_hp_gate": 0.48,
+      "boss_pwin_gate": 0.8,
+      "max_searches_per_episode": 7,
+      "cvar_alpha": 0.5,
+      "cvar_weight": 0.55,
+      "prior_coef": 0.06
+    },
+    "val_candidate_scores": {
+      "0.0": {
+        "wins": 49,
+        "win_rate": 0.98,
+        "mean_floor": 48.36,
+        "mean_end_hp_ratio": 0.69066
+      },
+      "0.22": {
+        "wins": 49,
+        "win_rate": 0.98,
+        "mean_floor": 48.36,
+        "mean_end_hp_ratio": 0.68832
+      },
+      "0.3": {
+        "wins": 49,
+        "win_rate": 0.98,
+        "mean_floor": 48.36,
+        "mean_end_hp_ratio": 0.65111
+      }
+    }
+  },
+  "arm_a_official_27m_greedy": {
+    "wins": 76,
+    "losses": 4,
+    "win_rate": 0.95,
+    "wilson_95_ci": [
+      0.8784,
+      0.9804
+    ],
+    "mean_floor": 48.4,
+    "loss_episodes": [
+      {
+        "seed": "Q4SGAJZ7UQ87",
+        "win": false,
+        "floor": 49,
+        "decisions": 963,
+        "room_type": "Boss",
+        "foes": [
+          "AEONGLASS"
+        ],
+        "end_hp_ratio": 0.0,
+        "triggered_boss_gate": false
+      },
+      {
+        "seed": "KVS8QK2HBRCH",
+        "win": false,
+        "floor": 49,
+        "decisions": 1203,
+        "room_type": "Boss",
+        "foes": [
+          "AEONGLASS"
+        ],
+        "end_hp_ratio": 0.0,
+        "triggered_boss_gate": false
+      },
+      {
+        "seed": "4G72DUPCF941",
+        "win": false,
+        "floor": 33,
+        "decisions": 380,
+        "room_type": "Boss",
+        "foes": [
+          "CRUSHER",
+          "ROCKET"
+        ],
+        "end_hp_ratio": 0.0,
+        "triggered_boss_gate": false
+      },
+      {
+        "seed": "PBR6BF8JAYB9",
+        "win": false,
+        "floor": 17,
+        "decisions": 227,
+        "room_type": "Boss",
+        "foes": [
+          "WATERFALL_GIANT"
+        ],
+        "end_hp_ratio": 0.0,
+        "triggered_boss_gate": false
+      }
+    ]
+  },
+  "arm_b_ours_v2_adapter": {
+    "alpha": 0.22,
+    "wins": 76,
+    "losses": 4,
+    "win_rate": 0.95,
+    "wilson_95_ci": [
+      0.8784,
+      0.9804
+    ],
+    "mean_floor": 48.4,
+    "vs_official_mcnemar": {
+      "n_paired": 80,
+      "both_win": 76,
+      "both_loss": 4,
+      "rescued_count": 0,
+      "regressed_count": 0,
+      "net_win_gain": 0,
+      "rescued_seeds": [],
+      "regressed_seeds": [],
+      "mcnemar_p_one_sided": 1.0,
+      "mcnemar_p_two_sided": 1.0
+    },
+    "loss_episodes": [
+      {
+        "seed": "Q4SGAJZ7UQ87",
+        "win": false,
+        "floor": 49,
+        "decisions": 963,
+        "room_type": "Boss",
+        "foes": [
+          "AEONGLASS"
+        ],
+        "end_hp_ratio": 0.0,
+        "triggered_boss_gate": true
+      },
+      {
+        "seed": "KVS8QK2HBRCH",
+        "win": false,
+        "floor": 49,
+        "decisions": 1203,
+        "room_type": "Boss",
+        "foes": [
+          "AEONGLASS"
+        ],
+        "end_hp_ratio": 0.0,
+        "triggered_boss_gate": true
+      },
+      {
+        "seed": "4G72DUPCF941",
+        "win": false,
+        "floor": 33,
+        "decisions": 381,
+        "room_type": "Boss",
+        "foes": [
+          "CRUSHER",
+          "ROCKET"
+        ],
+        "end_hp_ratio": 0.0,
+        "triggered_boss_gate": true
+      },
+      {
+        "seed": "PBR6BF8JAYB9",
+        "win": false,
+        "floor": 17,
+        "decisions": 227,
+        "room_type": "Boss",
+        "foes": [
+          "WATERFALL_GIANT"
+        ],
+        "end_hp_ratio": 0.0,
+        "triggered_boss_gate": true
+      }
+    ]
+  },
+  "arm_c_ours_full_v2_plus_boss_cvar": {
+    "wins": 77,
+    "losses": 3,
+    "win_rate": 0.9625,
+    "wilson_95_ci": [
+      0.8955,
+      0.9872
+    ],
+    "mean_floor": 48.4,
+    "vs_official_mcnemar": {
+      "n_paired": 80,
+      "both_win": 76,
+      "both_loss": 3,
+      "rescued_count": 1,
+      "regressed_count": 0,
+      "net_win_gain": 1,
+      "rescued_seeds": [
+        "KVS8QK2HBRCH"
+      ],
+      "regressed_seeds": [],
+      "mcnemar_p_one_sided": 0.5,
+      "mcnemar_p_two_sided": 1.0
+    },
+    "vs_v2_only_mcnemar": {
+      "n_paired": 80,
+      "both_win": 76,
+      "both_loss": 3,
+      "rescued_count": 1,
+      "regressed_count": 0,
+      "net_win_gain": 1,
+      "rescued_seeds": [
+        "KVS8QK2HBRCH"
+      ],
+      "regressed_seeds": [],
+      "mcnemar_p_one_sided": 0.5,
+      "mcnemar_p_two_sided": 1.0
+    },
+    "loss_episodes": [
+      {
+        "seed": "Q4SGAJZ7UQ87",
+        "win": false,
+        "floor": 49,
+        "decisions": 942,
+        "room_type": "Boss",
+        "foes": [
+          "AEONGLASS"
+        ],
+        "end_hp_ratio": 0.0,
+        "triggered_boss_gate": true,
+        "searches_triggered": 17,
+        "greedy_overrides": 2
+      },
+      {
+        "seed": "4G72DUPCF941",
+        "win": false,
+        "floor": 33,
+        "decisions": 381,
+        "room_type": "Boss",
+        "foes": [
+          "CRUSHER",
+          "ROCKET"
+        ],
+        "end_hp_ratio": 0.0,
+        "triggered_boss_gate": true,
+        "searches_triggered": 3,
+        "greedy_overrides": 0
+      },
+      {
+        "seed": "PBR6BF8JAYB9",
+        "win": false,
+        "floor": 17,
+        "decisions": 227,
+        "room_type": "Boss",
+        "foes": [
+          "WATERFALL_GIANT"
+        ],
+        "end_hp_ratio": 0.0,
+        "triggered_boss_gate": true,
+        "searches_triggered": 7,
+        "greedy_overrides": 1
+      }
+    ]
+  },
+  "elapsed_s": 8436.71
+}

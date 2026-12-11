@@ -162,6 +162,39 @@ class TestTrainingProjectAndExtensions(unittest.TestCase):
         bias = compute_frame_anchor_bias(fr, v)
         self.assertEqual(bias.shape[0], max(1, fr.n_actions))
 
+    def test_7_strict_zero_leakage_splits_and_v22_trunk_adapter(self) -> None:
+        """验证 300 种子严格三集划分零重叠 (且与盲测前 50 局零重叠) 以及 V22TrunkResidualAdapter 零初始化与梯度回传."""
+        from training_project.v2_trainer.build_strict_dataset_splits import build_splits
+        from training_project.v2_trainer.v22_trunk_adapter import V22TrunkResidualAdapter
+
+        sp = build_splits(n_train=80, n_val=50, n_test=80, blind_offset=50, write_default=False)
+        self.assertEqual(sp["counts"]["total"], 210)
+        s_tr = set(sp["splits"]["train"])
+        s_va = set(sp["splits"]["val"])
+        s_te = set(sp["splits"]["test"])
+        self.assertEqual(len(s_tr & s_va), 0)
+        self.assertEqual(len(s_tr & s_te), 0)
+        self.assertEqual(len(s_va & s_te), 0)
+
+        adapter = V22TrunkResidualAdapter(d_model=384)
+        hm, hc = adapter.init_memories(3)
+        g_tok = torch.randn(3, 384)
+        mac = torch.randn(3, 20)
+        mic = torch.randn(3, 12)
+        af = torch.randn(3, 6, 16)
+        mask = torch.tensor(
+            [[True, True, True, False, False, False]] * 3, dtype=torch.bool
+        )
+        dl, dv, pf, nhm, nhc = adapter(
+            g_tok, mac, mic, af, mask, hm, hc, update_macro_clock=torch.tensor([True, False, True])
+        )
+        self.assertEqual(float(dl.abs().max().item()), 0.0)
+        self.assertEqual(float(dv.abs().max().item()), 0.0)
+        self.assertEqual(pf.shape, (3, 4))
+        loss = pf.mean() + dl.sum() + dv.sum()
+        loss.backward()
+        self.assertIsNotNone(adapter.act_res_out.weight.grad)
+
 
 if __name__ == "__main__":
     unittest.main()

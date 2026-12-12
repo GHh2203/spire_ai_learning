@@ -255,6 +255,7 @@ def main() -> None:
     exit_distill_buffer: collections.deque[dict[str, Any]] = collections.deque(maxlen=480)
 
     resume_path = out_dir / f"v23_{char_key.lower()}_resume.pt"
+    episodes_jsonl = out_dir / f"v23_{char_key.lower()}_episodes.jsonl"
     if resume_path.is_file():
         ck = torch.load(resume_path, map_location=device, weights_only=False)
         adapter.load_state_dict(ck["adapter_state"])
@@ -272,11 +273,37 @@ def main() -> None:
         updates_done = int(ck.get("updates_done", 0))
         prior_elapsed_s = float(ck.get("elapsed_s", 0.0))
         total_exit_samples_collected = int(ck.get("total_exit_samples_collected", 0))
+        total_exit_overrides_found = int(ck.get("total_exit_overrides_found", 0))
         for hs in ck.get("hard_loss_seeds", []):
             seed_stream.record_outcome(hs, False)
+
+        # 续训防重复种子保护: 推进 RNG 并将历史已玩过的全部训练种子载入 generated_unique
+        seed_stream.rng = np.random.default_rng(seed_rng_base + episodes_done * 131 + updates_done * 17)
+        if episodes_jsonl.is_file():
+            for ln in episodes_jsonl.read_text(encoding="utf-8", errors="ignore").splitlines():
+                ln = ln.strip()
+                if ln:
+                    try:
+                        ep_obj = json.loads(ln)
+                        if "seed" in ep_obj:
+                            seed_stream.generated_unique.add(str(ep_obj["seed"]))
+                    except Exception:
+                        pass
+
+        # 自动归档上一阶段已产出的 80 局盲测里程碑报告与独立 .pt 权重, 防止续训阶段覆盖历史里程碑
+        import shutil
+        prev_rep = out_dir / f"v23_h100_{char_key.lower()}_blind80_report.json"
+        if prev_rep.is_file():
+            arch_name = f"v23_h100_{char_key.lower()}_ep{episodes_done}_blind80_report.json"
+            shutil.copy2(prev_rep, out_dir / arch_name)
+            shutil.copy2(prev_rep, res_dir / arch_name)
+        prev_mod = out_dir / f"{char_key}-v23-h100-distilled-ema.pt"
+        if prev_mod.is_file():
+            shutil.copy2(prev_mod, out_dir / f"{char_key}-v23-h100-ep{episodes_done}-distilled-ema.pt")
+
         print(
             f"=== [Resume {char_key}] Restored at episodes_done={episodes_done}, updates={updates_done}, "
-            f"prior_elapsed={prior_elapsed_s/3600:.2f}h ===",
+            f"unique_seeds_shielded={len(seed_stream.generated_unique)}, prior_elapsed={prior_elapsed_s/3600:.2f}h ===",
             flush=True,
         )
 
@@ -330,7 +357,6 @@ def main() -> None:
     max_train_sec = args.max_train_hours * 3600.0
     t_train_start = time.time()
     last_val_check_t = t_train_start
-    episodes_jsonl = out_dir / f"v23_{char_key.lower()}_episodes.jsonl"
     updates_jsonl = out_dir / f"v23_{char_key.lower()}_updates.jsonl"
 
     traj_ring: collections.deque[dict[str, Any]] = collections.deque(maxlen=72)
@@ -664,6 +690,7 @@ def main() -> None:
                         "updates_done": updates_done,
                         "elapsed_s": prior_elapsed_s + (time.time() - t_train_start),
                         "total_exit_samples_collected": total_exit_samples_collected,
+                        "total_exit_overrides_found": total_exit_overrides_found,
                         "hard_loss_seeds": list(seed_stream.hard_loss_ring),
                         "version": "v2.3_h100_deep",
                         "last_update_record": upd_rec,
@@ -927,6 +954,27 @@ def main() -> None:
                     },
                     out_dir / f"v23_{char_key.lower()}_ema.pt",
                 )
+                end_p1_payload: dict[str, Any] = {
+                    "character": char_key,
+                    "adapter_state": copy.deepcopy(cur_sd),
+                    "ema_state": copy.deepcopy(ema_state),
+                    "best_val_state": copy.deepcopy(best_val_state),
+                    "best_val_score": best_val_score,
+                    "optimizer_state": optimizer.state_dict(),
+                    "trunk_cur_state": snapshot_trainable_trunk_state(m.net),
+                    "trunk_ema_state": copy.deepcopy(trunk_ema_state),
+                    "best_val_trunk_state": copy.deepcopy(best_val_trunk_state),
+                    "episodes_done": episodes_done,
+                    "updates_done": updates_done,
+                    "elapsed_s": prior_elapsed_s + (time.time() - t_train_start),
+                    "total_exit_samples_collected": total_exit_samples_collected,
+                    "total_exit_overrides_found": total_exit_overrides_found,
+                    "hard_loss_seeds": list(seed_stream.hard_loss_ring),
+                    "version": "v2.3_h100_deep",
+                }
+                if trunk_optimizer is not None:
+                    end_p1_payload["trunk_optimizer_state"] = trunk_optimizer.state_dict()
+                torch.save(end_p1_payload, resume_path)
     finally:
         for p in procs:
             kill_host(p)

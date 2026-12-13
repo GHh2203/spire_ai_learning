@@ -1,8 +1,8 @@
 {
   "title": "SpireMate · 尖塔搭子",
-  "description": "个人测试版 · v0.1.0\n\n私人聊天、多人公共频道、单人和多人 AI 队友。F4 收起或展开聊天。请在游戏外单独启动 SpireMate 本地服务。订阅同步客户端与 11 份 CPU 模型数据。外部推理和聊天服务需单独安装及启动。密钥、聊天记录和个人存档不随订阅同步。\n\n适配游戏 v0.115.0。请在模组列表中停用旧版 SpireAdvisor，联机时所有人启用同一版本。真人联机及 macOS 尚待实测。\n\n基于 YuuLuo 的 SpireAdvisor（MIT）。",
+  "description": "[h1]SpireMate · 尖塔搭子 0.1.0[/h1]\n私人测试版 · 游戏测试基线 v0.115.0\n[b]订阅只安装客户端。[/b] 单人带 Bot 或房主添加 Bot，需要在游戏外启动本机 CPU 推理服务。仅加入队伍使用公共频道的队员只需相同版本的客户端。\n\n[h2]首次安装[/h2]\n[url=https://github.com/GHh2203/spire_ai_learning/blob/learn/docs/SpireMate.md]完整安装指南、聊天配置与故障排查[/url]\n[url=https://github.com/GHh2203/spiremate-models/releases/tag/v0.1.0]下载 Service 和 Models（需登录获授权的 GitHub 账号）[/url]\n[list]\n[*]安装 64 位 Python 3.12。\n[*]解压 SpireMate-Service-0.1.0.zip。将 SpireMate-Models-0.1.0.zip（约 917 MB）原样放到 Start.cmd 旁边，无需手动解压。\n[*]Windows 双击 Start.cmd。Apple Silicon Mac 在该目录执行 sh Start.command。首次启动需要联网安装依赖。\n[/list]\n[h2]每次游玩[/h2]\n启动服务，等 47813 和 47810 都显示 Ready，保持窗口开启。启动游戏，启用 SpireMate，停用旧版 SpireAdvisor。不要同时加载订阅版和手动版。按 F4 打开或收起聊天。联机时全员保持版本一致，战斗 Bot 由房主添加。\n\n仅私聊可跳过 Models，在 PowerShell 运行 .\\Start.cmd --chat-only。真实聊天需按指南配置自己的模型和 API。密钥与记忆不随订阅同步。真人联机与 macOS 尚待实测。\n\n基于 YuuLuo 的 SpireAdvisor（MIT）。",
   "visibility": "private",
-  "changeNote": "0.1.0 · 随私密订阅分发五个单人模型、五个多人模型和协作路由器。",
+  "changeNote": "0.1.0 · 补充订阅版安装、下载和服务启动说明。",
   "tags": [],
   "dependencies": [],
   "contentDescriptors": []

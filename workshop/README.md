@@ -2,10 +2,16 @@
 
 私人测试版 0.1.0，适配《杀戮尖塔 2》v0.115.0。聊天面板和联机逻辑在游戏内运行。推理与私聊通过本机回环端口提供。[工坊规则](https://megacrit.com/sts2-mod-rules/)要求外部服务由玩家自行启动。
 
+## 订阅版安装
+
+[查看安装指南和私有下载入口](https://github.com/GHh2203/spire_ai_learning/blob/learn/docs/SpireMate.md)
+
+本版订阅只含客户端。单人使用战斗 Bot 或房主开房需另装 Service 和 Models。仅私聊可以使用 Service 的 `--chat-only` 模式。工坊和私有模型下载分别需要访问权限。
+
 ## 在另一台设备使用
 
 1. 用订阅时的 Steam 账号安装游戏，等待创意工坊下载完毕。在模组管理里启用 SpireMate，同时停用旧的 SpireAdvisor。联机各端使用相同版本。
-2. 安装 64 位 Python 3.12。解压服务包，保留整个 SpireMate 文件夹。启动器会检查订阅目录中是否有完整模型。工坊订阅只含客户端时，把个人备份 `SpireMate-Models-0.1.0.zip` 放在启动器旁边，无需手动解压。
+2. 安装 64 位 Python 3.12。解压服务包，保留整个 SpireMate 文件夹。本版订阅只含客户端。完整模式请把下载的 `SpireMate-Models-0.1.0.zip` 放在启动器旁边，无需手动解压。
 3. Windows 双击 `Start.cmd`。Apple Silicon 设备使用原生 Python 3.12，在解压目录执行 `sh Start.command`。首次启动需要联网安装 CPU 依赖。Windows 已做本机测试，Mac 尚未实机验收，暂不支持 Intel Mac 自动安装。
 4. 看到两个 Ready 后保持窗口开启，再启动游戏。F4 展开或收起。Ctrl+C 关闭外部服务。若只用私人聊天，在启动命令后加 `--chat-only`，无需权重。
 5. 首次启动会在用户主目录下的 `.spiremate` 分别生成 `private/companion_config.json` 和 `team/companion_config.json`。如要接入真实聊天模型，停止服务后分别填写 `api_base_url`、`model`、`api_key`，保存后再启动。密钥以明文保存在本机，不要上传配置。聊天会把对应频道的内容、角色设定与允许的游戏上下文发送给所选服务商。配置和记忆不随 Steam 订阅同步。

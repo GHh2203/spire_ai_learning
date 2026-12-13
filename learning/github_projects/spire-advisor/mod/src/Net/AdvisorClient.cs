@@ -103,8 +103,10 @@ public sealed class AdvisorClient : IDisposable
     /// Executes a SpireMate LLM / Tavern / Voice RPC on a separate short-lived TCP connection to advisor_server.py
     /// so multi-second LLM / STT / TTS calls never stall 30ms RL combat inference. Callback is drained on the main thread.
     /// </summary>
-    public void PostSpireMateRpc(JsonObject header, byte[]? payload, Action<JsonObject> onMainThreadReply)
+    public void PostSpireMateRpc(JsonObject header, byte[]? payload, Action<JsonObject> onMainThreadReply, int? localPort = null)
     {
+        if (header["op"]?.GetValue<string>() == "spmt_private_chat" && localPort == null)
+            throw new InvalidOperationException("Private chat requires a local companion port.");
         if (_stop) return;
         byte[] body = payload ?? Array.Empty<byte>();
         System.Threading.Tasks.Task.Run(() =>
@@ -113,7 +115,8 @@ public sealed class AdvisorClient : IDisposable
             try
             {
                 using TcpClient rpcTcp = new TcpClient { NoDelay = true };
-                rpcTcp.Connect(_host.Trim(), _port);
+                if (localPort.HasValue) rpcTcp.Connect(System.Net.IPAddress.Loopback, localPort.Value);
+                else rpcTcp.Connect(_host.Trim(), _port);
                 using NetworkStream ns = rpcTcp.GetStream();
                 ns.ReadTimeout = 45000;
                 ns.WriteTimeout = 15000;

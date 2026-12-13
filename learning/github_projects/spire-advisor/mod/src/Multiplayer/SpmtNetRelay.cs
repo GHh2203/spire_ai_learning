@@ -35,9 +35,22 @@ public static class SpmtNetRelay
     {
         get
         {
-            INetGameService? net = RunManager.Instance?.NetService;
+            INetGameService? net = VirtualLobbyInjector.CurrentLobby?.NetService ?? RunManager.Instance?.NetService;
             return net == null || net.Type != NetGameType.Client;
         }
+    }
+
+    public static int HumanSeat(ulong sender)
+    {
+        if (VirtualBotRegistry.IsVirtualBotNetId(sender)) return -1;
+        var run = RunManager.Instance?.DebugOnlyGetState();
+        if (run != null)
+        {
+            for (int i = 0; i < run.Players.Count; i++)
+                if (run.Players[i].NetId == sender) return i;
+            return -1;
+        }
+        return VirtualLobbyInjector.CurrentLobby?.Players.FindIndex(x => x.id == sender) ?? -1;
     }
 
     public static bool IsConnectedMultiplayerClient =>
@@ -119,7 +132,7 @@ public static class SpmtNetRelay
         NetTransferMode mode = NetTransferMode.Reliable,
         ulong excludePeerId = 0)
     {
-        if (RunManager.Instance?.NetService is not NetHostGameService hostSvc || !hostSvc.IsConnected || hostSvc.NetHost == null)
+        if ((VirtualLobbyInjector.CurrentLobby?.NetService ?? RunManager.Instance?.NetService) is not NetHostGameService hostSvc || !hostSvc.IsConnected || hostSvc.NetHost == null)
         {
             return;
         }
@@ -145,7 +158,7 @@ public static class SpmtNetRelay
         NetTransferMode mode = NetTransferMode.Reliable)
     {
         if (VirtualBotRegistry.IsVirtualBotNetId(peerId)) return;
-        if (RunManager.Instance?.NetService is not NetHostGameService hostSvc || !hostSvc.IsConnected || hostSvc.NetHost == null)
+        if ((VirtualLobbyInjector.CurrentLobby?.NetService ?? RunManager.Instance?.NetService) is not NetHostGameService hostSvc || !hostSvc.IsConnected || hostSvc.NetHost == null)
         {
             return;
         }
@@ -165,7 +178,7 @@ public static class SpmtNetRelay
         byte[]? payload = null,
         NetTransferMode mode = NetTransferMode.Reliable)
     {
-        if (RunManager.Instance?.NetService is not NetClientGameService cliSvc || !cliSvc.IsConnected || cliSvc.NetClient == null)
+        if ((VirtualLobbyInjector.CurrentLobby?.NetService ?? RunManager.Instance?.NetService) is not NetClientGameService cliSvc || !cliSvc.IsConnected || cliSvc.NetClient == null)
         {
             return;
         }
@@ -257,7 +270,7 @@ public static class SpmtNetRelay
                                 DisplayName = bo["name"]?.GetValue<string>() ?? "AI 搭子",
                                 CharacterEntry = bo["char"]?.GetValue<string>() ?? "DEFECT",
                                 InteractionMode = (BotInteractionMode)(bo["mode"]?.GetValue<int>() ?? 3),
-                                TavernCardId = bo["card"]?.GetValue<string>() ?? "builtin_echo_defect",
+                                TavernCardId = "",
                                 VoiceId = bo["voice"]?.GetValue<string>() ?? "default_female",
                             });
                         }
@@ -281,7 +294,6 @@ public static class SpmtNetRelay
                 ["name"] = b.DisplayName,
                 ["char"] = b.CharacterEntry,
                 ["mode"] = (int)b.InteractionMode,
-                ["card"] = b.TavernCardId,
                 ["voice"] = b.VoiceId,
             });
         }

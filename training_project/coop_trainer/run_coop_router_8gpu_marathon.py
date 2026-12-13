@@ -19,7 +19,6 @@ import datetime
 import json
 import math
 import os
-import resource
 import socket
 import subprocess
 import sys
@@ -87,6 +86,8 @@ MULTISEAT_MAX_DECISIONS = 12000
 
 
 def current_rss_mb() -> float:
+    # Only the Linux training process needs resource. Evaluation helpers are also used on Windows.
+    import resource
     ru = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return round(ru / (1024.0 * 1024.0) if sys.platform == "darwin" else ru / 1024.0, 1)
 

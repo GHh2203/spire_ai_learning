@@ -11,24 +11,6 @@ using Godot;
 
 namespace SpireAdvisor.Net;
 
-public enum ManagedServerState
-{
-    Idle,
-    Disabled,
-    ExternalRemote,
-    ExternalRunning,
-    NoServerFiles,
-    WaitingForModels,
-    InstallingPython,
-    CreatingVenv,
-    InstallingDeps,
-    Starting,
-    Running,
-    NoPython,
-    InstallFailed,
-    Failed,
-}
-
 /// <summary>
 /// Automatically starts the bundled local Python inference server on game startup and shuts it down cleanly
 /// when the game exits (backed by a Windows Job Object with KILL_ON_JOB_CLOSE, Process.Kill(entireProcessTree: true),
@@ -42,7 +24,7 @@ public enum ManagedServerState
 /// - Watches the persistent user models directory (%LOCALAPPDATA%\SpireAdvisor\models\) when empty so dropping
 ///   a downloaded .pt file automatically starts the server within seconds without restarting the game.
 /// </summary>
-public sealed class ManagedServer : IDisposable
+public sealed class ManagedServer : IManagedServer
 {
     public const string WeightsReleaseUrl = "https://github.com/YuuLuo/spirenet/releases";
     public const string PythonDownloadUrl = "https://www.python.org/downloads/";

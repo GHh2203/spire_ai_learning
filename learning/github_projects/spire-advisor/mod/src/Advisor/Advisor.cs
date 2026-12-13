@@ -28,7 +28,7 @@ public sealed class AdvisorLoop : IDisposable
     private readonly FrameSource _frames;
     private readonly Scanner _scanner;
     private readonly AdvisorClient _client;
-    private readonly ManagedServer? _server;
+    private readonly IManagedServer? _server;
     private readonly Hud _hud;
     private readonly TopBarWinRate _topBarWinRate;
     private readonly SettingsPanel _settings;
@@ -41,7 +41,7 @@ public sealed class AdvisorLoop : IDisposable
     private readonly Key _highlightKey, _toggleKey, _detailKey, _assistKey, _autoplayKey, _settingsKey;
     private readonly Key _voiceInputKey, _voiceOutputKey, _chatToggleKey;
     private bool _highlightDown, _toggleDown, _detailDown, _assistDown, _autoplayDown, _settingsDown;
-    private bool _voiceInputDown, _voiceOutputDown, _chatToggleDown;
+    private bool _voiceInputDown, _voiceOutputDown, _chatToggleDown, _channelTabDown;
     private JsonObject? _relayedClientReply;
     private long _relayedClientReplySerial;
     private int _seenConnectGen = -1;
@@ -55,6 +55,8 @@ public sealed class AdvisorLoop : IDisposable
     private string _liveSelectedModel = "auto";
     private string _autoSwitchError = "";
     private string _modelSwitchError = "";
+    private MateLink _mateLink;
+    private double _nextMateLinkRefresh;
     private readonly List<ModelOption> _availableModels = new List<ModelOption>();
     private long _controlSerial;
     private long _pendingSelectSerial;
@@ -127,7 +129,7 @@ public sealed class AdvisorLoop : IDisposable
 
     public void RequestImmediateScan() => _nextScan = 0;
 
-    public AdvisorLoop(Config cfg, string configPath, FrameSource frames, Node root, ManagedServer? server = null)
+    public AdvisorLoop(Config cfg, string configPath, FrameSource frames, Node root, IManagedServer? server = null)
     {
         _cfg = cfg;
         _configPath = configPath;
@@ -169,6 +171,7 @@ public sealed class AdvisorLoop : IDisposable
                 if (_autoPlay.Enabled != en)
                 {
                     _autoPlay.Enabled = en;
+                    SyncLocalMode();
                     _autoPlay.ResetPending();
                     _autoPlayWarning = "";
                     _autoPlayMismatchPaused = en && IsSevereCharacterMismatch();
@@ -182,6 +185,7 @@ public sealed class AdvisorLoop : IDisposable
             server);
         _autoPlay.OnAutoPaused = msg =>
         {
+            SyncLocalMode();
             _autoPlayWarning = msg;
             RefreshBackgroundGuard();
             _settings.RefreshFromConfig();
@@ -263,12 +267,21 @@ public sealed class AdvisorLoop : IDisposable
         return _shownKind is not (DecisionKind.Combat or DecisionKind.CardSelect);
     }
 
+    // F10, the settings toggle and automatic stop must agree with the local chat controls.
+    private void SyncLocalMode()
+    {
+        _cfg.HumanTakeoverMode = _autoPlay.Enabled ? (int)HumanTakeoverMode.FullAuto : (int)HumanTakeoverMode.Manual;
+        _cfg.AutoplayEnabled = _autoPlay.Enabled;
+        _chatSidebar.RefreshTakeoverButtons();
+    }
+
     private void OnSpmtInferRelayPacket(ulong senderId, JsonObject hdr, byte[] payload)
     {
         string kind = hdr["spmt"]?.GetValue<string>() ?? "";
         if (kind == "client_infer_req" && SpmtNetRelay.IsHostOrSolo && _client.Connected && payload.Length > 0)
         {
-            int seat = hdr["seat"]?.GetValue<int>() ?? 1;
+            int seat = SpmtNetRelay.HumanSeat(senderId);
+            if (seat < 0) return;
             long cliSer = hdr["serial"]?.GetValue<long>() ?? 0;
             JsonObject pyHdr = new JsonObject
             {
@@ -276,7 +289,7 @@ public sealed class AdvisorLoop : IDisposable
                 ["id"] = (int)(cliSer & 0x3FFFFFFF),
                 ["game"] = _session + "-peer-" + senderId,
                 ["seat"] = seat,
-                ["reset_flags"] = _frames.EffectiveResetFlags,
+                ["reset_flags"] = _frames.CurrentResetFlags,
                 ["peek"] = true,
             };
             if (hdr["action_labels"] is JsonArray lbls)
@@ -340,6 +353,8 @@ public sealed class AdvisorLoop : IDisposable
             }
             double now = _clock.Elapsed.TotalMilliseconds;
             double dtSec = Math.Clamp((now - _lastFrameMs) / 1000.0, 0.0, 0.25);
+            _chatSidebar.RefreshRoom();
+            _botDriver.SessionId = _chatSidebar.ChatSession;
             SpmtNetRelay.PumpMainThread();
             _client.PumpSpireMateCallbacks();
             Keys();
@@ -360,7 +375,14 @@ public sealed class AdvisorLoop : IDisposable
             }
             _botDriver.Step();
             _handAndPointers.Update();
-            _chatSidebar.Tick(dtSec);
+            if (now >= _nextMateLinkRefresh)
+            {
+                _nextMateLinkRefresh = now + 250;
+                _mateLink = MateLink.Resolve(!_client.Connected && SpmtNetRelay.IsConnectedMultiplayerClient, _client.Connected,
+                    _liveModelFile, _liveModelCharacter, CurrentRunCharacterId(), _liveSelectionMode,
+                    string.IsNullOrEmpty(_modelSwitchError) ? _autoSwitchError : _modelSwitchError);
+            }
+            _chatSidebar.Tick(dtSec, _hud.Bounds, _mateLink);
             if (_settings.Visible)
             {
                 if (_lastMarked >= 0)
@@ -928,6 +950,12 @@ public sealed class AdvisorLoop : IDisposable
         bool f3 = Input.IsKeyPressed(_voiceOutputKey);
         bool f4 = Input.IsKeyPressed(_chatToggleKey);
 
+        bool tab = Input.IsKeyPressed(Key.Tab);
+        // When focused, the message editor has already consumed the Tab event.
+        if (tab && !_channelTabDown && _chatSidebar.IsPanelOpen && !_chatSidebar.IsTypingFocused && !_settings.Visible)
+            _chatSidebar.CycleChannel();
+        _channelTabDown = tab;
+
         if (_chatSidebar.IsTypingFocused)
         {
             if (_voiceInputDown)
@@ -989,8 +1017,7 @@ public sealed class AdvisorLoop : IDisposable
         if (ap && !_autoplayDown)
         {
             _autoPlay.Enabled = !_autoPlay.Enabled;
-            _cfg.HumanTakeoverMode = _autoPlay.Enabled ? (int)HumanTakeoverMode.FullAuto : (int)HumanTakeoverMode.Manual;
-            _chatSidebar.RefreshTakeoverButtons();
+            SyncLocalMode();
             _autoPlay.ResetPending();
             _autoPlayWarning = "";
             _autoPlayMismatchPaused = _autoPlay.Enabled && IsSevereCharacterMismatch();
@@ -1515,7 +1542,7 @@ public sealed class AdvisorLoop : IDisposable
         }
 
         bool zh = Labels.Chinese;
-        ManagedServer? srv = _server;
+        IManagedServer? srv = _server;
         if (srv == null)
         {
             _hud.SetQuickActions(null);

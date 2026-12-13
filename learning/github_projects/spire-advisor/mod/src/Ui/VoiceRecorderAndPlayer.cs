@@ -82,6 +82,17 @@ public sealed class VoiceRecorderAndPlayer : IDisposable
         }
     }
 
+    // A channel change must never flush a private recording into the public room.
+    public void CancelCapture()
+    {
+        _isPttHeld = _isContinuousMicOn = _vadInSpeech = false;
+        _vadSilenceSec = _vadSegmentSec = 0;
+        if (_micDriver.Playing) _micDriver.Stop();
+        _captureEffect?.ClearBuffer();
+        _pcmMonoBuffer.Clear();
+        StatusHint = "";
+    }
+
     /// <summary>Keyboard F2 Push-to-Talk: press and hold to talk, release to immediately finalize & send WAV.</summary>
     public void SetPushToTalkHeld(bool held)
     {

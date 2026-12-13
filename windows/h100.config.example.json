@@ -1,0 +1,6 @@
+{
+  "server_host": "127.0.0.1",
+  "server_port": 47810,
+  "auto_manage_server": false,
+  "selected_model": "auto"
+}

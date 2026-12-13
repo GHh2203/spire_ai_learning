@@ -225,7 +225,9 @@ class TestCoopRouterMoE(unittest.TestCase):
 
     def test_5_zero_leakage_coop_splits_disjoint(self) -> None:
         prior = load_all_existing_split_seeds()
-        payload = generate_coop_splits()
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            payload = generate_coop_splits(Path(td) / "splits.json")
         val_s = {x["seed"] for x in payload["splits"]["val"]}
         tst_s = {x["seed"] for x in payload["splits"]["test"]}
         car_s = {x["seed"] for x in payload["splits"]["carry_test"]}

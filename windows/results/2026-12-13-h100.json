@@ -1,0 +1,487 @@
+{
+  "game": "v0.115.0",
+  "sts2_sha256": "395dc11003ea6abed934d9ce13cec62c151715b30399a0d7805978a4e3bdbbf0",
+  "vocab_hash": "0xCD900ADD",
+  "catalog_hash": "0x40C9ACB6",
+  "summary": {
+    "episodes": 8,
+    "wins": 7,
+    "decisions": 11865,
+    "cards": 6769,
+    "slowest_p95_ms": 154.66,
+    "max_ms": 1811.08
+  },
+  "episodes": [
+    {
+      "outcome": "WIN",
+      "case": "solo_defect",
+      "party": [
+        "DEFECT"
+      ],
+      "seed": 41001,
+      "ascension": 10,
+      "decisions": [
+        982
+      ],
+      "cards": [
+        615
+      ],
+      "kinds": {
+        "EVENT": 30,
+        "MAP": 48,
+        "COMBAT": 743,
+        "REWARD": 65,
+        "CARD_REWARD": 24,
+        "SHOP": 12,
+        "CARD_SELECT": 34,
+        "REST": 17,
+        "TREASURE": 9
+      },
+      "models": {
+        "0": "DEFECT-v23-h100-distilled-ema.pt"
+      },
+      "floor": 49,
+      "step": 982,
+      "router_adjustments": 0,
+      "seconds": 101.95,
+      "p95_ms": 118.34,
+      "max_ms": 211.85,
+      "passed": true,
+      "host": {
+        "win": 1,
+        "loss": 0,
+        "truncated": 0,
+        "aborted": 0,
+        "abandoned": 0,
+        "decisions": 982,
+        "errors": 0,
+        "order violations": 0,
+        "choice order": 0,
+        "unmapped refs": 0,
+        "overflows": 0,
+        "UNK lookups": 0
+      }
+    },
+    {
+      "outcome": "WIN",
+      "case": "duo",
+      "party": [
+        "DEFECT",
+        "IRONCLAD"
+      ],
+      "seed": 41002,
+      "ascension": 10,
+      "decisions": [
+        705,
+        707
+      ],
+      "cards": [
+        419,
+        388
+      ],
+      "kinds": {
+        "EVENT": 50,
+        "BUNDLE": 1,
+        "MAP": 80,
+        "COMBAT": 982,
+        "CARD_SELECT": 89,
+        "REWARD": 101,
+        "CARD_REWARD": 34,
+        "SHOP": 15,
+        "REST": 36,
+        "TREASURE": 24
+      },
+      "models": {
+        "0": "DEFECT-s48d12-h15-v104813-ema.pt",
+        "1": "IRONCLAD-s49r4-h18-v97070-ema.pt"
+      },
+      "floor": 46,
+      "step": 1412,
+      "router_adjustments": 880,
+      "seconds": 136.94,
+      "p95_ms": 126.39,
+      "max_ms": 642.15,
+      "passed": true,
+      "host": {
+        "win": 1,
+        "loss": 0,
+        "truncated": 0,
+        "aborted": 0,
+        "abandoned": 0,
+        "decisions": 1412,
+        "errors": 0,
+        "order violations": 0,
+        "choice order": 0,
+        "unmapped refs": 0,
+        "overflows": 0,
+        "UNK lookups": 0
+      }
+    },
+    {
+      "outcome": "WIN",
+      "case": "quartet",
+      "party": [
+        "SILENT",
+        "IRONCLAD",
+        "NECROBINDER",
+        "REGENT"
+      ],
+      "seed": 41003,
+      "ascension": 10,
+      "decisions": [
+        896,
+        813,
+        783,
+        814
+      ],
+      "cards": [
+        458,
+        432,
+        475,
+        473
+      ],
+      "kinds": {
+        "EVENT": 98,
+        "CARD_SELECT": 335,
+        "COMBAT": 2237,
+        "REWARD": 210,
+        "CARD_REWARD": 74,
+        "MAP": 175,
+        "SHOP": 57,
+        "REST": 72,
+        "TREASURE": 48
+      },
+      "models": {
+        "0": "SILENT-s59r4-h18-v244774-ema.pt",
+        "1": "IRONCLAD-s49r4-h18-v97070-ema.pt",
+        "2": "NECROBINDER-s50r4-h12-v107696-ema.pt",
+        "3": "REGENT-s58r4-h15-v64618-ema.pt"
+      },
+      "floor": 46,
+      "step": 3306,
+      "router_adjustments": 2236,
+      "seconds": 338.28,
+      "p95_ms": 138.59,
+      "max_ms": 764.04,
+      "passed": true,
+      "host": {
+        "win": 1,
+        "loss": 0,
+        "truncated": 0,
+        "aborted": 0,
+        "abandoned": 0,
+        "decisions": 3306,
+        "errors": 0,
+        "order violations": 0,
+        "choice order": 0,
+        "unmapped refs": 0,
+        "overflows": 0,
+        "UNK lookups": 0
+      }
+    },
+    {
+      "outcome": "DEATH",
+      "case": "trio",
+      "party": [
+        "REGENT",
+        "SILENT",
+        "DEFECT"
+      ],
+      "seed": 41004,
+      "ascension": 10,
+      "decisions": [
+        965,
+        951,
+        738
+      ],
+      "cards": [
+        600,
+        589,
+        431
+      ],
+      "kinds": {
+        "EVENT": 49,
+        "CARD_SELECT": 117,
+        "MAP": 124,
+        "COMBAT": 1994,
+        "REWARD": 181,
+        "CARD_REWARD": 71,
+        "SHOP": 42,
+        "REST": 51,
+        "TREASURE": 25
+      },
+      "models": {
+        "0": "REGENT-s58r4-h15-v64618-ema.pt",
+        "1": "SILENT-s59r4-h18-v244774-ema.pt",
+        "2": "DEFECT-s48d12-h15-v104813-ema.pt"
+      },
+      "floor": 45,
+      "step": 2654,
+      "router_adjustments": 2058,
+      "seconds": 256.83,
+      "p95_ms": 127.46,
+      "max_ms": 498.91,
+      "passed": true,
+      "host": {
+        "win": 0,
+        "loss": 1,
+        "truncated": 0,
+        "aborted": 0,
+        "abandoned": 0,
+        "decisions": 2654,
+        "errors": 0,
+        "order violations": 0,
+        "choice order": 0,
+        "unmapped refs": 0,
+        "overflows": 0,
+        "UNK lookups": 0
+      }
+    },
+    {
+      "outcome": "WIN",
+      "case": "solo_ironclad",
+      "party": [
+        "IRONCLAD"
+      ],
+      "seed": 41005,
+      "ascension": 10,
+      "decisions": [
+        890
+      ],
+      "cards": [
+        406
+      ],
+      "kinds": {
+        "EVENT": 21,
+        "MAP": 48,
+        "COMBAT": 505,
+        "CARD_SELECT": 189,
+        "REWARD": 64,
+        "CARD_REWARD": 22,
+        "SHOP": 18,
+        "TREASURE": 9,
+        "REST": 14
+      },
+      "models": {
+        "0": "IRONCLAD-v23-h100-distilled-ema.pt"
+      },
+      "floor": 49,
+      "step": 890,
+      "router_adjustments": 0,
+      "seconds": 103.83,
+      "p95_ms": 154.66,
+      "max_ms": 1811.08,
+      "passed": true,
+      "host": {
+        "win": 1,
+        "loss": 0,
+        "truncated": 0,
+        "aborted": 0,
+        "abandoned": 0,
+        "decisions": 890,
+        "errors": 0,
+        "order violations": 0,
+        "choice order": 0,
+        "unmapped refs": 0,
+        "overflows": 0,
+        "UNK lookups": 0
+      }
+    },
+    {
+      "outcome": "WIN",
+      "case": "solo_silent",
+      "party": [
+        "SILENT"
+      ],
+      "seed": 41006,
+      "ascension": 10,
+      "decisions": [
+        963
+      ],
+      "cards": [
+        552
+      ],
+      "kinds": {
+        "EVENT": 13,
+        "MAP": 45,
+        "COMBAT": 670,
+        "CARD_SELECT": 120,
+        "REWARD": 54,
+        "CARD_REWARD": 21,
+        "REST": 21,
+        "SHOP": 10,
+        "TREASURE": 9
+      },
+      "models": {
+        "0": "SILENT-v23-h100-distilled-ema.pt"
+      },
+      "floor": 49,
+      "step": 963,
+      "router_adjustments": 0,
+      "seconds": 99.23,
+      "p95_ms": 117.57,
+      "max_ms": 795.74,
+      "passed": true,
+      "host": {
+        "win": 1,
+        "loss": 0,
+        "truncated": 0,
+        "aborted": 0,
+        "abandoned": 0,
+        "decisions": 963,
+        "errors": 0,
+        "order violations": 0,
+        "choice order": 0,
+        "unmapped refs": 0,
+        "overflows": 0,
+        "UNK lookups": 0
+      }
+    },
+    {
+      "outcome": "WIN",
+      "case": "solo_regent",
+      "party": [
+        "REGENT"
+      ],
+      "seed": 41007,
+      "ascension": 10,
+      "decisions": [
+        725
+      ],
+      "cards": [
+        374
+      ],
+      "kinds": {
+        "EVENT": 23,
+        "CARD_SELECT": 81,
+        "MAP": 44,
+        "COMBAT": 458,
+        "REWARD": 57,
+        "CARD_REWARD": 19,
+        "SHOP": 18,
+        "REST": 16,
+        "TREASURE": 9
+      },
+      "models": {
+        "0": "REGENT-v23-h100-distilled-ema.pt"
+      },
+      "floor": 49,
+      "step": 725,
+      "router_adjustments": 0,
+      "seconds": 69.16,
+      "p95_ms": 101.06,
+      "max_ms": 614.37,
+      "passed": true,
+      "host": {
+        "win": 1,
+        "loss": 0,
+        "truncated": 0,
+        "aborted": 0,
+        "abandoned": 0,
+        "decisions": 725,
+        "errors": 0,
+        "order violations": 0,
+        "choice order": 0,
+        "unmapped refs": 0,
+        "overflows": 0,
+        "UNK lookups": 0
+      }
+    },
+    {
+      "outcome": "WIN",
+      "case": "solo_necrobinder",
+      "party": [
+        "NECROBINDER"
+      ],
+      "seed": 41008,
+      "ascension": 10,
+      "decisions": [
+        933
+      ],
+      "cards": [
+        557
+      ],
+      "kinds": {
+        "EVENT": 24,
+        "CARD_SELECT": 43,
+        "MAP": 45,
+        "COMBAT": 676,
+        "REWARD": 76,
+        "CARD_REWARD": 33,
+        "SHOP": 12,
+        "REST": 15,
+        "TREASURE": 9
+      },
+      "models": {
+        "0": "NECROBINDER-v23-h100-distilled-ema.pt"
+      },
+      "floor": 49,
+      "step": 933,
+      "router_adjustments": 0,
+      "seconds": 91.42,
+      "p95_ms": 107.38,
+      "max_ms": 676.58,
+      "passed": true,
+      "host": {
+        "win": 1,
+        "loss": 0,
+        "truncated": 0,
+        "aborted": 0,
+        "abandoned": 0,
+        "decisions": 933,
+        "errors": 0,
+        "order violations": 0,
+        "choice order": 0,
+        "unmapped refs": 0,
+        "overflows": 0,
+        "UNK lookups": 0
+      }
+    }
+  ],
+  "bridge": {
+    "dll_sha256": "847daba55b4d90846dce6892d337f1cc6fd8f76f3a60d67a82802366b3c39a5a",
+    "queued_requests": 24,
+    "case": "quartet",
+    "party": [
+      "SILENT",
+      "IRONCLAD",
+      "NECROBINDER",
+      "REGENT"
+    ],
+    "seed": 41103,
+    "ascension": 10,
+    "decisions": [
+      35,
+      37,
+      33,
+      35
+    ],
+    "cards": [
+      22,
+      18,
+      20,
+      22
+    ],
+    "kinds": {
+      "EVENT": 10,
+      "MAP": 9,
+      "COMBAT": 101,
+      "CARD_SELECT": 10,
+      "REWARD": 6,
+      "CARD_REWARD": 4
+    },
+    "models": {
+      "0": "SILENT-s59r4-h18-v244774-ema.pt",
+      "1": "IRONCLAD-s49r4-h18-v97070-ema.pt",
+      "2": "NECROBINDER-s50r4-h12-v107696-ema.pt",
+      "3": "REGENT-s58r4-h15-v64618-ema.pt"
+    },
+    "floor": 4,
+    "step": 140,
+    "router_adjustments": 40,
+    "outcome": "PARTIAL",
+    "seconds": 20.66,
+    "p95_ms": 136.47,
+    "max_ms": 167.5
+  }
+}

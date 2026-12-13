@@ -15,7 +15,9 @@ import numpy as np
 import torch
 
 _SERVER_DIR = Path(__file__).resolve().parent
-_REPO_ROOT = _SERVER_DIR.parents[3]
+# The optional training package lives four levels up in a source checkout.
+# Installed Windows builds may be much closer to the drive root.
+_REPO_ROOT = _SERVER_DIR.parent.parent.parent.parent
 if str(_REPO_ROOT) not in sys.path and (_REPO_ROOT / "spire_v2").is_dir():
     sys.path.append(str(_REPO_ROOT))
 

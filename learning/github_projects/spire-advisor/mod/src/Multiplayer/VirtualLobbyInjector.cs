@@ -45,6 +45,18 @@ public static class VirtualLobbyInjector
     public static StartRunLobby? ActiveLobby { get; private set; }
     public static NCharacterSelectScreen? ActiveCharSelectScreen { get; private set; }
 
+    public static StartRunLobby? CurrentLobby =>
+        GodotObject.IsInstanceValid(ActiveCharSelectScreen) && ActiveCharSelectScreen!.IsInsideTree()
+            && ActiveCharSelectScreen.IsVisibleInTree() ? ActiveLobby : null;
+
+    public static bool CanAddBot()
+    {
+        int humans = CurrentLobby?.Players.Count(player => !VirtualBotRegistry.IsVirtualBotNetId(player.id)) ?? 1;
+        var run = MegaCrit.Sts2.Core.Runs.RunManager.Instance;
+        if (run?.DebugOnlyGetState() != null && !run.HasRunEnded) return false;
+        return Ui.MatePolicy.CanAdd(SpmtNetRelay.IsHostOrSolo, humans, VirtualBotRegistry.Count);
+    }
+
     private static readonly Random s_rng = new Random();
 
     private static void PatchRequired(Harmony h, MethodInfo? target, string label, HarmonyMethod? prefix = null, HarmonyMethod? postfix = null)

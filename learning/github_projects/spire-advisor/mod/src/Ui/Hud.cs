@@ -22,22 +22,22 @@ public struct HudRow
 /// </summary>
 public sealed class Hud
 {
-    public static readonly Color Gold = new Color(0.86f, 0.70f, 0.38f);
-    public static readonly Color GoldDim = new Color(0.62f, 0.50f, 0.30f);
-    public static readonly Color Cream = new Color(0.95f, 0.91f, 0.82f);
-    public static readonly Color Muted = new Color(0.66f, 0.64f, 0.60f);
-    public static readonly Color Good = new Color(0.47f, 0.84f, 0.52f);
+    public static readonly Color Gold = MateTheme.Gold;
+    public static readonly Color GoldDim = MateTheme.Mist;
+    public static readonly Color Cream = MateTheme.Paper;
+    public static readonly Color Muted = MateTheme.Mist;
+    public static readonly Color Good = MateTheme.Jade;
     public static readonly Color Mid = new Color(0.96f, 0.77f, 0.33f);
     public static readonly Color Bad = new Color(0.92f, 0.43f, 0.35f);
     private static readonly Color BarBack = new Color(1f, 1f, 1f, 0.08f);
-    private static readonly Color BarFill = new Color(0.36f, 0.70f, 0.78f, 0.95f);
-    private static readonly Color BarBest = new Color(0.90f, 0.72f, 0.36f, 1f);
+    private static readonly Color BarFill = MateTheme.Blue;
+    private static readonly Color BarBest = MateTheme.Gold;
 
     /// <summary>The game's own fonts for the HUD (FontManager substitutes for zhs etc.); null = the project theme's default.</summary>
     public static Font? BodyFont, BoldFont;
 
     private const int MaxRows = 16;
-    private const float BarWidth = 120f;
+    private const float BarWidth = 96f;
 
     private readonly CanvasLayer _layer;
     private readonly PanelContainer _panel;
@@ -96,25 +96,18 @@ public sealed class Hud
         _layer = new CanvasLayer { Layer = 90, Name = "SpireAdvisorHud" };
         parent.AddChild(_layer);
         _panel = new PanelContainer { Name = "Panel", MouseFilter = Control.MouseFilterEnum.Stop };
-        StyleBoxFlat box = new StyleBoxFlat
-        {
-            BgColor = new Color(0.055f, 0.067f, 0.086f, 0.86f),
-            BorderColor = new Color(Gold, 0.85f),
-            ShadowColor = new Color(0f, 0f, 0f, 0.45f),
-            ShadowSize = (int)(10 * scale),
-        };
-        box.SetBorderWidthAll(Math.Max(1, (int)(2 * scale)));
-        box.SetCornerRadiusAll((int)(10 * scale));
-        box.SetContentMarginAll(12 * scale);
+        var theme = new MateTheme(scale);
+        StyleBoxFlat box = theme.Shell();
         _panel.AddThemeStyleboxOverride("panel", box);
         _layer.AddChild(_panel);
 
         VBoxContainer v = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        v.AddThemeConstantOverride("separation", (int)(4 * scale));
+        v.AddThemeConstantOverride("separation", (int)(8 * scale));
         _panel.AddChild(v);
 
         HBoxContainer head = Row(v, 8);
-        _title = MakeLabel(head, "◆ SpireAdvisor", 17, Gold, bold: true);
+        theme.Emblem(head, MateTheme.Gold);
+        _title = MakeLabel(head, "SpireAdvisor", 18, Gold, bold: true);
         _model = MakeLabel(head, "", 13, Muted);
         _model.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         _model.ClipText = true;
@@ -123,14 +116,16 @@ public sealed class Hud
         _settingsBtn = MakeHeaderButton(head, "⚙");
         _settingsBtn.Pressed += () => OpenSettings?.Invoke();
 
-        HBoxContainer metrics = Row(v, 14);
+        HBoxContainer metrics = Row(v, 12);
         _win = MakeLabel(metrics, "", 18, Cream, bold: true);
-        _value = MakeLabel(metrics, "", 15, Cream);
-        _hp = MakeLabel(metrics, "", 15, Cream);
-        _floors = MakeLabel(metrics, "", 15, Cream);
+        _value = MakeLabel(metrics, "", 14, Muted);
+        _hp = MakeLabel(metrics, "", 14, Muted);
+        _floors = MakeLabel(metrics, "", 14, Muted);
         _latency = MakeLabel(metrics, "", 13, Muted);
+        _latency.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _latency.HorizontalAlignment = HorizontalAlignment.Right;
 
-        _context = MakeLabel(v, "", 14, Gold);
+        _context = MakeLabel(v, "", 14, Muted);
         _context.ClipText = true;
         _context.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
 
@@ -150,9 +145,17 @@ public sealed class Hud
         v.AddChild(_warningPanel);
         _warning = MakeLabel(_warningPanel, "", 13, Mid, bold: true);
         _warning.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _warning.MaxLinesVisible = 4;
+        _warning.Name = "ModelWarning";
+        _warning.MouseFilter = Control.MouseFilterEnum.Pass;
+        _warning.CustomMinimumSize = new Vector2(480 * scale, 0);
 
         _status = MakeLabel(v, "", 14, Mid);
         _status.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _status.MaxLinesVisible = 4;
+        _status.Name = "LinkStatus";
+        _status.MouseFilter = Control.MouseFilterEnum.Pass;
+        _status.CustomMinimumSize = new Vector2(496 * scale, 0);
         _status.Visible = false;
 
         _actionBar = Row(v, 8);
@@ -184,6 +187,10 @@ public sealed class Hud
         _footer.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
 
         _panel.GuiInput += OnGuiInput;
+        _panel.MinimumSizeChanged += ResetSize;
+        var viewport = _panel.GetViewport();
+        viewport.SizeChanged += ResetSize;
+        _panel.TreeExiting += () => viewport.SizeChanged -= ResetSize;
         _layer.Visible = visible;
         _panel.ResetSize();
         Vector2 vp = parent.GetViewport()?.GetVisibleRect().Size ?? Vector2.Zero;
@@ -193,22 +200,23 @@ public sealed class Hud
         }
         if (position.X < 0)
         {
-            position = new Vector2(vp.X - 560 * scale - 24, position.Y);
+            position = new Vector2(vp.X - 548 * scale - 16, position.Y);
         }
         position.X = Math.Clamp(position.X, 0, Math.Max(0, vp.X - 180 * scale));
         position.Y = Math.Clamp(position.Y, 0, Math.Max(0, vp.Y - 80 * scale));
         _panel.Position = position;
-        _panel.CustomMinimumSize = new Vector2(520 * scale, 0);
+        _panel.CustomMinimumSize = new Vector2(548 * scale, 0);
         SetKeysHint("F7", "F8", "F11");
     }
 
     public Vector2 Position => _panel.Position;
+    public Rect2 Bounds => Visible ? _panel.GetGlobalRect() : new Rect2();
 
     public void SetKeysHint(string detail, string toggle, string settings = "F11")
     {
         bool zh = SpireAdvisor.Decisions.Labels.Chinese;
         _keys.Text = zh ? $"{detail} 详情 · {toggle} 隐藏" : $"{detail} details · {toggle} hide";
-        _settingsBtn.Text = zh ? $"⚙ 设置({settings})" : $"⚙ Settings({settings})";
+        _settingsBtn.Text = zh ? $"设置  {settings}" : $"Settings  {settings}";
         _settingsBtn.TooltipText = zh ? $"打开 SpireAdvisor 时长与偏好设置 ({settings})" : $"Open SpireAdvisor timing & preferences ({settings})";
     }
 
@@ -268,19 +276,26 @@ public sealed class Hud
         }
     }
 
+    private bool _layoutPending;
+
     private void ResetSize()
     {
-        _panel.ResetSize();
-        Vector2 vp = _panel.GetViewportRect().Size;
-        if (vp.X <= 0 || vp.Y <= 0)
+        // Autowrap needs a completed container pass before its height is valid.
+        // Never clamp the anchor to a transient one-character-wide paragraph.
+        if (_layoutPending) return;
+        _layoutPending = true;
+        Callable.From(() =>
         {
-            return;
-        }
-        Vector2 sz = _panel.Size;
-        Vector2 p = _panel.Position;
-        p.X = Math.Clamp(p.X, 0, Math.Max(0, vp.X - sz.X));
-        p.Y = Math.Clamp(p.Y, 0, Math.Max(0, vp.Y - sz.Y));
-        _panel.Position = p;
+            _layoutPending = false;
+            if (!GodotObject.IsInstanceValid(_panel) || !_panel.IsInsideTree()) return;
+            _panel.ResetSize();
+            Vector2 vp = _panel.GetViewportRect().Size;
+            Vector2 size = _panel.Size;
+            if (vp.X <= 0 || vp.Y <= 0 || size.X <= 0 || size.Y <= 0) return;
+            float fit = Math.Min(1f, Math.Min(vp.X / size.X, vp.Y / size.Y));
+            _panel.Scale = Vector2.One * fit;
+            _panel.Position = _panel.Position.Clamp(Vector2.Zero, (vp - size * fit).Max(Vector2.Zero));
+        }).CallDeferred();
     }
 
     public void ToggleDetail() => Detailed = !Detailed;
@@ -304,7 +319,7 @@ public sealed class Hud
         l.AddThemeFontSizeOverride("font_size", (int)(size * _scale));
         l.AddThemeColorOverride("font_color", color);
         l.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0.85f));
-        l.AddThemeConstantOverride("outline_size", Math.Max(1, (int)(3 * _scale)));
+        l.AddThemeConstantOverride("outline_size", 0);
         parent.AddChild(l);
         return l;
     }
@@ -317,8 +332,8 @@ public sealed class Hud
         r.Style.SetCornerRadiusAll((int)(5 * _scale));
         r.Style.ContentMarginLeft = 6 * _scale;
         r.Style.ContentMarginRight = 6 * _scale;
-        r.Style.ContentMarginTop = 1 * _scale;
-        r.Style.ContentMarginBottom = 1 * _scale;
+        r.Style.ContentMarginTop = 4 * _scale;
+        r.Style.ContentMarginBottom = 4 * _scale;
         r.Root.AddThemeStyleboxOverride("panel", r.Style);
         parent.AddChild(r.Root);
         HBoxContainer h = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -331,9 +346,9 @@ public sealed class Hud
         r.Text.ClipText = true;
         r.Text.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         r.Text.CustomMinimumSize = new Vector2(200 * _scale, 0);
-        Control bar = new Control { CustomMinimumSize = new Vector2(BarWidth * _scale, 10 * _scale), MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
-        ColorRect back = new ColorRect { Color = BarBack, MouseFilter = Control.MouseFilterEnum.Ignore, Size = new Vector2(BarWidth * _scale, 10 * _scale) };
-        r.Fill = new ColorRect { Color = BarFill, MouseFilter = Control.MouseFilterEnum.Ignore, Size = new Vector2(0, 10 * _scale) };
+        Control bar = new Control { CustomMinimumSize = new Vector2(BarWidth * _scale, 6 * _scale), MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+        ColorRect back = new ColorRect { Color = BarBack, MouseFilter = Control.MouseFilterEnum.Ignore, Size = new Vector2(BarWidth * _scale, 6 * _scale) };
+        r.Fill = new ColorRect { Color = BarFill, MouseFilter = Control.MouseFilterEnum.Ignore, Size = new Vector2(0, 6 * _scale) };
         bar.AddChild(back);
         bar.AddChild(r.Fill);
         h.AddChild(bar);
@@ -367,14 +382,14 @@ public sealed class Hud
         {
             Vector2 vp = _panel.GetViewportRect().Size;
             Vector2 p = mm.GlobalPosition - _dragOffset;
-            p.X = Math.Clamp(p.X, 0, Math.Max(0, vp.X - _panel.Size.X));
-            p.Y = Math.Clamp(p.Y, 0, Math.Max(0, vp.Y - 40));
+            p.X = Math.Clamp(p.X, 0, Math.Max(0, vp.X - _panel.Size.X * _panel.Scale.X));
+            p.Y = Math.Clamp(p.Y, 0, Math.Max(0, vp.Y - _panel.Size.Y * _panel.Scale.Y));
             _panel.Position = p;
             _panel.AcceptEvent();
         }
     }
 
-    public void SetModel(string text) => _model.Text = text;
+    public void SetModel(string text) { _model.Text = text; _model.TooltipText = text; }
 
     public void SetWarning(string? text, bool severe = false)
     {
@@ -384,6 +399,7 @@ public sealed class Hud
         {
             _warningPanel.Visible = vis;
             _warning.Text = t;
+            _warning.TooltipText = t;
             _warningSevere = severe;
             Color accent = severe ? Bad : Mid;
             _warningStyle.BgColor = severe
@@ -403,6 +419,7 @@ public sealed class Hud
         {
             _status.Visible = vis;
             _status.Text = t;
+            _status.TooltipText = t;
             ResetSize();
         }
     }
@@ -480,15 +497,15 @@ public sealed class Hud
     private void Fill(RowNodes r, string rank, HudRow row)
     {
         r.Root.Visible = true;
-        r.Rank.Text = row.Best ? "▶" : rank;
+        r.Rank.Text = row.Best ? "◆" : rank;
         r.Rank.AddThemeColorOverride("font_color", row.Best ? Gold : GoldDim);
         r.Text.Text = row.Text;
         r.Text.AddThemeColorOverride("font_color", (row.Banned || row.Pending) ? Muted : row.Best ? Gold : Cream);
-        r.Style.BgColor = row.Best ? new Color(Gold, 0.13f) : new Color(0, 0, 0, 0);
+        r.Style.BgColor = row.Best ? new Color(Gold, 0.14f) : new Color(MateTheme.Surface, 0.55f);
         float w = row.Pending ? 0f : (float)Math.Clamp(row.Prob, 0, 1) * BarWidth * _scale;
-        r.Fill.Size = new Vector2(Math.Max(w, (!row.Pending && row.Prob > 0) ? 2 * _scale : 0), 10 * _scale);
+        r.Fill.Size = new Vector2(Math.Max(w, (!row.Pending && row.Prob > 0) ? 2 * _scale : 0), 6 * _scale);
         r.Fill.Color = row.Best ? BarBest : BarFill;
-        r.Pct.Text = row.Pending ? "…" : row.Banned ? "—" : (row.Prob * 100).ToString(row.Prob >= 0.995 ? "0" : row.Prob >= 0.1 ? "0.0" : "0.00") + "%";
+        r.Pct.Text = row.Pending ? "…" : row.Banned ? "—" : (row.Prob * 100).ToString(row.Prob >= 0.995 ? "0" : row.Prob >= 0.01 ? "0.0" : "0.00") + "%";
         r.Pct.AddThemeColorOverride("font_color", row.Pending ? Muted : row.Best ? Gold : Cream);
         r.Delta.Visible = Detailed;
         r.Delta.Text = row.Pending ? "…" : row.Banned ? "ban" : "Δ" + row.DeltaLogit.ToString("0.00");

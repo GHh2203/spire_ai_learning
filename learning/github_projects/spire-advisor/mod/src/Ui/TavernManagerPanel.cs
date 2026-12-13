@@ -9,7 +9,7 @@ namespace SpireAdvisor.Ui;
 
 /// <summary>
 /// Host Visual Manager for:
-///   1. Adding / Configuring 1..4 Virtual AI Teammates (Character + 3-Tier Interaction Mode + Tavern Card Binding + Lobby Sync);
+///   1. Adding / Configuring 1..3 Virtual AI Teammates (Character + 3-Tier Interaction Mode + Tavern Card Binding + Lobby Sync);
 ///   2. Team Priority Switch (`尊重真人优先` vs `AI 独立算全队最优`);
 ///   3. Visual SillyTavern Card Library (Built-in + Search + Import `.png`/`.json`/Folder + Avatar Preview + Cross-Run Bond Memory Viewer);
 ///   4. Optional LLM API & Voice Configuration (Zero-Key safe: works without API key in pure RL / local tactical signal modes).
@@ -126,7 +126,7 @@ public sealed class TavernManagerPanel
         // =========================================================================
         // SECTION 1: Virtual AI Teammates (1..4 Bots) & Team Priority
         // =========================================================================
-        PanelContainer sec1 = MakeSectionCard(body, "一、虚拟 AI 队友编队（支持 1~4 名虚拟队友 / 多人联机混编）");
+        PanelContainer sec1 = MakeSectionCard(body, "一、虚拟 AI 队友编队（支持 1~3 名虚拟队友 / 多人联机混编）");
         VBoxContainer s1v = (VBoxContainer)sec1.GetChild(0);
 
         HBoxContainer prioRow = new HBoxContainer();
@@ -157,9 +157,9 @@ public sealed class TavernManagerPanel
 
         addRow.AddChild(MakeButton("➕ 添加 1 名虚拟 AI 队友", () =>
         {
-            if (VirtualBotRegistry.Count >= 4)
+            if (!VirtualLobbyInjector.CanAddBot())
             {
-                ShowToast("最多支持同时添加 4 名虚拟 AI 队友", isWarn: true);
+                ShowToast("仅开局前可添加，队伍上限 4 席", isWarn: true);
                 return;
             }
             VirtualBotSlot added = VirtualBotRegistry.AddOrCreateNextBot();
@@ -297,6 +297,8 @@ public sealed class TavernManagerPanel
         FetchStatusFromServer();
         FetchCardsFromServer();
     }
+
+    public void Detach() => VirtualBotRegistry.RosterChanged -= RebuildBotRows;
 
     public void Hide()
     {
@@ -535,6 +537,7 @@ public sealed class TavernManagerPanel
                     VirtualBotSlot? bot = VirtualBotRegistry.GetByNetId(_bindingTargetBotId);
                     if (bot == null)
                     {
+                        if (!VirtualLobbyInjector.CanAddBot()) { ShowToast("仅开局前可添加，队伍上限 4 席", true); return; }
                         bot = VirtualBotRegistry.AddOrCreateNextBot(name, prefChar == "AUTO" ? "DEFECT" : prefChar, BotInteractionMode.TavernPersona, cardId, voiceId, avatarB64);
                         _bindingTargetBotId = bot.BotNetId;
                     }
@@ -644,7 +647,7 @@ public sealed class TavernManagerPanel
         };
         if (Hud.BodyFont != null) b.AddThemeFontOverride("font", Hud.BodyFont);
         b.AddThemeFontSizeOverride("font_size", Math.Max(11, (int)(12 * _scale)));
-        b.Pressed += onClick;
+        b.Pressed += () => { if (SpmtNetRelay.IsHostOrSolo) onClick(); else Hide(); };
         return b;
     }
 

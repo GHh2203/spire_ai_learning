@@ -36,6 +36,10 @@ public sealed class Config
     [JsonPropertyName("voice_output_key")] public string VoiceOutputKey { get; set; } = "F3";
     [JsonPropertyName("chat_toggle_key")] public string ChatToggleKey { get; set; } = "F4";
     [JsonPropertyName("voice_output_enabled")] public bool VoiceOutputEnabled { get; set; } = false;
+    [JsonPropertyName("companion_port")] public int CompanionPort { get; set; } = 47813;
+    [JsonPropertyName("main_card_id")] public string MainCardId { get; set; } = "builtin_echo_defect";
+    [JsonPropertyName("main_memory_enabled")] public bool MainMemoryEnabled { get; set; } = true;
+    [JsonPropertyName("share_companion_name")] public bool ShareCompanionName { get; set; } = false;
     [JsonPropertyName("chat_panel_open")] public bool ChatPanelOpen { get; set; } = true;
     [JsonPropertyName("share_card_pointer")] public bool ShareCardPointer { get; set; } = true;
     [JsonPropertyName("show_teammate_pointers")] public bool ShowTeammatePointers { get; set; } = true;
@@ -43,7 +47,6 @@ public sealed class Config
     [JsonPropertyName("human_takeover_mode")] public int HumanTakeoverMode { get; set; } = 0;
     // 0 = Respect Human First (follow human map/event votes, wait for humans on treasure), 1 = AI Independent Optimal
     [JsonPropertyName("team_priority_mode")] public int TeamPriorityMode { get; set; } = 0;
-    [JsonPropertyName("allow_clients_request_bot")] public bool AllowClientsRequestBot { get; set; } = false;
 
     // ---- In-Game Highlight & Single-Step Assist ----
     [JsonPropertyName("highlight_enabled")] public bool HighlightEnabled { get; set; } = true;
@@ -77,9 +80,9 @@ public sealed class Config
     [JsonPropertyName("hud_scale")] public float HudScale { get; set; } = 1.0f;
     [JsonPropertyName("hud_x")] public float HudX { get; set; } = -1;
     [JsonPropertyName("hud_y")] public float HudY { get; set; } = 132;
-    [JsonPropertyName("start_visible")] public bool StartVisible { get; set; } = true;
+    [JsonPropertyName("start_visible")] public bool StartVisible { get; set; } = false;
     [JsonPropertyName("start_detailed")] public bool StartDetailed { get; set; } = false;
-    [JsonPropertyName("show_topbar_winrate")] public bool ShowTopbarWinrate { get; set; } = true;
+    [JsonPropertyName("show_topbar_winrate")] public bool ShowTopbarWinrate { get; set; } = false;
 
     private static readonly JsonSerializerOptions Json = new JsonSerializerOptions { WriteIndented = true };
 

@@ -1,0 +1,13 @@
+<Project Sdk="Godot.NET.Sdk/4.5.1">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <UiDir>../../learning/github_projects/spire-advisor/mod/src/Ui</UiDir>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(UiDir)/Mate*.cs" Link="Shared/%(Filename)%(Extension)" />
+    <Compile Include="$(UiDir)/Hud.cs" Link="Shared/Hud.cs" />
+  </ItemGroup>
+</Project>

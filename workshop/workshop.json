@@ -1,0 +1,9 @@
+{
+  "title": "SpireMate · 尖塔搭子",
+  "description": "个人测试版 · v0.1.0\n\n私人聊天、多人公共频道、单人和多人 AI 队友。F4 收起或展开聊天。请在游戏外单独启动 SpireMate 本地服务。订阅同步客户端与 11 份 CPU 模型数据。外部推理和聊天服务需单独安装及启动。密钥、聊天记录和个人存档不随订阅同步。\n\n适配游戏 v0.115.0。请在模组列表中停用旧版 SpireAdvisor，联机时所有人启用同一版本。真人联机及 macOS 尚待实测。\n\n基于 YuuLuo 的 SpireAdvisor（MIT）。",
+  "visibility": "private",
+  "changeNote": "0.1.0 · 随私密订阅分发五个单人模型、五个多人模型和协作路由器。",
+  "tags": [],
+  "dependencies": [],
+  "contentDescriptors": []
+}

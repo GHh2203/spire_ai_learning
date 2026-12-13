@@ -1,5 +1,14 @@
 # spire_ai_learning
 
+## SpireMate · 尖塔搭子
+
+[工坊客户端和外部服务](workshop/README.md) · [产品需求](idea/04_spiremate_product_requirements.md) · [Windows 开发](windows/README.md) · [测试记录](windows/PLAYTEST.md)
+
+SpireMate 为《杀戮尖塔 2》提供私人聊天、队伍频道和 AI 陪玩。游戏内的 C# 客户端连接独立运行的本机 CPU 服务。此目录提供源码和权重校验清单，个人模型、聊天数据与密钥不随本次提交发布。
+
+## 学习与训练
+
+
 《杀戮尖塔 2》（Slay the Spire 2）强化学习（RL）与 AI Mod 零基础实战学习仓库。
 
 本项目以 **AlphaDefect** 与 **SpireNet / SpireAdvisor** 为核心参考，记录从零 Python 基础起步，逐步掌握强化学习核心原理、无头模拟器对接、PPO 模型训练、本地推理服务与实机 C# Mod 联调的全过程，并持续沉淀论文阅读笔记、开源项目拆解与自己的改进思路。

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import ctypes
+import ipaddress
 import logging
 import logging.handlers
 import os
@@ -96,7 +97,10 @@ class AdvisorRequestHandler(socketserver.BaseRequestHandler):
                 try:
                     header, frame_bytes = decode_request(raw)
                     req_id = header.get("id")
-                    resp = engine.handle_request(header, frame_bytes)
+                    if header.get("op") == "spmt_private_chat" and not ipaddress.ip_address(addr[0]).is_loopback:
+                        resp = {"ok": False, "id": req_id, "error": "private_chat_local_only"}
+                    else:
+                        resp = engine.handle_request(header, frame_bytes)
                 except Exception as e:
                     log.warning("%s: request error: %s: %s", peer, type(e).__name__, e)
                     resp = {"ok": False, "error": f"{type(e).__name__}: {e}"}

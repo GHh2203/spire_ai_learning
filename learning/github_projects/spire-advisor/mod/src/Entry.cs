@@ -26,12 +26,16 @@ namespace SpireAdvisor;
 [ModInitializer("Init")]
 public static class Entry
 {
+#if WORKSHOP
+    public const string Version = "0.1.0";
+#else
     public const string Version = "1.8.0";
+#endif
 
     public static string ModDir = "";
     public static string DataDir = "";
     public static Config Config = null!;
-    public static ManagedServer? Server;
+    public static IManagedServer? Server;
     public static AdvisorLoop? Loop;
 
     public static void Init()
@@ -40,14 +44,22 @@ public static class Entry
         {
             ModDir = Path.GetDirectoryName(typeof(Entry).Assembly.Location) ?? "";
             // Logs, decision logs, frame dumps, persistent models/, and Workshop-safe configs live outside the game's save directory.
+#if WORKSHOP
+            string dataDir = Path.Combine(OS.GetUserDataDir(), "SpireMate");
+#else
             string? envLogDir = System.Environment.GetEnvironmentVariable("SPIRE_ADVISOR_LOG_DIR");
             string dataDir = string.IsNullOrEmpty(envLogDir)
                 ? Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData), "SpireAdvisor")
                 : envLogDir;
+#endif
             DataDir = dataDir;
             Log.Open(dataDir);
 
+#if WORKSHOP
+            string configPath = Path.Combine(dataDir, "SpireMate.config.json");
+#else
             string configPath = ResolveConfigPath(ModDir, dataDir);
+#endif
             try
             {
                 Config = Config.Load(configPath);
@@ -57,14 +69,26 @@ public static class Entry
                 Log.Warn($"config load failed ({configPath}), using defaults: {ce.Message}");
                 Config = new Config();
             }
+#if WORKSHOP
+            Config.AutoManageServer = false;
+            Config.ServerHost = "127.0.0.1";
+            Config.ServerPort = 47810;
+            Config.CompanionPort = 47813;
+#endif
             Log.Info($"SpireAdvisor {Version} init: mod dir {ModDir}, data dir {dataDir}, config {configPath}, server {Config.ServerHost}:{Config.ServerPort}, autoManage={Config.AutoManageServer}");
 
+            AppDomain.CurrentDomain.ProcessExit += (_, _) => Shutdown();
+#if !WORKSHOP
             // Start the managed local Python server early in the background so it warms up while the game boots.
             Server = new ManagedServer(Config, ModDir, dataDir);
-            AppDomain.CurrentDomain.ProcessExit += (_, _) => Shutdown();
             Server.Start();
+#endif
 
+#if WORKSHOP
+            Harmony h = new Harmony("ghh2203.spiremate");
+#else
             Harmony h = new Harmony("yuuluo.spireadvisor");
+#endif
             TryInstallPatch("SelectionCapture", () => SelectionCapture.Install(h));
             TryInstallPatch("IntentTracker", () => IntentTracker.Install(h));
             TryInstallPatch("PreviewCloneGuard", () => PreviewCloneGuard.Install(h));

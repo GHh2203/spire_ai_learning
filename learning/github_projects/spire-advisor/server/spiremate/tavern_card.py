@@ -77,14 +77,20 @@ class TavernCard:
             out["avatar_png_b64"] = self.avatar_png_b64
         return out
 
+    def public_style(self) -> str:
+        # Only bundled cards have developer-reviewed public dialogue styles.
+        return self.personality[:240] if self.is_builtin else "自然、简洁的队友口吻"
+
     def build_static_persona_prefix(
         self,
         *,
         inject_sts2_lore: bool = True,
         cross_run_memory: str = "",
+        private: bool = False,
     ) -> str:
         """Build a strictly deterministic system prompt prefix to maximize LLM KV Prompt Cache hits."""
         parts: list[str] = [
+            f"你是玩家的私人伙伴「{self.name}」，没有游戏席位。" if private else
             f"你将扮演角色「{self.name}」，作为玩家的队友在《杀戮尖塔2》多人模式中并肩作战与聊天互动。",
         ]
         if self.system_prompt.strip():
@@ -105,9 +111,13 @@ class TavernCard:
             joined_lore = "\n".join(f"- {entry}" for entry in self.lorebook_entries[:10])
             parts.append(f"【角色世界书补充】\n{joined_lore}")
         if inject_sts2_lore:
-            parts.append(STS2_COMMON_SENSE_PROMPT)
+            parts.append(STS2_COMMON_SENSE_PROMPT.split("\n3.", 1)[0] if private else STS2_COMMON_SENSE_PROMPT)
         if cross_run_memory.strip():
-            parts.append(f"【与队友们的跨局共同记忆】\n{cross_run_memory.strip()}")
+            label = "私人陪伴记忆" if private else "与队友们的跨局共同记忆"
+            parts.append(f"【{label}】\n{cross_run_memory.strip()}")
+        if private:
+            parts.append("只根据本次提供的战况和对话回答，缺少数据时请直说，不虚构推荐动作或胜率。")
+            return "\n\n".join(parts)
         parts.append(
             "【互动铁律】\n"
             "1. 严禁跳出角色自称 AI 语言模型，不要输出冗长的 Markdown 列表或分点说明，像真正在语音/聊天框里打牌的鲜活队友一样自然说话。\n"
@@ -397,6 +407,10 @@ class TavernCardLibrary:
             return self._cards[card_id]
         # Default fallback to first builtin card
         return next(iter(self._cards.values()))
+
+    def identities(self) -> list[dict[str, str]]:
+        """Picker entries only. Do not read private records to show a name."""
+        return [{"card_id": c.card_id, "name": c.name} for c in self._cards.values()]
 
     def search(
         self,

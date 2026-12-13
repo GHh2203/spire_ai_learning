@@ -1407,6 +1407,7 @@ class GameTrackers:
     pending_recommended: int | None = None
     last_key: tuple[int, int] | None = None
     last_response: dict[str, Any] | None = None
+    coop_state: Any = None
 
     def clear(self) -> None:
         if self.history is not None:
@@ -1418,6 +1419,7 @@ class GameTrackers:
         self.pending_recommended = None
         self.last_key = None
         self.last_response = None
+        self.coop_state = None
 
 
 class AdvisorEngine:
@@ -2052,6 +2054,7 @@ class AdvisorEngine:
                 "ok": True,
                 "server": "advisor/1",
                 "server_version": "1.8.0",
+                "coop_router_available": getattr(self, "coop_runtime", None) is not None,
                 "reset_flags": int(m.reset_flags),
                 "model": m.summary(),
                 "model_file": m.ckpt_path.name,
@@ -2344,6 +2347,9 @@ class AdvisorEngine:
                     "auto_switch_error": self.last_auto_switch_error,
                 }
 
+            coop = getattr(self, "coop_runtime", None) if frame.n_seats > 1 else None
+            if coop is not None and (char_mismatch or mode_mismatch or getattr(self, "v2_adapter_runtime", None)):
+                raise ValueError("CoopRouter requires a matching, unmodified base model")
             state = self._get_game(eff_game)
             key = (frame.episode_id, frame.step_id)
 
@@ -2434,7 +2440,10 @@ class AdvisorEngine:
                     active_bans = ()
                     rule_row = None
 
-                batch = m.tok.collate_encoded(enc, 0, 1)
+                if coop is not None:
+                    batch, coop_flags, team_ids = coop.prepare(frame, m, seat, enc.history[0])
+                else:
+                    batch = m.tok.collate_encoded(enc, 0, 1)
                 t_enc1 = time.perf_counter_ns()
 
                 t_inf0 = time.perf_counter_ns()
@@ -2444,7 +2453,10 @@ class AdvisorEngine:
                         m.device.type, dtype=torch.bfloat16, enabled=_bf16_autocast_enabled(m.device)
                     ):
                         dev_batch = batch_to(batch, m.device, non_blocking=False)
-                        out = m.net(dev_batch)
+                        if coop is not None:
+                            out, coop_hidden, _ = m.net._forward(dev_batch, flags=coop_flags)
+                        else:
+                            out = m.net(dev_batch)
                         raw_score_t = m.raw_score_box[0]
                 except RuntimeError as e:
                     m.raw_score_box[0] = None
@@ -2489,6 +2501,16 @@ class AdvisorEngine:
                 banned_idx = set(np.flatnonzero(~legal).tolist())
                 assert banned_idx == set(active_bans), \
                     f"model masked rows {sorted(banned_idx)} != CycleBan active_bans {sorted(active_bans)}"
+
+                next_coop_state = None
+                if coop is not None:
+                    delta, next_coop_state = coop.residual(
+                        frame, m, seat, team_ids, coop_hidden, legal,
+                        None if trackers_reset else state.coop_state,
+                    )
+                    raw_logits = raw_logits + delta
+                    masked_logits = masked_logits + delta
+                    t_inf1 = time.perf_counter_ns()
 
                 v2_delta: np.ndarray | None = None
                 v2_future: dict[str, float] | None = None
@@ -2652,8 +2674,12 @@ class AdvisorEngine:
                     },
                 }
 
+                if coop is not None:
+                    resp["coop_router"] = {"alpha": coop.alpha, "seat": seat,
+                                           "delta_span": float(np.ptp(delta[legal]))}
                 if not peek:
                     if not same_step_rescore:
+                        state.coop_state = next_coop_state
                         state.pending_frame = frame
                         state.pending_sample = sample
                         state.pending_recommended = ux_res.chosen
@@ -2686,6 +2712,7 @@ class AdvisorEngine:
                     state.pending_frame = None
                     state.pending_sample = None
                     state.pending_recommended = None
+                    state.coop_state = None
                 raise
 
     def handle_request(self, header: Mapping[str, Any], frame_bytes: bytes) -> dict[str, Any]:
@@ -2783,6 +2810,8 @@ class AdvisorEngine:
             return _wrap({"ok": True, "companion": comp_out, "voice": voice_out})
 
         if op == "spmt_list_cards":
+            if header.get("names_only") is True:
+                return _wrap({"ok": True, "cards": self.spiremate_companion.library.identities()})
             cards = self.spiremate_companion.library.search(
                 query=str(header.get("query") or ""),
                 character_filter=str(header.get("character") or ""),
@@ -2836,10 +2865,21 @@ class AdvisorEngine:
             )
             return _wrap(sig)
 
+        if op == "spmt_private_chat":
+            return _wrap(self.spiremate_companion.private_chat(
+                session=str(header.get("game") or ""),
+                card_id=str(header.get("card_id") or ""),
+                message=str(header.get("message") or ""),
+                speaker_seat=int(header.get("speaker_seat", 0)),
+                memory_enabled=header.get("memory_enabled", True) is True,
+                snapshot=header.get("team_snapshot"),
+            ))
+
         if op == "spmt_chat":
             res = self.spiremate_companion.chat(
                 session=str(header.get("game") or "default"),
                 target_mode=str(header.get("target_mode") or "single"),
+                one_reply=header.get("one_reply") is True,
                 bots=header.get("bots") or [],
                 user_message=str(header.get("message") or ""),
                 speaker_name=str(header.get("speaker_name") or "房主"),

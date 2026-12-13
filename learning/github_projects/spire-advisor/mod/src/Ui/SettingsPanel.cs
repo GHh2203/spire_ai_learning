@@ -40,7 +40,7 @@ public sealed class SettingsPanel
     private readonly string _configPath;
     private readonly Func<bool> _getAutoplayEnabled;
     private readonly Action<bool> _setAutoplayEnabled;
-    private readonly ManagedServer? _server;
+    private readonly IManagedServer? _server;
 
     private readonly CanvasLayer _layer;
     private readonly PanelContainer _panel;
@@ -101,7 +101,7 @@ public sealed class SettingsPanel
         float scale,
         Func<bool> getAutoplayEnabled,
         Action<bool> setAutoplayEnabled,
-        ManagedServer? server = null)
+        IManagedServer? server = null)
     {
         _cfg = cfg;
         _configPath = configPath;

@@ -7,5 +7,7 @@
 - 每次改动后的对比实验记录（改了什么 → 胜率/耗时变化）
 
 当前主文档：
+- [SpireMate Windows 技术架构与验收](./05_spiremate_windows_architecture.md)（2026-12-13）
+- [SpireMate 伙伴与聊天功能需求](./04_spiremate_product_requirements.md)（2026-12-13 确认稿）
 - **[01_hierarchical_temporal_anchor_architecture.md](./01_hierarchical_temporal_anchor_architecture.md)**：核心原创架构设计——《三层时空（过去-现在-未来）+ 精英/Boss 获胜锚点预训练方案》
 - [improvements_and_ideas.md](./improvements_and_ideas.md)：通用优化点子清单与实验记录模板

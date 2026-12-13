@@ -39,3 +39,16 @@ training_project/checkpoints/
 *id_ed25519*
 .env-cuda/
 .env-hip/
+
+# SpireMate private packages, Workshop state, and local credentials
+SpireMate-*.zip
+.spiremate/
+**/spiremate_data/
+**/companion_config.json
+**/SpireMate.config.json
+**/SpireAdvisor.config.json
+**/mod_id.txt
+**/uploaded_content.txt
+**/mod-uploader.log
+workshop/content/
+workshop/checksums.json

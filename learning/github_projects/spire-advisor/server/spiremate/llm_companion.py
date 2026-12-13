@@ -9,12 +9,13 @@ Design guarantees:
 3. Dual Memory Cache:
    - Persistent cross-run bond summary per ``card_id`` stored via ``TavernCardLibrary``;
    - KV Prompt Cache alignment: ``system`` message contains ONLY the deterministic persona + STS2 lore + cross-run
-     memory prefix, while live battle brief + recent chat history go into the user turn.
+     memory prefix for private chats only, while live battle brief + recent chat history go into the user turn.
 4. Targeted 1-on-1 Chat vs. ``[全队]`` Seat-Ordered Sequential Replies (``2P -> 3P -> 4P``, max 1 sentence each,
    allowing natural banter/reaction to the previous Bot's line in a single low-latency LLM request).
 """
 from __future__ import annotations
 
+from collections import OrderedDict
 import dataclasses
 from dataclasses import dataclass
 import json
@@ -27,7 +28,7 @@ from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
 from .battle_brief import BattleBriefBuilder
-from .tavern_card import TavernCard, TavernCardLibrary
+from .tavern_card import STS2_COMMON_SENSE_PROMPT, TavernCard, TavernCardLibrary
 
 log = logging.getLogger("spiremate.llm")
 
@@ -113,6 +114,8 @@ class SpireMateCompanionEngine:
         self.config = self._load_config()
         # Per-session rolling chat log: list of "Speaker: text"
         self._chat_logs: dict[str, list[str]] = {}
+        # Never alias public game keys, even if a game or a card contains separators.
+        self._private_logs: OrderedDict[tuple[str, str], list[str]] = OrderedDict()
 
     def _load_config(self) -> CompanionConfig:
         if not self.config_path.is_file():
@@ -216,6 +219,60 @@ class SpireMateCompanionEngine:
     def reset_session_chat(self, session: str) -> None:
         with self._lock:
             self._chat_logs.pop(session, None)
+            for key in list(self._private_logs):
+                if key[0] == session:
+                    del self._private_logs[key]
+
+    def private_chat(
+        self, *, session: str, card_id: str, message: str, speaker_seat: int = 0,
+        memory_enabled: bool = True, snapshot: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Local owner's companion. No game seat, no team queue, no implicit fallback card."""
+        card = self.library.get(card_id)
+        if not card_id or card.card_id != card_id:
+            return {"ok": False, "error": "unknown_card"}
+        if not session.strip() or not message.strip():
+            return {"ok": False, "error": "empty_dialogue"}
+        key = (session, card_id)
+        with self._lock:
+            cfg = dataclasses.replace(self.config)
+            if not cfg.llm_enabled:
+                return {"ok": False, "error": "companion_not_configured"}
+            log_lines = self._private_logs.setdefault(key, [])
+            self._private_logs.move_to_end(key)
+            while len(self._private_logs) > 64:
+                self._private_logs.popitem(last=False)
+            history = "\n".join(log_lines[-8:])
+        memory = self.library.load_memory(card_id).to_prompt_text() if memory_enabled else ""
+        prefix = card.build_static_persona_prefix(
+            inject_sts2_lore=cfg.inject_sts2_lore, cross_run_memory=memory, private=True)
+        brief = "当前没有可用的对局画面，请勿假定正在战斗。"
+        if snapshot:
+            brief = self.brief_builder.build_llm_battle_brief(
+                session=session, bot_seats=[], speaker_seat=speaker_seat,
+                speaker_name="玩家", client_team_snapshot=snapshot)
+        turn = (
+            f"{brief}\n你是玩家的私人陪伴角色，没有独立游戏席位。"
+            "你可以聊天和讨论当前局面，不能通过聊天执行托管或其他游戏操作。"
+            f"\n最近的私聊记录\n{history}\n玩家：{message.strip()[:500]}\n"
+            "用一两句自然的话回复，不带名字前缀。"
+        )
+        try:
+            text = _two_sentence_cap(self._transport(cfg, [
+                {"role": "system", "content": prefix},
+                {"role": "user", "content": turn},
+            ]).strip())
+        except Exception:
+            # Never echo a provider response or personal prompt into shared logs.
+            return {"ok": False, "error": "companion_unavailable"}
+        if not text:
+            return {"ok": False, "error": "empty_reply"}
+        with self._lock:
+            if self._private_logs.get(key) is not log_lines:
+                return {"ok": False, "error": "dialogue_reset"}
+            log_lines.extend(("玩家：" + message.strip()[:220], card.name + "：" + text))
+            del log_lines[:-14]
+        return {"ok": True, "card_id": card_id, "name": card.name, "text": text}
 
     def chat(
         self,
@@ -228,6 +285,7 @@ class SpireMateCompanionEngine:
         speaker_seat: int = 0,
         trigger_kind: str = "user_chat",
         target_seat: int | None = None,
+        one_reply: bool = False,
         client_team_snapshot: Mapping[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Generate targeted 1-on-1 reply or seat-ordered [全队] sequential replies (max 1 sentence per Bot).
@@ -274,6 +332,10 @@ class SpireMateCompanionEngine:
         if not speaking_bots:
             return {"ok": True, "llm_used": False, "replies": []}
 
+        if one_reply and target_mode == "team":
+            # Prefer a speaking persona over a tactical signal for ordinary conversation.
+            speaking_bots = [next((b for b in speaking_bots if int(b.get("mode", 3)) == 3), speaking_bots[0])]
+
         # Separate Mode-3 Tavern bots vs Mode-2 Local-Signal bots; if no API key, Mode-3 gracefully degrades to Mode-2!
         llm_ready = cfg.llm_enabled
         tavern_bots = [b for b in speaking_bots if int(b.get("mode", 3)) == 3 and llm_ready]
@@ -317,11 +379,11 @@ class SpireMateCompanionEngine:
                     b_seat = int(tb.get("seat", 1))
                     card = self.library.get(str(tb.get("card_id") or ""))
                     b_name = str(tb.get("bot_name") or card.name)
-                    mem_txt = self.library.load_memory(card.card_id).to_prompt_text()
-                    # Fixed system prefix for KV Prompt Cache hit!
-                    sys_prompt = card.build_static_persona_prefix(
-                        inject_sts2_lore=cfg.inject_sts2_lore,
-                        cross_run_memory=mem_txt,
+                    # Never pass private card instructions, examples or memories to public chat.
+                    sys_prompt = (
+                        f"你在公共频道扮演队友「{b_name}」。说话风格：{card.public_style()}。"
+                        "只依据当前提供的战况回答，缺少胜率或动作信息时不要捏造。"
+                        + ("\n" + STS2_COMMON_SENSE_PROMPT if cfg.inject_sts2_lore else "")
                     )
                     max_rule = (
                         "请严格只回复 1 句简短口语台词（不超过 55 字）。"
@@ -366,25 +428,15 @@ class SpireMateCompanionEngine:
                         b_seat = int(tb.get("seat", 1))
                         card = self.library.get(str(tb.get("card_id") or ""))
                         b_name = str(tb.get("bot_name") or card.name)
-                        mem_txt = self.library.load_memory(card.card_id).to_prompt_text()
                         cards_meta.append((b_seat, b_name, card))
-                        p_block = (
-                            f"【{b_seat + 1}P 角色：{b_name}】\n"
-                            f"- 设定与性格：{(card.personality or card.description)[:320]}\n"
-                            f"- 说话示例：{card.mes_example[:220] if card.mes_example else card.first_mes[:160]}"
-                        )
-                        if mem_txt:
-                            p_block += f"\n- 跨局记忆：{mem_txt[:180]}"
-                        persona_blocks.append(p_block)
+                        persona_blocks.append(f"【{b_seat + 1}P 角色：{b_name}】{card.public_style()}")
 
                     order_desc = " -> ".join(f"{s + 1}P({n})" for s, n, _ in cards_meta)
                     sys_prompt = (
                         "你是《杀戮尖塔2》多人联机小队的多角色对话编导，需要根据每位 AI 队友各自绑定的酒馆角色卡人设与 RL 胜率简报，"
                         f"严格按照座位先后顺序（{order_desc}）依次生成各角色的发言。\n\n"
                         + "\n\n".join(persona_blocks)
-                        + ("\n\n" + self.library.get(cards_meta[0][2].card_id).build_static_persona_prefix(
-                            inject_sts2_lore=cfg.inject_sts2_lore
-                        ).split("【杀戮尖塔2联机背景常识", 1)[-1] if cfg.inject_sts2_lore else "")
+                        + ("\n\n" + STS2_COMMON_SENSE_PROMPT if cfg.inject_sts2_lore else "")
                         + "\n\n【全队顺序接话铁律】\n"
                         "1. 必须按座位顺序先后发言；后发言的角色可以自然接前一位角色的话茬（赞同、吐槽或补充细节），营造真实队友默契感。\n"
                         "2. **每位角色严格只能说 1 句话（每句不超过 50 字）**，干脆利落绝不刷屏！\n"

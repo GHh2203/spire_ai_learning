@@ -104,7 +104,7 @@ public sealed class VirtualBotDriver
     private readonly FrameSource _frames;
     private readonly Scanner _scanner;
     private readonly AdvisorClient _client;
-    private readonly string _sessionId;
+    internal string SessionId { get; set; }
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly BotSeatRuntime[] _seats =
     {
@@ -126,7 +126,7 @@ public sealed class VirtualBotDriver
         _frames = frames;
         _scanner = scanner;
         _client = client;
-        _sessionId = sessionId;
+        SessionId = sessionId;
     }
 
     public static void InstallPatches(Harmony h)
@@ -330,7 +330,7 @@ public sealed class VirtualBotDriver
         }
 
         // Encode seat perspective OBS frame & request RL inference if state changed
-        byte[] frameBytes = _frames.EncodeForSeat(d, seat, run.Players.Count, _scanner.Episode, rt.StepId, 0);
+        byte[] frameBytes = _frames.EncodeForSeat(d, seat, run.Players.Count, _scanner.Episode, rt.StepId + 1, 0);
         ulong hash = FrameSource.ContentHash(frameBytes);
         if (hash != rt.LastFrameHash)
         {
@@ -356,15 +356,17 @@ public sealed class VirtualBotDriver
                 {
                     ["op"] = "infer",
                     ["id"] = ser,
-                    ["game"] = _sessionId,
+                    ["game"] = SessionId,
                     ["seat"] = seat,
                     ["prev_action"] = rt.PrevAction,
                     ["prev_step_id"] = rt.PrevStepId >= 0 ? rt.PrevStepId : null,
-                    ["reset_flags"] = _frames.EffectiveResetFlags,
+                    ["reset_flags"] = _frames.CurrentResetFlags,
                     ["peek"] = false,
                     ["action_labels"] = lblArr,
                 };
                 _client.PostSeat(seat, new Request { Header = hdr, Frame = frameBytes, Serial = ser });
+                // Only an executed choice may supply history for the next changed frame.
+                rt.PrevAction = rt.PrevStepId = -1;
             }
             return;
         }

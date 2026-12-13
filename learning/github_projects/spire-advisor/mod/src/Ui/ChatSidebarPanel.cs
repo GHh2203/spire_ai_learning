@@ -18,24 +18,10 @@ using SpireAdvisor.Net;
 namespace SpireAdvisor.Ui;
 
 /// <summary>
-/// Role-Adaptive Multiplayer & AI Bot Chat / Voice Sidebar (toggled via F4).
-///
-/// Implements all locked-in user UX specifications:
-/// 1. Top Avatar Target Lock Bar (`[👥 全队]` + `[🤖 2P·角色A]` `[🤖 3P·角色B]` ...):
-///    - Click an avatar OR press `Tab` to lock onto a single Bot or `[全队]`;
-///    - Voice input (`F2` Push-to-Talk & Sidebar `[🎤]` Toggle) binds automatically to the currently locked target;
-///    - In `[全队]` mode, Bots reply sequentially in ascending seat order (2P -> 3P -> 4P), max 1 sentence each,
-///      revealed smoothly with staggered timing and sequential non-overlapping TTS audio!
-/// 2. Voice Controls:
-///    - Hold `F2` = Push-to-Talk (press to speak, release to transcribe & send);
-///    - Click Sidebar `[🎤 语音常开]` = Hands-free continuous VAD toggle;
-///    - Press `F3` or Click Sidebar `[🔊 语音播报]` = Toggle per-character sequential TTS playback.
-/// 3. Host vs. Connected Teammate Client UI Adaptation:
-///    - Host sees `[🤖 AI队友 & 酒馆工坊]` + Character Select Lobby `[➕ 一键加 AI 队友]` quick bar;
-///    - Connected Teammate Client automatically hides Host-only Bot/API config buttons and shows a clean client view
-///      with their own 3-tier AI Takeover selector (`手动` / `半自动(仅战斗)` / `全自动`) + synced team/Bot chat & voice.
+/// Game bindings for the shared companion dock. Hosts manage the roster,
+/// peers relay chat, and voice and quick prompts follow the selected seat.
 /// </summary>
-public sealed class ChatSidebarPanel : IDisposable
+public sealed partial class ChatSidebarPanel : IDisposable
 {
     private sealed class StaggeredBubble
     {
@@ -54,40 +40,22 @@ public sealed class ChatSidebarPanel : IDisposable
     private readonly TavernManagerPanel _tavernManager;
     private readonly VoiceRecorderAndPlayer _voice;
     private readonly string _sessionId;
-    private readonly float _scale;
-
     private readonly CanvasLayer _layer;
-    private readonly Button _collapsedPillBtn;
-    private readonly PanelContainer _sidebarPanel;
-    private readonly Label _roleBadgeLabel;
-    private readonly HBoxContainer _hostManageRow;
-    private readonly Button[] _takeoverBtns = new Button[3];
-    private readonly HBoxContainer _targetAvatarsRow;
-    private readonly Button _micToggleBtn;
-    private readonly Button _ttsToggleBtn;
-    private readonly Label _voiceHintLabel;
-    private readonly ScrollContainer _msgScroll;
-    private readonly VBoxContainer _msgList;
-    private readonly LineEdit _chatInput;
-
-    // Target lock state: -1 = [👥 全队], 1..3 = locked single Bot seat (or bot index in lobby)
-    private int _lockedTargetSeat = -1;
-    private readonly List<int> _availableBotTargets = new List<int>();
+    private readonly MateDock _view;
+    private int _lockedTargetSeat => _view.Target;
     private string _targetBarSig = "";
-    private bool _prevTabDown;
+    private double _rosterCountdown;
     private long _rpcIdCounter = 50000;
     private readonly Queue<StaggeredBubble> _staggerQueue = new Queue<StaggeredBubble>();
     private readonly List<string> _plainHistoryForSave = new List<string>();
-    private bool _dragging;
-    private Vector2 _dragOffset;
-    private Vector2 _customPos = new Vector2(-1, -1);
+    private bool _disposed;
 
     public Action<HumanTakeoverMode>? TakeoverModeChanged;
 
-    public bool IsPanelOpen => _sidebarPanel.Visible;
+    public bool IsPanelOpen => _view.Panel.Visible;
 
     public bool IsTypingFocused =>
-        (_sidebarPanel.Visible && _chatInput.HasFocus()) || _tavernManager.IsInputFocused();
+        _view.IsTyping || _tavernManager.IsInputFocused();
 
     public IReadOnlyList<string> RecentChatHistory => _plainHistoryForSave;
 
@@ -105,7 +73,6 @@ public sealed class ChatSidebarPanel : IDisposable
         _client = client;
         _tavernManager = tavernManager;
         _sessionId = sessionId;
-        _scale = scale;
 
         _layer = new CanvasLayer { Layer = 92, Name = "SpireMateChatSidebar" };
         root.AddChild(_layer);
@@ -113,65 +80,15 @@ public sealed class ChatSidebarPanel : IDisposable
         _voice = new VoiceRecorderAndPlayer(_layer);
         _voice.UtteranceCaptured = OnVoiceWavCaptured;
 
-        // 1. Collapsed Floating Mini Button (top-right edge when F4 collapses panel)
-        _collapsedPillBtn = new Button
+        _view = new MateDock(_layer, scale);
+        _view.Show(cfg.ChatPanelOpen);
+        _view.OpenRequested += SetPanelOpen;
+        _view.AddRequested += () =>
         {
-            Text = " 💬 AI搭子与联机互动 (F4) ",
-            FocusMode = Control.FocusModeEnum.None,
-            Visible = !_cfg.ChatPanelOpen,
-        };
-        if (Hud.BoldFont != null) _collapsedPillBtn.AddThemeFontOverride("font", Hud.BoldFont);
-        _collapsedPillBtn.AddThemeFontSizeOverride("font_size", Math.Max(11, (int)(12 * scale)));
-        _collapsedPillBtn.Pressed += () => SetPanelOpen(true);
-        _layer.AddChild(_collapsedPillBtn);
-
-        // 2. Expanded Right-Side Chat & Tactical Sidebar
-        StyleBoxFlat panelStyle = new StyleBoxFlat
-        {
-            BgColor = new Color(0.05f, 0.065f, 0.09f, 0.89f),
-            BorderColor = new Color(Hud.Gold, 0.85f),
-            ShadowColor = new Color(0f, 0f, 0f, 0.45f),
-            ShadowSize = (int)(10 * scale),
-        };
-        panelStyle.SetBorderWidthAll(Math.Max(1, (int)(2 * scale)));
-        panelStyle.SetCornerRadiusAll((int)(10 * scale));
-        panelStyle.SetContentMarginAll(10 * scale);
-
-        _sidebarPanel = new PanelContainer
-        {
-            CustomMinimumSize = new Vector2(340 * scale, 430 * scale),
-            MouseFilter = Control.MouseFilterEnum.Stop,
-            Visible = _cfg.ChatPanelOpen,
-        };
-        _sidebarPanel.AddThemeStyleboxOverride("panel", panelStyle);
-        _sidebarPanel.GuiInput += OnPanelDragGuiInput;
-        _layer.AddChild(_sidebarPanel);
-
-        VBoxContainer v = new VBoxContainer();
-        v.AddThemeConstantOverride("separation", (int)(6 * scale));
-        _sidebarPanel.AddChild(v);
-
-        // ---- Header Row ----
-        HBoxContainer hdr = new HBoxContainer();
-        hdr.AddThemeConstantOverride("separation", (int)(6 * scale));
-        v.AddChild(hdr);
-
-        _roleBadgeLabel = MakeLabel("👑 SpireMate 搭子频道", 13, Hud.Gold, bold: true);
-        _roleBadgeLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        hdr.AddChild(_roleBadgeLabel);
-
-        hdr.AddChild(MakeSmallButton("收起(F4)", () => SetPanelOpen(false)));
-
-        // ---- Host-Only Quick Bot & Tavern Workshop Bar (hidden automatically for connected clients!) ----
-        _hostManageRow = new HBoxContainer();
-        _hostManageRow.AddThemeConstantOverride("separation", (int)(5 * scale));
-        v.AddChild(_hostManageRow);
-
-        _hostManageRow.AddChild(MakeSmallButton("➕ 加AI队友", () =>
-        {
-            if (VirtualBotRegistry.Count >= 4)
+            if (!SpmtNetRelay.IsHostOrSolo) return;
+            if (!VirtualLobbyInjector.CanAddBot())
             {
-                AppendSystemNotice("最多可添加 4 名虚拟 AI 队友。");
+                AppendSystemNotice("仅开局前可添加，队伍上限 4 席。");
                 return;
             }
             VirtualBotSlot bot = VirtualBotRegistry.AddOrCreateNextBot();
@@ -180,145 +97,32 @@ public sealed class ChatSidebarPanel : IDisposable
                 ? $"已向房间添加虚拟 AI 队友「🤖 {bot.DisplayName} ({VirtualBotRegistry.GetCharacterChineseName(bot.CharacterEntry)})」！"
                 : $"已配置 AI 队友「🤖 {bot.DisplayName}」，进入选人大厅后将自动加入槽位！");
             RefreshTargetAvatarBar(force: true);
-        }));
-
-        _hostManageRow.AddChild(MakeSmallButton("🎴 酒馆卡库 & API", () => _tavernManager.Toggle()));
-
-        // ---- Per-Player 3-Tier Human Seat Takeover Bar (Manual / Semi-Auto / Full-Auto) ----
-        HBoxContainer takeRow = new HBoxContainer();
-        takeRow.AddThemeConstantOverride("separation", (int)(4 * scale));
-        v.AddChild(takeRow);
-        takeRow.AddChild(MakeLabel("托管:", 11, Hud.Muted, bold: true));
-
-        string[] tLabels = { "手动", "半自动(仅战斗)", "全自动" };
-        for (int m = 0; m < 3; m++)
-        {
-            int modeVal = m;
-            Button tb = MakeSmallButton(tLabels[m], () => SetHumanTakeoverMode((HumanTakeoverMode)modeVal));
-            tb.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            _takeoverBtns[m] = tb;
-            takeRow.AddChild(tb);
-        }
+        };
+        _view.TavernRequested += () => { if (SpmtNetRelay.IsHostOrSolo) _tavernManager.Toggle(); };
+        _view.ModeRequested += mode => SetHumanTakeoverMode((HumanTakeoverMode)mode);
+        _view.MicRequested += () => { _voice.ToggleContinuousMic(); RefreshVoiceButtons(); };
+        _view.SpeechRequested += ToggleVoiceOutput;
+        _view.PromptRequested += key => TriggerCompanionPrompt("", key);
+        _view.SendRequested += SendHumanChat;
         RefreshTakeoverButtons();
-
-        // ---- Top Avatar Target Lock Bar (Click or Tab to switch single Bot / [👥 全队]) ----
-        _targetAvatarsRow = new HBoxContainer();
-        _targetAvatarsRow.AddThemeConstantOverride("separation", (int)(4 * scale));
-        v.AddChild(_targetAvatarsRow);
-
-        // ---- Voice Input / Output Controls ----
-        HBoxContainer voiceRow = new HBoxContainer();
-        voiceRow.AddThemeConstantOverride("separation", (int)(5 * scale));
-        v.AddChild(voiceRow);
-
-        _micToggleBtn = MakeSmallButton("🎤 语音常开:关 (长按F2说)", () =>
-        {
-            _voice.ToggleContinuousMic();
-            RefreshVoiceButtons();
-        });
-        _micToggleBtn.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        voiceRow.AddChild(_micToggleBtn);
-
-        _ttsToggleBtn = MakeSmallButton("🔊 语音(F3):关", ToggleVoiceOutput);
-        voiceRow.AddChild(_ttsToggleBtn);
         RefreshVoiceButtons();
-
-        _voiceHintLabel = MakeLabel("", 11, Hud.Good, bold: false);
-        _voiceHintLabel.Visible = false;
-        v.AddChild(_voiceHintLabel);
-
-        // ---- Scrolling Message Feed ----
-        StyleBoxFlat feedBg = new StyleBoxFlat
-        {
-            BgColor = new Color(0.03f, 0.04f, 0.06f, 0.72f),
-            BorderColor = new Color(1f, 1f, 1f, 0.08f),
-        };
-        feedBg.SetBorderWidthAll(1);
-        feedBg.SetCornerRadiusAll((int)(6 * scale));
-        feedBg.SetContentMarginAll(6 * scale);
-
-        PanelContainer feedWrap = new PanelContainer
-        {
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-            CustomMinimumSize = new Vector2(310 * scale, 210 * scale),
-        };
-        feedWrap.AddThemeStyleboxOverride("panel", feedBg);
-        v.AddChild(feedWrap);
-
-        _msgScroll = new ScrollContainer
-        {
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
-        };
-        feedWrap.AddChild(_msgScroll);
-
-        _msgList = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        _msgList.AddThemeConstantOverride("separation", (int)(5 * scale));
-        _msgScroll.AddChild(_msgList);
-
-        // ---- 1-Click Quick Tactical & Companion Buttons ----
-        HBoxContainer quickRow = new HBoxContainer();
-        quickRow.AddThemeConstantOverride("separation", (int)(4 * scale));
-        v.AddChild(quickRow);
-
-        quickRow.AddChild(MakeSmallButton("💡问怎么打", () => TriggerCompanionPrompt("", "quick_ask_move")));
-        quickRow.AddChild(MakeSmallButton("🃏评这手牌", () => TriggerCompanionPrompt("", "quick_rate_pick")));
-        quickRow.AddChild(MakeSmallButton("👋戳TA", () => TriggerCompanionPrompt("", "quick_poke")));
-        quickRow.AddChild(MakeSmallButton("🛡️我防", () => SendHumanChat("这回合我来架盾抗伤！")));
-        quickRow.AddChild(MakeSmallButton("⚔️集火", () => SendHumanChat("大家集中火力秒高威胁怪！")));
-
-        // ---- Text Input Row ----
-        HBoxContainer inputRow = new HBoxContainer();
-        inputRow.AddThemeConstantOverride("separation", (int)(5 * scale));
-        v.AddChild(inputRow);
-
-        _chatInput = new LineEdit
-        {
-            PlaceholderText = "对 [👥 全队] 说话… (按 Tab 切换单聊对象)",
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            CustomMinimumSize = new Vector2(230 * scale, 30 * scale),
-        };
-        if (Hud.BodyFont != null) _chatInput.AddThemeFontOverride("font", Hud.BodyFont);
-        _chatInput.AddThemeFontSizeOverride("font_size", Math.Max(11, (int)(12 * scale)));
-        _chatInput.TextSubmitted += txt =>
-        {
-            string trimmed = (txt ?? "").Trim();
-            _chatInput.Text = "";
-            _chatInput.ReleaseFocus();
-            if (!string.IsNullOrEmpty(trimmed))
-            {
-                SendHumanChat(trimmed);
-            }
-        };
-        inputRow.AddChild(_chatInput);
-
-        inputRow.AddChild(MakeSmallButton("发送", () =>
-        {
-            string trimmed = (_chatInput.Text ?? "").Trim();
-            _chatInput.Text = "";
-            _chatInput.ReleaseFocus();
-            if (!string.IsNullOrEmpty(trimmed))
-            {
-                SendHumanChat(trimmed);
-            }
-        }));
-
+        _view.SetRole(SpmtNetRelay.IsHostOrSolo);
         SpmtNetRelay.PacketReceivedOnMainThread += OnSpmtNetworkPacket;
-        VirtualBotRegistry.RosterChanged += () => RefreshTargetAvatarBar(force: true);
-
-        AppendSystemNotice("欢迎使用 SpireMate！F4 开关面板，长按 F2 语音对话，F3 开关语音播报；战斗中点击队友头像或人物可开关查看队友手牌。");
+        VirtualBotRegistry.RosterChanged += OnRosterChanged;
+        BindCompanion();
         RefreshTargetAvatarBar(force: true);
     }
+
+    private void OnRosterChanged() => _rosterCountdown = 0;
 
     public void SetPanelOpen(bool open)
     {
         _cfg.ChatPanelOpen = open;
-        _sidebarPanel.Visible = open;
-        _collapsedPillBtn.Visible = !open;
-        if (!open && _chatInput.HasFocus()) _chatInput.ReleaseFocus();
+        _view.Show(open);
         _cfg.Save(_configPath);
     }
+
+    internal void CycleChannel() => _view.Cycle();
 
     public void TogglePanel() => SetPanelOpen(!IsPanelOpen);
 
@@ -346,11 +150,8 @@ public sealed class ChatSidebarPanel : IDisposable
 
     public void RefreshTakeoverButtons()
     {
-        int cur = Math.Clamp(_cfg.HumanTakeoverMode, 0, 2);
-        for (int i = 0; i < 3; i++)
-        {
-            _takeoverBtns[i].Modulate = i == cur ? new Color(0.60f, 1.0f, 0.72f) : new Color(0.80f, 0.80f, 0.84f);
-        }
+        _view.SetMode(_cfg.HumanTakeoverMode);
+        _presenceTimer = 0;
     }
 
     public void AppendBotTacticalSignal(int seat, string botName, string text)
@@ -369,28 +170,24 @@ public sealed class ChatSidebarPanel : IDisposable
         }
     }
 
-    public void Tick(double deltaSec)
+    internal void Tick(double deltaSec, Rect2 hud, MateLink link)
     {
-        PositionControls();
-        AdaptRoleUi();
-        RefreshTargetAvatarBar(force: false);
-
-        // Tab cycling across [👥 全队] -> [2P Bot] -> [3P Bot] -> [4P Bot] when panel is open!
-        bool tabDown = Input.IsKeyPressed(Key.Tab);
-        if (tabDown && !_prevTabDown && IsPanelOpen && (_chatInput.HasFocus() || _availableBotTargets.Count > 0))
+        var runManager = RunManager.Instance;
+        RunState? run = runManager?.DebugOnlyGetState();
+        bool playing = run != null && runManager?.HasRunEnded == false;
+        _view.SetRole(SpmtNetRelay.IsHostOrSolo, playing && run?.Players.Count == 1);
+        if (!SpmtNetRelay.IsHostOrSolo && _tavernManager.Visible) _tavernManager.Hide();
+        TickPresence(run, deltaSec);
+        _view.SetLink(link);
+        _view.Place(_layer.GetViewport().GetVisibleRect().Size, playing, hud);
+        _rosterCountdown -= deltaSec;
+        if (_rosterCountdown <= 0)
         {
-            if (_chatInput.HasFocus())
-            {
-                CycleLockedTarget();
-            }
+            RefreshTargetAvatarBar(force: false);
+            _rosterCountdown = 0.25;
         }
-        _prevTabDown = tabDown;
-
-        // Voice Tick
         _voice.Tick(deltaSec, _cfg.VoiceOutputEnabled);
-        string vHint = _voice.StatusHint;
-        _voiceHintLabel.Visible = !string.IsNullOrEmpty(vHint);
-        if (_voiceHintLabel.Visible) _voiceHintLabel.Text = vHint;
+        _view.VoiceHint(_voice.StatusHint);
 
         // Staggered multi-bot sequential bubble reveal (2P -> 0.55s -> 3P -> 0.55s -> 4P)
         double nowSec = Time.GetTicksMsec() / 1000.0;
@@ -416,79 +213,8 @@ public sealed class ChatSidebarPanel : IDisposable
         }
     }
 
-    private void OnPanelDragGuiInput(InputEvent e)
-    {
-        if (e is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Left)
-        {
-            _dragging = mb.Pressed;
-            _dragOffset = _sidebarPanel.GlobalPosition - mb.GlobalPosition;
-        }
-        else if (e is InputEventMouseMotion mm && _dragging)
-        {
-            Viewport? vp = _layer.GetViewport();
-            Vector2 vpSize = vp?.GetVisibleRect().Size ?? new Vector2(1920, 1080);
-            Vector2 next = mm.GlobalPosition + _dragOffset;
-            _customPos = new Vector2(
-                Math.Clamp(next.X, 4f, Math.Max(4f, vpSize.X - 180f)),
-                Math.Clamp(next.Y, 4f, Math.Max(4f, vpSize.Y - 100f)));
-            _sidebarPanel.Position = _customPos;
-        }
-    }
-
-    private void PositionControls()
-    {
-        Viewport? vp = _layer.GetViewport();
-        Vector2 vpSize = vp?.GetVisibleRect().Size ?? new Vector2(1920, 1080);
-        if (vpSize.X <= 0 || vpSize.Y <= 0) vpSize = new Vector2(1920, 1080);
-
-        bool inActiveRun = RunManager.Instance?.DebugOnlyGetState() != null && !(RunManager.Instance?.HasRunEnded ?? true);
-        Vector2 pSize = _sidebarPanel.Size;
-        if (pSize.X < 200f || pSize.Y < 200f) pSize = new Vector2(340f * _scale, 430f * _scale);
-
-        _collapsedPillBtn.Position = inActiveRun
-            ? new Vector2(Math.Max(18f * _scale, vpSize.X - 230f * _scale), 92f * _scale)
-            : new Vector2(18f * _scale, 380f * _scale);
-
-        if (_customPos.X >= 0 && _customPos.Y >= 0)
-        {
-            _sidebarPanel.Position = _customPos;
-            return;
-        }
-        // In Menu/Lobby: Left-lower dock (Y=380*scale) so all 4 top-left lobby player slots AND bottom-right Embark stay unobstructed.
-        // In Active Run: Right-lower dock (below SpireAdvisor's top-right HUD) so all 4 top-left teammate portraits & standing heroes stay unobstructed!
-        if (inActiveRun)
-        {
-            _sidebarPanel.Position = new Vector2(
-                Math.Max(18f * _scale, vpSize.X - pSize.X - 18f * _scale),
-                Math.Clamp(445f * _scale, 60f, Math.Max(60f, vpSize.Y - pSize.Y - 95f)));
-        }
-        else
-        {
-            _sidebarPanel.Position = new Vector2(
-                18f * _scale,
-                Math.Clamp(380f * _scale, 60f, Math.Max(60f, vpSize.Y - pSize.Y - 120f)));
-        }
-    }
-
-    private void AdaptRoleUi()
-    {
-        bool isHost = SpmtNetRelay.IsHostOrSolo;
-        _hostManageRow.Visible = isHost;
-        _roleBadgeLabel.Text = isHost ? "👑 SpireMate 搭子互动 (房主)" : "🤝 SpireMate 联机互动 (队友)";
-    }
-
-    private void RefreshVoiceButtons()
-    {
-        bool micOn = _voice.IsContinuousMicEnabled;
-        bool ptt = _voice.IsPushToTalkActive;
-        _micToggleBtn.Text = ptt
-            ? " 🎙️ F2说话中… "
-            : (micOn ? " 🎤 语音常开:开 " : " 🎤 常开:关(长按F2说) ");
-        _micToggleBtn.Modulate = (ptt || micOn) ? new Color(0.55f, 1.0f, 0.68f) : new Color(0.85f, 0.85f, 0.88f);
-
-        _ttsToggleBtn.Text = _cfg.VoiceOutputEnabled ? " 🔊 语音(F3):开 " : " 🔇 语音(F3):关 ";
-        _ttsToggleBtn.Modulate = _cfg.VoiceOutputEnabled ? new Color(0.55f, 1.0f, 0.68f) : new Color(0.85f, 0.85f, 0.88f);
-    }
+    private void RefreshVoiceButtons() =>
+        _view.SetVoice(_voice.IsContinuousMicEnabled, _voice.IsPushToTalkActive, _cfg.VoiceOutputEnabled);
 
     private void RefreshTargetAvatarBar(bool force)
     {
@@ -503,7 +229,7 @@ public sealed class ChatSidebarPanel : IDisposable
                 VirtualBotSlot? b = VirtualBotRegistry.GetBotForSeat(run, s);
                 if (b != null)
                 {
-                    targets.Add((s, $"🤖{s + 1}P·{b.DisplayName}"));
+                    targets.Add((s, b.DisplayName));
                 }
             }
         }
@@ -511,72 +237,24 @@ public sealed class ChatSidebarPanel : IDisposable
         {
             for (int i = 0; i < roster.Count; i++)
             {
-                targets.Add((i + 1, $"🤖{i + 2}P·{roster[i].DisplayName}"));
+                targets.Add((i + 1, roster[i].DisplayName));
             }
         }
 
-        string sig = _lockedTargetSeat + "|" + string.Join(",", targets.Select(t => $"{t.Seat}:{t.Label}"));
+        _view.SetPublicAvailable(run != null ? run.Players.Count > 1 :
+            VirtualLobbyInjector.CurrentLobby?.Players.Count > 1 || roster.Count > 0);
+        string sig = string.Join(",", targets.Select(t => $"{t.Seat}:{t.Label}"));
         if (!force && sig == _targetBarSig) return;
         _targetBarSig = sig;
 
-        _availableBotTargets.Clear();
-        foreach (var t in targets) _availableBotTargets.Add(t.Seat);
-        if (_lockedTargetSeat >= 0 && !_availableBotTargets.Contains(_lockedTargetSeat))
-        {
-            _lockedTargetSeat = -1;
-        }
-
-        foreach (Node c in _targetAvatarsRow.GetChildren()) c.QueueFree();
-
-        Button teamBtn = MakeSmallButton("👥 全队", () =>
-        {
-            _lockedTargetSeat = -1;
-            RefreshTargetAvatarBar(force: true);
-        });
-        teamBtn.Modulate = _lockedTargetSeat == -1 ? new Color(1.0f, 0.90f, 0.45f) : new Color(0.76f, 0.78f, 0.82f);
-        _targetAvatarsRow.AddChild(teamBtn);
-
-        string activeTargetName = "👥 全队 (顺序每人1句)";
-        foreach ((int seat, string lbl) in targets)
-        {
-            int targetSeat = seat;
-            string targetLbl = lbl;
-            Button bBtn = MakeSmallButton(lbl, () =>
-            {
-                _lockedTargetSeat = targetSeat;
-                RefreshTargetAvatarBar(force: true);
-            });
-            bool active = _lockedTargetSeat == targetSeat;
-            bBtn.Modulate = active ? VirtualBotRegistry.GetSeatColor(targetSeat) : new Color(0.76f, 0.78f, 0.82f);
-            if (active) activeTargetName = targetLbl;
-            _targetAvatarsRow.AddChild(bBtn);
-        }
-
-        _chatInput.PlaceholderText = $"对 [{activeTargetName}] 说话… (Tab切人)";
-    }
-
-    private void CycleLockedTarget()
-    {
-        if (_availableBotTargets.Count == 0)
-        {
-            _lockedTargetSeat = -1;
-            return;
-        }
-        if (_lockedTargetSeat < 0)
-        {
-            _lockedTargetSeat = _availableBotTargets[0];
-        }
-        else
-        {
-            int idx = _availableBotTargets.IndexOf(_lockedTargetSeat);
-            _lockedTargetSeat = (idx < 0 || idx + 1 >= _availableBotTargets.Count) ? -1 : _availableBotTargets[idx + 1];
-        }
-        RefreshTargetAvatarBar(force: true);
+        _view.SetTargets(targets);
     }
 
     private void OnVoiceWavCaptured(byte[] wavBytes)
     {
-        if (SpmtNetRelay.IsHostOrSolo)
+        int voiceChannel = _channelVersion;
+        int target = _lockedTargetSeat;
+        if (_view.Private || SpmtNetRelay.IsHostOrSolo)
         {
             JsonObject req = new JsonObject
             {
@@ -585,6 +263,7 @@ public sealed class ChatSidebarPanel : IDisposable
             };
             _client.PostSpireMateRpc(req, wavBytes, reply =>
             {
+                if (_disposed || voiceChannel != _channelVersion || (!_view.Private && target != _lockedTargetSeat)) return;
                 if (reply["ok"]?.GetValue<bool>() ?? false)
                 {
                     string txt = (reply["text"]?.GetValue<string>() ?? "").Trim();
@@ -597,7 +276,7 @@ public sealed class ChatSidebarPanel : IDisposable
                 {
                     AppendSystemNotice("语音转写提示: " + (reply["error"]?.GetValue<string>() ?? "未识别到清晰语音"));
                 }
-            });
+            }, _view.Private ? _cfg.CompanionPort : null);
         }
         else
         {
@@ -618,6 +297,7 @@ public sealed class ChatSidebarPanel : IDisposable
 
     public void SendHumanChat(string message)
     {
+        if (_view.Private) { SendPrivate(message); return; }
         RunState? run = RunManager.Instance?.DebugOnlyGetState();
         int mySeat = run != null ? Scanner.ResolveLocalSeat(run) : 0;
         string myName = VirtualBotRegistry.GetSeatDisplayName(run, mySeat);
@@ -653,6 +333,16 @@ public sealed class ChatSidebarPanel : IDisposable
 
     private void TriggerCompanionPrompt(string userMsg, string triggerKind)
     {
+        if (_view.Private)
+        {
+            SendPrivate(triggerKind switch
+            {
+                "quick_ask_move" => "这回合怎么打比较好？",
+                "quick_rate_pick" => "帮我看看现在的手牌吧。",
+                _ => "嘿，今天怎么样？"
+            });
+            return;
+        }
         RunState? run = RunManager.Instance?.DebugOnlyGetState();
         int mySeat = run != null ? Scanner.ResolveLocalSeat(run) : 0;
         string myName = VirtualBotRegistry.GetSeatDisplayName(run, mySeat);
@@ -683,7 +373,7 @@ public sealed class ChatSidebarPanel : IDisposable
         {
             if (triggerKind != "user_chat")
             {
-                AppendSystemNotice("当前还没有添加 AI 队友，点击上方「➕ 加AI队友」即可召唤搭子互动！");
+                AppendSystemNotice("当前还没有添加 AI 队友，点击上方「+ 队友」即可召唤搭子互动！");
             }
             return;
         }
@@ -693,8 +383,9 @@ public sealed class ChatSidebarPanel : IDisposable
         {
             ["op"] = "spmt_chat",
             ["id"] = ++_rpcIdCounter,
-            ["game"] = _sessionId,
+            ["game"] = ChatSession,
             ["target_mode"] = targetMode,
+            ["one_reply"] = true,
             ["target_seat"] = targetSeat >= 0 ? targetSeat : null,
             ["bots"] = botsArr,
             ["message"] = message,
@@ -705,8 +396,10 @@ public sealed class ChatSidebarPanel : IDisposable
             ["team_snapshot"] = BuildLiveTeamSnapshotJson(run),
         };
 
+        int room = _roomVersion;
         _client.PostSpireMateRpc(req, null, reply =>
         {
+            if (_disposed || room != _roomVersion || !SpmtNetRelay.IsHostOrSolo) return;
             if (!(reply["ok"]?.GetValue<bool>() ?? false) || reply["replies"] is not JsonArray reps)
             {
                 return;
@@ -742,7 +435,13 @@ public sealed class ChatSidebarPanel : IDisposable
         string kind = hdr["spmt"]?.GetValue<string>() ?? "";
         switch (kind)
         {
-            case "chat_msg":
+            case "mate_status_req" when SpmtNetRelay.IsHostOrSolo:
+                ReceivePresence(SpmtNetRelay.HumanSeat(senderId), hdr, true);
+                break;
+            case "mate_status" when !SpmtNetRelay.IsHostOrSolo:
+                ReceivePresence(hdr["seat"]?.GetValue<int>() ?? -1, hdr, false);
+                break;
+            case "chat_msg" when !SpmtNetRelay.IsHostOrSolo:
             {
                 int seat = hdr["seat"]?.GetValue<int>() ?? 0;
                 string sender = hdr["sender"]?.GetValue<string>() ?? "队友";
@@ -770,10 +469,11 @@ public sealed class ChatSidebarPanel : IDisposable
             }
             case "client_chat_req" when SpmtNetRelay.IsHostOrSolo:
             {
-                int seat = hdr["seat"]?.GetValue<int>() ?? 1;
-                string speaker = hdr["speaker"]?.GetValue<string>() ?? $"玩家{seat + 1}P";
+                int seat = SpmtNetRelay.HumanSeat(senderId);
+                if (seat < 0) return;
+                string speaker = VirtualBotRegistry.GetSeatDisplayName(RunManager.Instance?.DebugOnlyGetState(), seat);
                 int tSeat = hdr["target_seat"]?.GetValue<int>() ?? -1;
-                string tHint = hdr["target_hint"]?.GetValue<string>() ?? "";
+                string tHint = ResolveTargetHintLabel(RunManager.Instance?.DebugOnlyGetState(), tSeat);
                 string trig = hdr["trigger_kind"]?.GetValue<string>() ?? "user_chat";
                 string text = hdr["text"]?.GetValue<string>() ?? "";
 
@@ -794,8 +494,9 @@ public sealed class ChatSidebarPanel : IDisposable
             }
             case "client_voice_req" when SpmtNetRelay.IsHostOrSolo:
             {
-                int seat = hdr["seat"]?.GetValue<int>() ?? 1;
-                string speaker = hdr["speaker"]?.GetValue<string>() ?? $"玩家{seat + 1}P";
+                int seat = SpmtNetRelay.HumanSeat(senderId);
+                if (seat < 0) return;
+                string speaker = VirtualBotRegistry.GetSeatDisplayName(RunManager.Instance?.DebugOnlyGetState(), seat);
                 int tSeat = hdr["target_seat"]?.GetValue<int>() ?? -1;
                 string wavB64 = hdr["wav_b64"]?.GetValue<string>() ?? "";
                 if (string.IsNullOrEmpty(wavB64)) break;
@@ -806,8 +507,10 @@ public sealed class ChatSidebarPanel : IDisposable
                     ["id"] = ++_rpcIdCounter,
                     ["wav_b64"] = wavB64,
                 };
+                int room = _roomVersion;
                 _client.PostSpireMateRpc(sttReq, null, rep =>
                 {
+                    if (_disposed || room != _roomVersion || !SpmtNetRelay.IsHostOrSolo || SpmtNetRelay.HumanSeat(senderId) != seat) return;
                     string txt = (rep["text"]?.GetValue<string>() ?? "").Trim();
                     if (string.IsNullOrEmpty(txt)) return;
                     string tHint = ResolveTargetHintLabel(RunManager.Instance?.DebugOnlyGetState(), tSeat);
@@ -972,84 +675,36 @@ public sealed class ChatSidebarPanel : IDisposable
         if (targetSeat < 0) return "";
         if (run != null && targetSeat < run.Players.Count)
         {
-            return $"▸ {targetSeat + 1}P·{VirtualBotRegistry.GetSeatDisplayName(run, targetSeat)}";
+            return $"@{targetSeat + 1}P·{VirtualBotRegistry.GetSeatDisplayName(run, targetSeat)}";
         }
         IReadOnlyList<VirtualBotSlot> roster = VirtualBotRegistry.GetBotsSnapshot();
         int idx = targetSeat - 1;
-        if (idx >= 0 && idx < roster.Count) return $"▸ {roster[idx].DisplayName}";
-        return $"▸ {targetSeat + 1}P";
+        if (idx >= 0 && idx < roster.Count) return $"@{roster[idx].DisplayName}";
+        return $"@{targetSeat + 1}P";
     }
 
     private void AppendSystemNotice(string text)
     {
-        Label lbl = MakeLabel("💡 " + text, 11, Hud.Mid, bold: false);
-        lbl.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _msgList.AddChild(lbl);
-        TrimAndScrollBottom();
+        if (!_disposed) _view.Notice(text);
     }
 
     private void AppendChatBubble(int seat, string sender, string targetHint, string text)
     {
-        Color seatCol = VirtualBotRegistry.GetSeatColor(seat);
-        VBoxContainer item = new VBoxContainer();
-        item.AddThemeConstantOverride("separation", 1);
-
-        string hdrTxt = string.IsNullOrEmpty(targetHint) ? sender : $"{sender}  {targetHint}";
-        Label hdrLbl = MakeLabel(hdrTxt, 11, seatCol, bold: true);
-        Label bodyLbl = MakeLabel(text, 12, Hud.Cream, bold: false);
-        bodyLbl.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-
-        item.AddChild(hdrLbl);
-        item.AddChild(bodyLbl);
-        _msgList.AddChild(item);
-
-        _plainHistoryForSave.Add($"{hdrTxt}: {text}");
+        if (_disposed) return;
+        _view.Post(MateDock.Team, seat, sender, targetHint, text);
+        string header = string.IsNullOrEmpty(targetHint) ? sender : $"{sender}  {targetHint}";
+        _plainHistoryForSave.Add($"{header}: {text}");
         if (_plainHistoryForSave.Count > 30) _plainHistoryForSave.RemoveAt(0);
-
-        TrimAndScrollBottom();
-    }
-
-    private void TrimAndScrollBottom()
-    {
-        while (_msgList.GetChildCount() > 45)
-        {
-            Node oldest = _msgList.GetChild(0);
-            _msgList.RemoveChild(oldest);
-            oldest.QueueFree();
-        }
-        Callable.From(() =>
-        {
-            ScrollBar? vbar = _msgScroll.GetVScrollBar();
-            if (vbar != null) _msgScroll.ScrollVertical = (int)vbar.MaxValue + 500;
-        }).CallDeferred();
-    }
-
-    private Label MakeLabel(string text, int size, Color color, bool bold)
-    {
-        Label l = new Label { Text = text };
-        Font? f = bold ? (Hud.BoldFont ?? Hud.BodyFont) : Hud.BodyFont;
-        if (f != null) l.AddThemeFontOverride("font", f);
-        l.AddThemeFontSizeOverride("font_size", Math.Max(10, (int)(size * _scale)));
-        l.AddThemeColorOverride("font_color", color);
-        return l;
-    }
-
-    private Button MakeSmallButton(string text, Action onClick)
-    {
-        Button b = new Button
-        {
-            Text = " " + text + " ",
-            FocusMode = Control.FocusModeEnum.None,
-        };
-        if (Hud.BodyFont != null) b.AddThemeFontOverride("font", Hud.BodyFont);
-        b.AddThemeFontSizeOverride("font_size", Math.Max(10, (int)(11 * _scale)));
-        b.Pressed += onClick;
-        return b;
     }
 
     public void Dispose()
     {
+        if (_disposed) return;
+        _disposed = true;
         SpmtNetRelay.PacketReceivedOnMainThread -= OnSpmtNetworkPacket;
+        VirtualBotRegistry.RosterChanged -= OnRosterChanged;
+        _tavernManager.Detach();
         _voice.Dispose();
+        if (GodotObject.IsInstanceValid(_layer)) _layer.QueueFree();
     }
 }

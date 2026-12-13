@@ -24,6 +24,15 @@
     <Compile Include="Shim/**/*.cs" />
     <Compile Include="src/**/*.cs" />
   </ItemGroup>
+  <PropertyGroup Condition="'$(Workshop)' == 'true'">
+    <DefineConstants>$(DefineConstants);WORKSHOP</DefineConstants>
+    <AssemblyName>SpireMate</AssemblyName>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Workshop)' == 'true'">
+    <Compile Remove="src/Net/ManagedServer.cs;HostSrc/SpireHost.Core/Engine/HostProfile.cs;HostSrc/SpireHost.Driver/HookCache.Previews.cs" />
+    <Compile Include="Workshop/HostProfile.cs;$(WorkshopPreview)" />
+  </ItemGroup>
   <ItemGroup>
     <Reference Include="sts2"><HintPath>$(Sts2RefsDir)/sts2.publicized.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="GodotSharp"><HintPath>$(Sts2RefsDir)/GodotSharp.dll</HintPath><Private>false</Private></Reference>

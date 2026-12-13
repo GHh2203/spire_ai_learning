@@ -1,0 +1,94 @@
+{
+  "experiment": "V2.3_H100_Stage1_Milestone_To_80_Blind_Test",
+  "character": "NECROBINDER",
+  "training_summary": {
+    "episodes_trained": 2102
+  },
+  "blind_test80_final_verdict": {
+    "n_test_seeds": 80,
+    "arm_a_official_v22_greedy": {
+      "wins": 70,
+      "losses": 10,
+      "win_rate": 0.875,
+      "wilson_95_ci": [
+        0.785,
+        0.9307
+      ]
+    },
+    "arm_b_v23_deep_unfrozen_distilled_greedy": {
+      "alpha": 1.0,
+      "wins": 72,
+      "losses": 8,
+      "win_rate": 0.9,
+      "wilson_95_ci": [
+        0.8149,
+        0.9485
+      ],
+      "vs_official_mcnemar": {
+        "n_paired": 80,
+        "both_win": 67,
+        "both_loss": 5,
+        "rescued_count": 5,
+        "regressed_count": 3,
+        "net_win_gain": 2,
+        "rescued_seeds": [
+          "Q0TH20TG0Q0E",
+          "7JFE1GU43CGV",
+          "T3C89C808116",
+          "P34L70J1BU6R",
+          "ZXUY7S6X3RXB"
+        ],
+        "regressed_seeds": [
+          "YJU45KQC2DPY",
+          "3CP1WLLWSJD7",
+          "TWKAFG0VXHMV"
+        ],
+        "mcnemar_p_one_sided": 0.36328,
+        "mcnemar_p_two_sided": 0.72656
+      }
+    },
+    "arm_c_full_v23_deep_plus_boss_cvar": {
+      "wins": 72,
+      "losses": 8,
+      "win_rate": 0.9,
+      "wilson_95_ci": [
+        0.8149,
+        0.9485
+      ],
+      "vs_official_mcnemar": {
+        "n_paired": 80,
+        "both_win": 67,
+        "both_loss": 5,
+        "rescued_count": 5,
+        "regressed_count": 3,
+        "net_win_gain": 2,
+        "rescued_seeds": [
+          "Q0TH20TG0Q0E",
+          "7JFE1GU43CGV",
+          "T3C89C808116",
+          "P34L70J1BU6R",
+          "ZXUY7S6X3RXB"
+        ],
+        "regressed_seeds": [
+          "YJU45KQC2DPY",
+          "3CP1WLLWSJD7",
+          "TWKAFG0VXHMV"
+        ],
+        "mcnemar_p_one_sided": 0.36328,
+        "mcnemar_p_two_sided": 0.72656
+      },
+      "vs_arm_b_mcnemar": {
+        "n_paired": 80,
+        "both_win": 72,
+        "both_loss": 8,
+        "rescued_count": 0,
+        "regressed_count": 0,
+        "net_win_gain": 0,
+        "rescued_seeds": [],
+        "regressed_seeds": [],
+        "mcnemar_p_one_sided": 1.0,
+        "mcnemar_p_two_sided": 1.0
+      }
+    }
+  }
+}

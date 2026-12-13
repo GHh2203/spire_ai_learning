@@ -1,0 +1,398 @@
+{
+  "total_episodes_trained": 32398,
+  "characters": {
+    "DEFECT": {
+      "base_checkpoint": "DEFECT-s48d12-h15-v104813-ema.pt",
+      "exported_mod_checkpoint": "DEFECT-v23-h100-distilled-ema.pt",
+      "stage1_episodes": 2200,
+      "stage2_episodes": 6976,
+      "unique_fresh_random_seeds": 5781,
+      "ppo_updates": 218,
+      "exit_samples": 414,
+      "exit_overrides": 19,
+      "rescued_hard_seeds_in_train": 646,
+      "val50_official": 47,
+      "val50_stage2": 50,
+      "selected_candidate": "bestgate_a0.85",
+      "selected_alpha": 0.85,
+      "blind80_official_arm_a": 74,
+      "blind80_stage1_arm_b_greedy": 77,
+      "blind80_stage1_arm_c_cvar": 77,
+      "blind80_stage2_arm_b_greedy": 76,
+      "blind80_stage2_arm_c_cvar": 76,
+      "stage2_arm_b_mcnemar_vs_official": {
+        "n_paired": 80,
+        "both_win": 72,
+        "both_loss": 2,
+        "rescued_count": 4,
+        "regressed_count": 2,
+        "net_win_gain": 2,
+        "rescued_seeds": [
+          "Q4SGAJZ7UQ87",
+          "KVS8QK2HBRCH",
+          "PH9JTJG8QD0Y",
+          "ZN50NHKJT6C9"
+        ],
+        "regressed_seeds": [
+          "GG33VCYQA7JS",
+          "JD4U4SLF9LW6"
+        ],
+        "mcnemar_p_one_sided": 0.34375,
+        "mcnemar_p_two_sided": 0.6875
+      },
+      "stage2_arm_c_mcnemar_vs_official": {
+        "n_paired": 80,
+        "both_win": 72,
+        "both_loss": 2,
+        "rescued_count": 4,
+        "regressed_count": 2,
+        "net_win_gain": 2,
+        "rescued_seeds": [
+          "Q4SGAJZ7UQ87",
+          "KVS8QK2HBRCH",
+          "PH9JTJG8QD0Y",
+          "ZN50NHKJT6C9"
+        ],
+        "regressed_seeds": [
+          "GG33VCYQA7JS",
+          "JD4U4SLF9LW6"
+        ],
+        "mcnemar_p_one_sided": 0.34375,
+        "mcnemar_p_two_sided": 0.6875
+      },
+      "learned_causal_macro_weights": {
+        "severe_curse_gain": -0.0028,
+        "mild_curse_gain": -0.0106,
+        "curse_removal": -0.012,
+        "safe_nonboss_pot_use": 0.0048,
+        "preboss_pot_acquire": -0.0007,
+        "deck_bloat_pick": -0.0119,
+        "bloated_card_skip": 0.0,
+        "act23_wounded_elite": 0.019,
+        "curse_or_preboss_shop_route": -0.0123,
+        "wounded_rest_route": 0.004
+      }
+    },
+    "IRONCLAD": {
+      "base_checkpoint": "IRONCLAD-s49r4-h18-v97070-ema.pt",
+      "exported_mod_checkpoint": "IRONCLAD-v23-h100-distilled-ema.pt",
+      "stage1_episodes": 2284,
+      "stage2_episodes": 7040,
+      "unique_fresh_random_seeds": 5777,
+      "ppo_updates": 220,
+      "exit_samples": 386,
+      "exit_overrides": 16,
+      "rescued_hard_seeds_in_train": 635,
+      "val50_official": 47,
+      "val50_stage2": 50,
+      "selected_candidate": "deep_ema_a1.00",
+      "selected_alpha": 1.0,
+      "blind80_official_arm_a": 74,
+      "blind80_stage1_arm_b_greedy": 70,
+      "blind80_stage1_arm_c_cvar": 74,
+      "blind80_stage2_arm_b_greedy": 73,
+      "blind80_stage2_arm_c_cvar": 73,
+      "stage2_arm_b_mcnemar_vs_official": {
+        "n_paired": 80,
+        "both_win": 70,
+        "both_loss": 3,
+        "rescued_count": 3,
+        "regressed_count": 4,
+        "net_win_gain": -1,
+        "rescued_seeds": [
+          "64YRKJ4C04Y3",
+          "UKSHKU79HTX8",
+          "0E28VLEUPGFW"
+        ],
+        "regressed_seeds": [
+          "KDW2EPN3FUCU",
+          "QM6J153ZXRJ1",
+          "74PT7W924G00",
+          "EHCZYP6ZSX8F"
+        ],
+        "mcnemar_p_one_sided": 1.0,
+        "mcnemar_p_two_sided": 1.0
+      },
+      "stage2_arm_c_mcnemar_vs_official": {
+        "n_paired": 80,
+        "both_win": 70,
+        "both_loss": 3,
+        "rescued_count": 3,
+        "regressed_count": 4,
+        "net_win_gain": -1,
+        "rescued_seeds": [
+          "64YRKJ4C04Y3",
+          "UKSHKU79HTX8",
+          "0E28VLEUPGFW"
+        ],
+        "regressed_seeds": [
+          "NAN1PK4D1ZAA",
+          "KDW2EPN3FUCU",
+          "74PT7W924G00",
+          "EHCZYP6ZSX8F"
+        ],
+        "mcnemar_p_one_sided": 1.0,
+        "mcnemar_p_two_sided": 1.0
+      },
+      "learned_causal_macro_weights": {
+        "severe_curse_gain": -0.0469,
+        "mild_curse_gain": -0.0049,
+        "curse_removal": -0.0125,
+        "safe_nonboss_pot_use": 0.0049,
+        "preboss_pot_acquire": -0.021,
+        "deck_bloat_pick": -0.0081,
+        "bloated_card_skip": 0.0,
+        "act23_wounded_elite": -0.0201,
+        "curse_or_preboss_shop_route": -0.0001,
+        "wounded_rest_route": 0.0158
+      }
+    },
+    "SILENT": {
+      "base_checkpoint": "SILENT-s59r4-h18-v244774-ema.pt",
+      "exported_mod_checkpoint": "SILENT-v23-h100-distilled-ema.pt",
+      "stage1_episodes": 1760,
+      "stage2_episodes": 5602,
+      "unique_fresh_random_seeds": 4583,
+      "ppo_updates": 175,
+      "exit_samples": 341,
+      "exit_overrides": 11,
+      "rescued_hard_seeds_in_train": 0,
+      "val50_official": 49,
+      "val50_stage2": 49,
+      "selected_candidate": "bestgate_a0.85",
+      "selected_alpha": 0.85,
+      "blind80_official_arm_a": 73,
+      "blind80_stage1_arm_b_greedy": 75,
+      "blind80_stage1_arm_c_cvar": 75,
+      "blind80_stage2_arm_b_greedy": 76,
+      "blind80_stage2_arm_c_cvar": 76,
+      "stage2_arm_b_mcnemar_vs_official": {
+        "n_paired": 80,
+        "both_win": 72,
+        "both_loss": 3,
+        "rescued_count": 4,
+        "regressed_count": 1,
+        "net_win_gain": 3,
+        "rescued_seeds": [
+          "Q1X5FKJPXJXE",
+          "NDYEFLYAC4X4",
+          "0SQR5258BCGK",
+          "RQRMT41459CL"
+        ],
+        "regressed_seeds": [
+          "SP1L1RKU8FMP"
+        ],
+        "mcnemar_p_one_sided": 0.1875,
+        "mcnemar_p_two_sided": 0.375
+      },
+      "stage2_arm_c_mcnemar_vs_official": {
+        "n_paired": 80,
+        "both_win": 72,
+        "both_loss": 3,
+        "rescued_count": 4,
+        "regressed_count": 1,
+        "net_win_gain": 3,
+        "rescued_seeds": [
+          "Q1X5FKJPXJXE",
+          "NDYEFLYAC4X4",
+          "0SQR5258BCGK",
+          "RQRMT41459CL"
+        ],
+        "regressed_seeds": [
+          "SP1L1RKU8FMP"
+        ],
+        "mcnemar_p_one_sided": 0.1875,
+        "mcnemar_p_two_sided": 0.375
+      },
+      "learned_causal_macro_weights": {
+        "severe_curse_gain": -0.0012,
+        "mild_curse_gain": -0.0052,
+        "curse_removal": 0.0084,
+        "safe_nonboss_pot_use": -0.0021,
+        "preboss_pot_acquire": -0.0014,
+        "deck_bloat_pick": -0.0116,
+        "bloated_card_skip": 0.0,
+        "act23_wounded_elite": 0.0005,
+        "curse_or_preboss_shop_route": 0.0024,
+        "wounded_rest_route": 0.0106
+      }
+    },
+    "REGENT": {
+      "base_checkpoint": "REGENT-s58r4-h15-v64618-ema.pt",
+      "exported_mod_checkpoint": "REGENT-v23-h100-distilled-ema.pt",
+      "stage1_episodes": 2259,
+      "stage2_episodes": 6265,
+      "unique_fresh_random_seeds": 5176,
+      "ppo_updates": 196,
+      "exit_samples": 361,
+      "exit_overrides": 16,
+      "rescued_hard_seeds_in_train": 0,
+      "val50_official": 50,
+      "val50_stage2": 49,
+      "selected_candidate": "bestgate_a0.85",
+      "selected_alpha": 0.85,
+      "blind80_official_arm_a": 74,
+      "blind80_stage1_arm_b_greedy": 78,
+      "blind80_stage1_arm_c_cvar": 78,
+      "blind80_stage2_arm_b_greedy": 76,
+      "blind80_stage2_arm_c_cvar": 76,
+      "stage2_arm_b_mcnemar_vs_official": {
+        "n_paired": 80,
+        "both_win": 72,
+        "both_loss": 2,
+        "rescued_count": 4,
+        "regressed_count": 2,
+        "net_win_gain": 2,
+        "rescued_seeds": [
+          "2JWAMF0710GB",
+          "3NUNE4R3RS49",
+          "3P9GWG8571HN",
+          "3Q1NRJR4Q3AP"
+        ],
+        "regressed_seeds": [
+          "30GJPQ7RG8HF",
+          "3AUX7PW5GHV0"
+        ],
+        "mcnemar_p_one_sided": 0.34375,
+        "mcnemar_p_two_sided": 0.6875
+      },
+      "stage2_arm_c_mcnemar_vs_official": {
+        "n_paired": 80,
+        "both_win": 72,
+        "both_loss": 2,
+        "rescued_count": 4,
+        "regressed_count": 2,
+        "net_win_gain": 2,
+        "rescued_seeds": [
+          "2JWAMF0710GB",
+          "3NUNE4R3RS49",
+          "3P9GWG8571HN",
+          "3Q1NRJR4Q3AP"
+        ],
+        "regressed_seeds": [
+          "30GJPQ7RG8HF",
+          "3AUX7PW5GHV0"
+        ],
+        "mcnemar_p_one_sided": 0.34375,
+        "mcnemar_p_two_sided": 0.6875
+      },
+      "learned_causal_macro_weights": {
+        "severe_curse_gain": 0.0049,
+        "mild_curse_gain": -0.0016,
+        "curse_removal": -0.0195,
+        "safe_nonboss_pot_use": 0.01,
+        "preboss_pot_acquire": 0.003,
+        "deck_bloat_pick": -0.0049,
+        "bloated_card_skip": 0.0,
+        "act23_wounded_elite": 0.0063,
+        "curse_or_preboss_shop_route": -0.0126,
+        "wounded_rest_route": -0.016
+      }
+    },
+    "NECROBINDER": {
+      "base_checkpoint": "NECROBINDER-s50r4-h12-v107696-ema.pt",
+      "exported_mod_checkpoint": "NECROBINDER-v23-h100-distilled-ema.pt",
+      "stage1_episodes": 2102,
+      "stage2_episodes": 6515,
+      "unique_fresh_random_seeds": 5407,
+      "ppo_updates": 204,
+      "exit_samples": 369,
+      "exit_overrides": 30,
+      "rescued_hard_seeds_in_train": 538,
+      "val50_official": 42,
+      "val50_stage2": 49,
+      "selected_candidate": "bestgate_a0.85",
+      "selected_alpha": 0.85,
+      "blind80_official_arm_a": 70,
+      "blind80_stage1_arm_b_greedy": 72,
+      "blind80_stage1_arm_c_cvar": 72,
+      "blind80_stage2_arm_b_greedy": 73,
+      "blind80_stage2_arm_c_cvar": 73,
+      "stage2_arm_b_mcnemar_vs_official": {
+        "n_paired": 80,
+        "both_win": 68,
+        "both_loss": 5,
+        "rescued_count": 5,
+        "regressed_count": 2,
+        "net_win_gain": 3,
+        "rescued_seeds": [
+          "ZLPL1JECU60N",
+          "Q0TH20TG0Q0E",
+          "7JFE1GU43CGV",
+          "P34L70J1BU6R",
+          "ZXUY7S6X3RXB"
+        ],
+        "regressed_seeds": [
+          "Q0TMD24KTEM0",
+          "SP8RA3F7AJLW"
+        ],
+        "mcnemar_p_one_sided": 0.22656,
+        "mcnemar_p_two_sided": 0.45312
+      },
+      "stage2_arm_c_mcnemar_vs_official": {
+        "n_paired": 80,
+        "both_win": 67,
+        "both_loss": 4,
+        "rescued_count": 6,
+        "regressed_count": 3,
+        "net_win_gain": 3,
+        "rescued_seeds": [
+          "94FLR97A1V1G",
+          "ZLPL1JECU60N",
+          "Q0TH20TG0Q0E",
+          "7JFE1GU43CGV",
+          "P34L70J1BU6R",
+          "ZXUY7S6X3RXB"
+        ],
+        "regressed_seeds": [
+          "Q0TMD24KTEM0",
+          "SP8RA3F7AJLW",
+          "KXVU9CP6HHCX"
+        ],
+        "mcnemar_p_one_sided": 0.25391,
+        "mcnemar_p_two_sided": 0.50781
+      },
+      "learned_causal_macro_weights": {
+        "severe_curse_gain": -0.0123,
+        "mild_curse_gain": -0.0183,
+        "curse_removal": 0.0078,
+        "safe_nonboss_pot_use": -0.0014,
+        "preboss_pot_acquire": 0.0112,
+        "deck_bloat_pick": -0.0106,
+        "bloated_card_skip": 0.0,
+        "act23_wounded_elite": 0.0141,
+        "curse_or_preboss_shop_route": -0.0012,
+        "wounded_rest_route": 0.0194
+      }
+    }
+  },
+  "aggregate_5chars": {
+    "val250_official": "235/250 (94.00%)",
+    "val250_stage2": "247/250 (98.80%)",
+    "blind400_official_arm_a": {
+      "wins": 365,
+      "total": 400,
+      "win_rate": 0.9125
+    },
+    "blind400_stage1_arm_b_greedy": {
+      "wins": 372,
+      "total": 400,
+      "win_rate": 0.93
+    },
+    "blind400_stage1_arm_c_cvar": {
+      "wins": 376,
+      "total": 400,
+      "win_rate": 0.94
+    },
+    "blind400_stage2_arm_b_greedy": {
+      "wins": 374,
+      "total": 400,
+      "win_rate": 0.935
+    },
+    "blind400_stage2_arm_c_cvar": {
+      "wins": 374,
+      "total": 400,
+      "win_rate": 0.935
+    }
+  }
+}

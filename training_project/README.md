@@ -1,8 +1,14 @@
-# `training_project/` — 完整工业级训练、盲测复现与 5070 Ti (16GB) 远端部署工程
+# `training_project/` — 完整工业级训练、H100 五角色微调盲测与 5070 Ti (16GB) 远端部署工程
 
-本目录将 `SpireAdvisor` 的官方训练母仓库 [`YuuLuo/spirenet`](https://github.com/YuuLuo/spirenet) 与我们自主设计的 `spire_v2`（双时钟记忆 + `Predict-then-Act` 未来预测 + 多流派锚点残差）完整打通，专门针对 **RTX 5070 Ti (12GB GDDR7) + 16GB 系统内存 Windows 11 笔记本** 做了低内存调优。
+> 📄 **最新全 5 角色 H100（累计 `32,398` 局）训练结果、复盘分析与工程交接总手册**：请直接阅读 **[`HANDOFF_V23_H100_TRAINING_AND_RETROSPECTIVE.md`](./HANDOFF_V23_H100_TRAINING_AND_RETROSPECTIVE.md)**（配套盲测报告与训练曲线位于 [`results_h100/`](./results_h100/)）。
+
+本目录将 `SpireAdvisor` 的官方训练母仓库 [`YuuLuo/spirenet`](https://github.com/YuuLuo/spirenet) 与我们自主设计的 `spire_v2` / `V2.3+`（双时钟记忆 + `Predict-then-Act` 未来预测 + 多流派锚点 + 五项宏观势函数塑形 + 整幕地图 DAG 前瞻 + 守关 Boss/战损趋势 + 主干高层微解冻 + 在线 `Boss-CVaR` 搜索蒸馏）完整打通，同时支持 **大湾区大学 `NV_H100` (5 × H100 80GB) 超算集群** 与 **RTX 5070 Ti (16GB) Windows/WSL2 笔记本** 部署。
 
 ## 目录说明
+
+- `HANDOFF_V23_H100_TRAINING_AND_RETROSPECTIVE.md`：**【核心交接文档】** V2.3 全 5 角色 H100 训练架构、零泄露 `Val-50` / `Test-80` 阶段盲测总表、战士卖血/烧牌机制与通用指标冲突深度复盘、`SHA-256` 权重清单与运维复现指南。
+- `results_h100/`：从 5 张 `NVIDIA H100 80GB` 实机回传的全 5 角色（`DEFECT` / `IRONCLAD` / `SILENT` / `REGENT` / `NECROBINDER`）Stage-1 & Stage-2 零泄露盲测战报 JSON、汇总图表 `v23_h100_5chars_benchmark.png` 与全程 PPO 更新曲线 `updates_curves/`。
+- `gbu_cluster/`：大湾区大学 H100 超算集群 Slurm 作业脚本（`spire_v23_h100_marathon.sbatch`）、五角色并行提交与接力脚本、环境初始化与实时看板 `check_5chars_h100_progress.py`。
 
 - `spirenet/`：完整导入的官方无头宿主 `host/`（`.NET 9` 确定性加载 `sts2.dll`）、异步 `MaskablePPO` 训练引擎 `py/spire/`、以及全角色各 1,000 局标准开发/盲测种子面板 `eval/panels/`。
 - `configs/`：

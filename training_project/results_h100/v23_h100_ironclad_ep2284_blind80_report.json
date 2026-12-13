@@ -1,0 +1,92 @@
+{
+  "experiment": "V2.3_H100_Stage1_Milestone_To_80_Blind_Test",
+  "character": "IRONCLAD",
+  "training_summary": {
+    "episodes_trained": 2284
+  },
+  "blind_test80_final_verdict": {
+    "n_test_seeds": 80,
+    "arm_a_official_v22_greedy": {
+      "wins": 74,
+      "losses": 6,
+      "win_rate": 0.925,
+      "wilson_95_ci": [
+        0.8459,
+        0.9652
+      ]
+    },
+    "arm_b_v23_deep_unfrozen_distilled_greedy": {
+      "alpha": 1.0,
+      "wins": 70,
+      "losses": 10,
+      "win_rate": 0.875,
+      "wilson_95_ci": [
+        0.785,
+        0.9307
+      ],
+      "vs_official_mcnemar": {
+        "n_paired": 80,
+        "both_win": 70,
+        "both_loss": 6,
+        "rescued_count": 0,
+        "regressed_count": 4,
+        "net_win_gain": -4,
+        "rescued_seeds": [],
+        "regressed_seeds": [
+          "UH0R9F5VJ2RN",
+          "QM6J153ZXRJ1",
+          "1KWN0FCDUEYA",
+          "7Q4V8U7ZJ9ST"
+        ],
+        "mcnemar_p_one_sided": 1.0,
+        "mcnemar_p_two_sided": 0.125
+      }
+    },
+    "arm_c_full_v23_deep_plus_boss_cvar": {
+      "wins": 74,
+      "losses": 6,
+      "win_rate": 0.925,
+      "wilson_95_ci": [
+        0.8459,
+        0.9652
+      ],
+      "vs_official_mcnemar": {
+        "n_paired": 80,
+        "both_win": 71,
+        "both_loss": 3,
+        "rescued_count": 3,
+        "regressed_count": 3,
+        "net_win_gain": 0,
+        "rescued_seeds": [
+          "UKSHKU79HTX8",
+          "64YRKJ4C04Y3",
+          "0E28VLEUPGFW"
+        ],
+        "regressed_seeds": [
+          "UH0R9F5VJ2RN",
+          "QM6J153ZXRJ1",
+          "7Q4V8U7ZJ9ST"
+        ],
+        "mcnemar_p_one_sided": 0.65625,
+        "mcnemar_p_two_sided": 1.0
+      },
+      "vs_arm_b_mcnemar": {
+        "n_paired": 80,
+        "both_win": 70,
+        "both_loss": 6,
+        "rescued_count": 4,
+        "regressed_count": 0,
+        "net_win_gain": 4,
+        "rescued_seeds": [
+          "UKSHKU79HTX8",
+          "64YRKJ4C04Y3",
+          "0E28VLEUPGFW",
+          "1KWN0FCDUEYA"
+        ],
+        "regressed_seeds": [],
+        "mcnemar_p_one_sided": 0.0625,
+        "mcnemar_p_two_sided": 0.125
+      }
+    }
+  }
+}

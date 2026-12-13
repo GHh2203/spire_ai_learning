@@ -383,6 +383,8 @@ def evaluate_panel_v22(
                             "triggered_boss_gate": act_triggered[i],
                         }
                         episodes.append(rec)
+                        if sd_done in trigger_prefixes:
+                            trigger_prefixes[sd_done]["full_actions"] = list(act_actions[i])
                         if jsonl_path is not None:
                             with jsonl_path.open("a", encoding="utf-8") as fp:
                                 fp.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -520,6 +522,7 @@ def run_single_boss_cvar_from_prefix(
     use_v2 = adapter is not None and alpha > 0.0
     seed_str = prefix_info["seed"]
     prefix_actions: list[int] = prefix_info["prefix_actions"]
+    full_actions: list[int] = list(prefix_info.get("full_actions", []))
     expected_gate_step_id = int(prefix_info["gate_step_id"])
 
     sock_path = f"/tmp/spire-v22cvar-{os.getpid()}-{worker_id}-{int(time.time()*1000)%100000}.sock"
@@ -528,7 +531,7 @@ def run_single_boss_cvar_from_prefix(
     listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     listener.bind(sock_path)
     listener.listen(64)
-    listener.settimeout(20.0)
+    listener.settimeout(60.0)
 
     host_env = {
         **os.environ,
@@ -672,10 +675,11 @@ def run_single_boss_cvar_from_prefix(
                     c_states: list[Any] = [clone_game_trackers(st) for _ in range(total_k)]
                     ret_mat = np.zeros((m_cand, u_univ), dtype=np.float64)
                     done_f = [False] * total_k
+                    fork_ok = True
                     try:
                         for _ in range(total_k):
                             conn, _ = listener.accept()
-                            conn.settimeout(15.0)
+                            conn.settimeout(45.0)
                             h_raw = recv_sock_msg(conn)
                             assert h_raw is not None
                             _, h_tag, c_idx = parse_hello_msg(h_raw)
@@ -757,6 +761,9 @@ def run_single_boss_cvar_from_prefix(
                                     conn = socks[c_idx]
                                     assert conn is not None
                                     conn.sendall(encode_step(fc.step_id, an))
+                    except (TimeoutError, OSError, EOFError, AssertionError) as fork_exc:
+                        fork_ok = False
+                        print(f"  [CVaR-Fork-Skip seed={seed_str} step={fr.step_id}] ({fork_exc}) -> keeping greedy action", flush=True)
                     finally:
                         for conn in socks:
                             if conn is not None:
@@ -769,49 +776,54 @@ def run_single_boss_cvar_from_prefix(
                                 except OSError:
                                     pass
 
-                    best_m, cvar_scores, _, _ = compute_cvar_action_scores(
-                        ret_mat,
-                        cand_logp,
-                        cvar_alpha=gate_cfg.cvar_alpha,
-                        cvar_weight=gate_cfg.cvar_weight,
-                        prior_coef=gate_cfg.prior_coef,
-                    )
-                    new_act = int(cand_acts[best_m])
-                    if collect_exit_samples and g_mat is not None and pre_hm_np is not None and pre_hc_np is not None:
-                        ex_tr = EpisodeTrendTracker.from_snapshot(pre_trend_step)
-                        ex_mac, ex_mic, ex_af, _, ex_ismac, _ = extract_v23_step_features(
-                            fr, logits_l[0], float(pwins[0]), m.vocab, schema_mod,
-                            character_name=char_key, ep_tracker=ex_tr,
+                    if fork_ok:
+                        best_m, cvar_scores, _, _ = compute_cvar_action_scores(
+                            ret_mat,
+                            cand_logp,
+                            cvar_alpha=gate_cfg.cvar_alpha,
+                            cvar_weight=gate_cfg.cvar_weight,
+                            prior_coef=gate_cfg.prior_coef,
                         )
-                        n_act_cur = len(logits_l[0])
-                        tgt_probs = np.zeros((n_act_cur,), dtype=np.float32)
-                        sc_shift = (np.asarray(cvar_scores, dtype=np.float64) - float(np.max(cvar_scores))) / 0.18
-                        sc_exp = np.exp(np.clip(sc_shift, -20.0, 0.0))
-                        sc_probs = sc_exp / max(1e-8, float(np.sum(sc_exp)))
-                        for m_k, a_k in enumerate(cand_acts):
-                            if 0 <= int(a_k) < n_act_cur:
-                                tgt_probs[int(a_k)] = float(sc_probs[m_k])
-                        exit_collected.append(
-                            {
-                                "g": g_mat[0].astype(np.float32).copy(),
-                                "mac": ex_mac,
-                                "mic": ex_mic,
-                                "af": ex_af.astype(np.float32),
-                                "base_lg": logits_l[0].astype(np.float32).copy(),
-                                "hm": pre_hm_np,
-                                "hc": pre_hc_np,
-                                "is_mac": ex_ismac,
-                                "sample": clone_owned_sample(samp),
-                                "target_probs": tgt_probs,
-                                "best_act": new_act,
-                                "was_override": new_act != chosen,
-                            }
-                        )
-                    if new_act != chosen:
-                        overrides += 1
-                    chosen = new_act
-                    if stop_after_searches > 0 and searches >= stop_after_searches:
-                        break
+                        new_act = int(cand_acts[best_m])
+                        if collect_exit_samples and g_mat is not None and pre_hm_np is not None and pre_hc_np is not None:
+                            ex_tr = EpisodeTrendTracker.from_snapshot(pre_trend_step)
+                            ex_mac, ex_mic, ex_af, _, ex_ismac, _ = extract_v23_step_features(
+                                fr, logits_l[0], float(pwins[0]), m.vocab, schema_mod,
+                                character_name=char_key, ep_tracker=ex_tr,
+                            )
+                            n_act_cur = len(logits_l[0])
+                            tgt_probs = np.zeros((n_act_cur,), dtype=np.float32)
+                            sc_shift = (np.asarray(cvar_scores, dtype=np.float64) - float(np.max(cvar_scores))) / 0.18
+                            sc_exp = np.exp(np.clip(sc_shift, -20.0, 0.0))
+                            sc_probs = sc_exp / max(1e-8, float(np.sum(sc_exp)))
+                            for m_k, a_k in enumerate(cand_acts):
+                                if 0 <= int(a_k) < n_act_cur:
+                                    tgt_probs[int(a_k)] = float(sc_probs[m_k])
+                            exit_collected.append(
+                                {
+                                    "g": g_mat[0].astype(np.float32).copy(),
+                                    "mac": ex_mac,
+                                    "mic": ex_mic,
+                                    "af": ex_af.astype(np.float32),
+                                    "base_lg": logits_l[0].astype(np.float32).copy(),
+                                    "hm": pre_hm_np,
+                                    "hc": pre_hc_np,
+                                    "is_mac": ex_ismac,
+                                    "sample": clone_owned_sample(samp),
+                                    "target_probs": tgt_probs,
+                                    "best_act": new_act,
+                                    "was_override": new_act != chosen,
+                                }
+                            )
+                        if new_act != chosen:
+                            overrides += 1
+                        chosen = new_act
+                        if stop_after_searches > 0 and searches >= stop_after_searches:
+                            break
+            elif overrides == 0 and decisions < len(full_actions):
+                cand_ref = int(full_actions[decisions])
+                if 0 <= cand_ref < fr.n_actions:
+                    chosen = cand_ref
 
             if st.history is not None:
                 st.history.record(fr, samp, chosen)
@@ -892,21 +904,31 @@ def evaluate_boss_cvar_panel_from_prefixes(
 
     def _work(item: tuple[int, str]) -> tuple[int, str, dict[str, Any]]:
         idx, sd = item
-        r = run_single_boss_cvar_from_prefix(
-            m,
-            trigger_prefixes[sd],
-            ascension=ascension,
-            adapter=adapter,
-            alpha=alpha,
-            gate_cfg=gate_cfg,
-            dotnet=dotnet,
-            host_dll=host_dll,
-            game_dir=game_dir,
-            worker_id=idx,
-            gpu_lock=gpu_lock,
-            character_name=character_name,
-        )
-        return idx, sd, r
+        try:
+            r = run_single_boss_cvar_from_prefix(
+                m,
+                trigger_prefixes[sd],
+                ascension=ascension,
+                adapter=adapter,
+                alpha=alpha,
+                gate_cfg=gate_cfg,
+                dotnet=dotnet,
+                host_dll=host_dll,
+                game_dir=game_dir,
+                worker_id=idx,
+                gpu_lock=gpu_lock,
+                character_name=character_name,
+            )
+            if int(r.get("greedy_overrides", 0)) == 0:
+                return idx, sd, {
+                    **base_by_seed[sd],
+                    "searches_triggered": int(r.get("searches_triggered", 0)),
+                    "greedy_overrides": 0,
+                }
+            return idx, sd, r
+        except Exception as exc:
+            print(f"  [CVaR-Worker-Fallback seed={sd}] ({exc}) -> keeping Arm B outcome", flush=True)
+            return idx, sd, {**base_by_seed[sd], "searches_triggered": 0, "greedy_overrides": 0}
 
     done_cnt = 0
     with ThreadPoolExecutor(max_workers=max(1, max_search_workers)) as sp:

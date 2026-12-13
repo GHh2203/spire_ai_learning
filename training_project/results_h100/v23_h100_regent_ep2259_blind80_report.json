@@ -1,0 +1,84 @@
+{
+  "experiment": "V2.3_H100_Stage1_Milestone_To_80_Blind_Test",
+  "character": "REGENT",
+  "training_summary": {
+    "episodes_trained": 2259
+  },
+  "blind_test80_final_verdict": {
+    "n_test_seeds": 80,
+    "arm_a_official_v22_greedy": {
+      "wins": 74,
+      "losses": 6,
+      "win_rate": 0.925,
+      "wilson_95_ci": [
+        0.8459,
+        0.9652
+      ]
+    },
+    "arm_b_v23_deep_unfrozen_distilled_greedy": {
+      "alpha": 0.85,
+      "wins": 78,
+      "losses": 2,
+      "win_rate": 0.975,
+      "wilson_95_ci": [
+        0.9134,
+        0.9931
+      ],
+      "vs_official_mcnemar": {
+        "n_paired": 80,
+        "both_win": 74,
+        "both_loss": 2,
+        "rescued_count": 4,
+        "regressed_count": 0,
+        "net_win_gain": 4,
+        "rescued_seeds": [
+          "2JWAMF0710GB",
+          "3P9GWG8571HN",
+          "3NUNE4R3RS49",
+          "3Q1NRJR4Q3AP"
+        ],
+        "regressed_seeds": [],
+        "mcnemar_p_one_sided": 0.0625,
+        "mcnemar_p_two_sided": 0.125
+      }
+    },
+    "arm_c_full_v23_deep_plus_boss_cvar": {
+      "wins": 78,
+      "losses": 2,
+      "win_rate": 0.975,
+      "wilson_95_ci": [
+        0.9134,
+        0.9931
+      ],
+      "vs_official_mcnemar": {
+        "n_paired": 80,
+        "both_win": 74,
+        "both_loss": 2,
+        "rescued_count": 4,
+        "regressed_count": 0,
+        "net_win_gain": 4,
+        "rescued_seeds": [
+          "2JWAMF0710GB",
+          "3P9GWG8571HN",
+          "3NUNE4R3RS49",
+          "3Q1NRJR4Q3AP"
+        ],
+        "regressed_seeds": [],
+        "mcnemar_p_one_sided": 0.0625,
+        "mcnemar_p_two_sided": 0.125
+      },
+      "vs_arm_b_mcnemar": {
+        "n_paired": 80,
+        "both_win": 78,
+        "both_loss": 2,
+        "rescued_count": 0,
+        "regressed_count": 0,
+        "net_win_gain": 0,
+        "rescued_seeds": [],
+        "regressed_seeds": [],
+        "mcnemar_p_one_sided": 1.0,
+        "mcnemar_p_two_sided": 1.0
+      }
+    }
+  }
+}

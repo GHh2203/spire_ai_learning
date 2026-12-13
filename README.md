@@ -39,12 +39,15 @@ spire_ai_learning/
 │   ├── 01_hierarchical_temporal_anchor_architecture.md
 │   ├── 02_99_winrate_coop_and_open_mod_roadmap.md
 │   └── improvements_and_ideas.md
-├── training_project/                  # 【完整工业级训练与评测工程】SpireNet + SpireHost + 5070Ti 16GB 部署
+├── training_project/                  # 【完整工业级训练与评测工程】H100 5角色深度微调 + 5070Ti 16GB 部署
+│   ├── HANDOFF_V23_H100_TRAINING_AND_RETROSPECTIVE.md # V2.3 全5角色H100训练结果复盘与工程交接手册
 │   ├── README.md
 │   ├── spirenet/                      # 官方 SpireNet 训练引擎、.NET 9 SpireHost 无头宿主与 1000局盲测面板
-│   ├── configs/                       # Windows 低内存宿主配置 (140MB/进程) 与 5070Ti 单进程多线程训练配置
-│   ├── v2_trainer/                    # 官方 19M 权重 GPU 实测、冻结主干微调器、577卡全局微调器与配对 AB 盲测器
+│   ├── configs/                       # 5角色严格零重叠 210 种子划分 (*_a10_210_splits.json) 与低内存训练配置
+│   ├── gbu_cluster/                   # 大湾区大学 5×H100 80GB 超算集群 Slurm 提交、接力与实时巡检脚本
+│   ├── v2_trainer/                    # V2.3 宏观势函数/地图前瞻适配器、主干微解冻+在线ExIt搜索蒸馏训练与盲测引擎
 │   ├── remote_deploy/                 # Windows/WSL2 5070Ti 一键部署脚本与 Mac Tailscale SSH 远程编排脚本
+│   ├── results_h100/                  # 5×H100 (累计32,398局) 全5角色零泄露盲测报告、汇总图表与训练曲线
 │   ├── results_5070ti/                # RTX 5070 Ti Laptop GPU 实机回传微调报告与 200 局盲测对比图
 │   └── tests/                         # 训练工程与前沿拓展自动化集成测试
 ├── v2_build/                          # 【自研 V2 架构手搭区】6 步完整可运行 Notebook
@@ -101,7 +104,8 @@ cd spire_ai_learning
 
 ## 模块导航
 
-- 🏋️ **工业级训练、盲测与 RTX 5070 Ti (16GB) 远程部署工程**：[`training_project/`](./training_project/README.md)
+- 🔥 **V2.3 全 5 角色 H100（累计 `32,398` 局）深度训练结果、复盘分析与工程交接手册**：[`training_project/HANDOFF_V23_H100_TRAINING_AND_RETROSPECTIVE.md`](./training_project/HANDOFF_V23_H100_TRAINING_AND_RETROSPECTIVE.md)
+- 🏋️ **工业级训练、盲测与 H100 / RTX 5070 Ti (16GB) 远程部署工程**：[`training_project/`](./training_project/README.md)
 - 📚 **学习资料与三大支柱源码拆解**：[`learning/`](./learning/README.md)
   - 三大支柱全景专有名词手册：[`learning/deep_dive/00_spirenet_three_pillars_bible.md`](./learning/deep_dive/00_spirenet_three_pillars_bible.md)
   - 论文精读目录：[`learning/papers/`](./learning/papers/README.md)

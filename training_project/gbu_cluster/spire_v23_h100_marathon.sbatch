@@ -55,7 +55,7 @@ export DOTNET_GCHeapHardLimitPercent=12
     --envs "$ENVS_CNT" \
     --recycle-host-every 90 \
     --val-check-hours 1.6 \
-    --search-workers 4 \
+    --search-workers 2 \
     --dotnet "$DOTNET_BIN" \
     --host-dll "$HOST_DLL" \
     --game-dir "$GAME_DIR" \

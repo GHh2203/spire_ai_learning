@@ -301,6 +301,15 @@ def main() -> None:
         if prev_mod.is_file():
             shutil.copy2(prev_mod, out_dir / f"{char_key}-v23-h100-ep{episodes_done}-distilled-ema.pt")
 
+        # 长程续训 (>=2000 局) 自适应温和降学习率, 确保 2200 -> 15000 局长跑中 trkKL 平稳收敛不漂移
+        if episodes_done >= 2000:
+            for pg in optimizer.param_groups:
+                pg["lr"] = float(args.lr) * 0.625
+            if trunk_optimizer is not None:
+                trunk_optimizer.param_groups[0]["lr"] = float(args.trunk_lr) * 0.55
+                if len(trunk_optimizer.param_groups) > 1:
+                    trunk_optimizer.param_groups[1]["lr"] = float(args.lr) * 0.35
+
         print(
             f"=== [Resume {char_key}] Restored at episodes_done={episodes_done}, updates={updates_done}, "
             f"unique_seeds_shielded={len(seed_stream.generated_unique)}, prior_elapsed={prior_elapsed_s/3600:.2f}h ===",
@@ -1042,10 +1051,12 @@ def main() -> None:
     # Step 2B: 在 Val(50) 上对比微调+蒸馏后的候选配置并自动选定最优权重冻结 (绝不接触 Test 80!)
     eval_adapter = V23MacroShapedAdapter(d_model=adapter.d_model).to(device).eval()
     val_cands: list[tuple[str, dict[str, torch.Tensor], dict[str, torch.Tensor], float]] = [
-        ("deep_ema_a1.00", trunk_ema_state, ema_state, 1.00),
+        ("deep_ema_a0.30", trunk_ema_state, ema_state, 0.30),
         ("deep_ema_a0.55", trunk_ema_state, ema_state, 0.55),
+        ("deep_ema_a1.00", trunk_ema_state, ema_state, 1.00),
     ]
     if best_val_score[0] >= 0:
+        val_cands.append(("bestgate_a0.55", best_val_trunk_state, best_val_state, 0.55))
         val_cands.append(("bestgate_a0.85", best_val_trunk_state, best_val_state, 0.85))
 
     cand_val_results: dict[str, tuple[float, dict[str, torch.Tensor], dict[str, torch.Tensor], list[dict[str, Any]]]] = {}

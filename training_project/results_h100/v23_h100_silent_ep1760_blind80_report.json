@@ -1,0 +1,312 @@
+{
+  "experiment": "V2.3_H100_Deep_15000_Unfreeze_ExIt_To_80_Blind_Test",
+  "character": "SILENT",
+  "base_checkpoint": "SILENT-s59r4-h18-v244774-ema.pt",
+  "exported_mod_checkpoint": "SILENT-v23-h100-distilled-ema.pt",
+  "zero_leakage_verified": true,
+  "forbidden_seeds_shielded_count": 8400,
+  "training_summary": {
+    "episodes_trained": 1760,
+    "unique_fresh_random_seeds": 1448,
+    "ppo_updates": 55,
+    "unfrozen_top_blocks": 2,
+    "unfrozen_trunk_params": 4800822,
+    "online_exit_distill_enabled": true,
+    "exit_distill_samples_collected": 112,
+    "exit_distill_overrides_found": 2,
+    "rescued_random_hard_seeds_during_training": 234,
+    "training_hours": 8.0,
+    "learned_causal_macro_weights": {
+      "severe_curse_gain": -0.0012,
+      "mild_curse_gain": -0.0052,
+      "curse_removal": 0.0084,
+      "safe_nonboss_pot_use": -0.0021,
+      "preboss_pot_acquire": -0.0014,
+      "deck_bloat_pick": -0.0116,
+      "bloated_card_skip": 0.0,
+      "act23_wounded_elite": 0.0005,
+      "curse_or_preboss_shop_route": 0.0024,
+      "wounded_rest_route": 0.0106
+    },
+    "shaping_config": {
+      "win_reward": 1.0,
+      "death_penalty": -0.15,
+      "floor_step": 0.005,
+      "boss_kill_bonus": 0.08,
+      "act1_elite_bonus": 0.025,
+      "act23_elite_bonus": 0.0,
+      "hp_coef": 0.025,
+      "vf_coef": 0.08,
+      "fut_coef": 0.08,
+      "kl_coef": 0.035,
+      "macro_ent_coef": 0.018,
+      "combat_ent_coef": 0.004,
+      "ent_coef": 0.004,
+      "exit_distill_coef": 0.25,
+      "ppo_clip": 0.22,
+      "severe_curse_weight": 0.12,
+      "mild_curse_weight": 0.045,
+      "clumsy_curse_weight": 0.02,
+      "early_potion_weight": 0.004,
+      "pre_boss_potion_weight": 0.032,
+      "final_double_boss_potion_weight": 0.045,
+      "lethal_hp_ratio_exempt": 0.3,
+      "lethal_post_hp_exempt": 16.0,
+      "small_deck_win_bound": 35,
+      "small_deck_quad_coef": 0.006,
+      "small_deck_max_n": 12,
+      "base_free_deck_cap": 33,
+      "bloat_quad_coef": 0.0045,
+      "duplicate_3plus_penalty": 0.025,
+      "gamma": 0.997,
+      "gae_lambda": 0.96
+    }
+  },
+  "val50_selection": {
+    "selected_candidate": "bestgate_a0.85",
+    "selected_alpha": 0.85,
+    "official_base_val_wins": 49,
+    "v23_deep_val_wins": 50,
+    "candidate_scores": {
+      "deep_ema_a1.00": [
+        49,
+        49.0,
+        0.70355
+      ],
+      "deep_ema_a0.55": [
+        49,
+        49.0,
+        0.70355
+      ],
+      "bestgate_a0.85": [
+        50,
+        49.0,
+        0.67405
+      ]
+    }
+  },
+  "blind_test80_final_verdict": {
+    "n_test_seeds": 80,
+    "arm_a_official_v22_greedy": {
+      "wins": 73,
+      "losses": 7,
+      "win_rate": 0.9125,
+      "wilson_95_ci": [
+        0.8302,
+        0.957
+      ]
+    },
+    "arm_b_v23_deep_unfrozen_distilled_greedy": {
+      "alpha": 0.85,
+      "wins": 75,
+      "losses": 5,
+      "win_rate": 0.9375,
+      "wilson_95_ci": [
+        0.8619,
+        0.973
+      ],
+      "vs_official_mcnemar": {
+        "n_paired": 80,
+        "both_win": 71,
+        "both_loss": 3,
+        "rescued_count": 4,
+        "regressed_count": 2,
+        "net_win_gain": 2,
+        "rescued_seeds": [
+          "Q1X5FKJPXJXE",
+          "NDYEFLYAC4X4",
+          "0SQR5258BCGK",
+          "RQRMT41459CL"
+        ],
+        "regressed_seeds": [
+          "DR1ZHFL7ADD5",
+          "SP1L1RKU8FMP"
+        ],
+        "mcnemar_p_one_sided": 0.34375,
+        "mcnemar_p_two_sided": 0.6875
+      },
+      "loss_episodes": [
+        {
+          "seed": "MWKDX09NXQM4",
+          "win": false,
+          "floor": 49,
+          "decisions": 921,
+          "room_type": "Boss",
+          "foes": [
+            "QUEEN"
+          ],
+          "end_hp_ratio": 0.0,
+          "triggered_boss_gate": true
+        },
+        {
+          "seed": "VC1MAZJ0PC59",
+          "win": false,
+          "floor": 33,
+          "decisions": 803,
+          "room_type": "Boss",
+          "foes": [
+            "CRUSHER",
+            "ROCKET"
+          ],
+          "end_hp_ratio": 0.0,
+          "triggered_boss_gate": true
+        },
+        {
+          "seed": "DR1ZHFL7ADD5",
+          "win": false,
+          "floor": 49,
+          "decisions": 1108,
+          "room_type": "Boss",
+          "foes": [
+            "TEST_SUBJECT"
+          ],
+          "end_hp_ratio": 0.0,
+          "triggered_boss_gate": true
+        },
+        {
+          "seed": "NNW6KJ2LF4XC",
+          "win": false,
+          "floor": 33,
+          "decisions": 446,
+          "room_type": "Boss",
+          "foes": [
+            "CRUSHER",
+            "ROCKET"
+          ],
+          "end_hp_ratio": 0.0,
+          "triggered_boss_gate": true
+        },
+        {
+          "seed": "SP1L1RKU8FMP",
+          "win": false,
+          "floor": 33,
+          "decisions": 683,
+          "room_type": "Boss",
+          "foes": [
+            "CRUSHER"
+          ],
+          "end_hp_ratio": 0.0,
+          "triggered_boss_gate": true
+        }
+      ]
+    },
+    "arm_c_full_v23_deep_plus_boss_cvar": {
+      "wins": 75,
+      "losses": 5,
+      "win_rate": 0.9375,
+      "wilson_95_ci": [
+        0.8619,
+        0.973
+      ],
+      "vs_official_mcnemar": {
+        "n_paired": 80,
+        "both_win": 71,
+        "both_loss": 3,
+        "rescued_count": 4,
+        "regressed_count": 2,
+        "net_win_gain": 2,
+        "rescued_seeds": [
+          "VC1MAZJ0PC59",
+          "Q1X5FKJPXJXE",
+          "0SQR5258BCGK",
+          "RQRMT41459CL"
+        ],
+        "regressed_seeds": [
+          "DR1ZHFL7ADD5",
+          "SP1L1RKU8FMP"
+        ],
+        "mcnemar_p_one_sided": 0.34375,
+        "mcnemar_p_two_sided": 0.6875
+      },
+      "vs_arm_b_mcnemar": {
+        "n_paired": 80,
+        "both_win": 74,
+        "both_loss": 4,
+        "rescued_count": 1,
+        "regressed_count": 1,
+        "net_win_gain": 0,
+        "rescued_seeds": [
+          "VC1MAZJ0PC59"
+        ],
+        "regressed_seeds": [
+          "NDYEFLYAC4X4"
+        ],
+        "mcnemar_p_one_sided": 0.75,
+        "mcnemar_p_two_sided": 1.0
+      },
+      "loss_episodes": [
+        {
+          "seed": "MWKDX09NXQM4",
+          "win": false,
+          "floor": 49,
+          "decisions": 926,
+          "room_type": "Boss",
+          "foes": [
+            "QUEEN"
+          ],
+          "end_hp_ratio": 0.0,
+          "triggered_boss_gate": true,
+          "searches_triggered": 14,
+          "greedy_overrides": 1
+        },
+        {
+          "seed": "DR1ZHFL7ADD5",
+          "win": false,
+          "floor": 49,
+          "decisions": 1108,
+          "room_type": "Boss",
+          "foes": [
+            "TEST_SUBJECT"
+          ],
+          "end_hp_ratio": 0.0,
+          "triggered_boss_gate": true,
+          "searches_triggered": 6,
+          "greedy_overrides": 0
+        },
+        {
+          "seed": "NDYEFLYAC4X4",
+          "win": false,
+          "floor": 29,
+          "decisions": 574,
+          "room_type": "Monster",
+          "foes": [
+            "CHOMPER"
+          ],
+          "end_hp_ratio": 0.0,
+          "triggered_boss_gate": true,
+          "searches_triggered": 7,
+          "greedy_overrides": 0
+        },
+        {
+          "seed": "NNW6KJ2LF4XC",
+          "win": false,
+          "floor": 33,
+          "decisions": 458,
+          "room_type": "Boss",
+          "foes": [
+            "CRUSHER"
+          ],
+          "end_hp_ratio": 0.0,
+          "triggered_boss_gate": true,
+          "searches_triggered": 7,
+          "greedy_overrides": 1
+        },
+        {
+          "seed": "SP1L1RKU8FMP",
+          "win": false,
+          "floor": 33,
+          "decisions": 683,
+          "room_type": "Boss",
+          "foes": [
+            "CRUSHER"
+          ],
+          "end_hp_ratio": 0.0,
+          "triggered_boss_gate": true,
+          "searches_triggered": 13,
+          "greedy_overrides": 0
+        }
+      ]
+    }
+  },
+  "total_wall_hours": 11.208
+}

@@ -102,6 +102,38 @@ public static class CompanionSaveStore
         return null;
     }
 
+    public static CompanionSaveData? TryRestoreForLoadedLobby(IReadOnlyList<MegaCrit.Sts2.Core.Saves.Runs.SerializablePlayer>? players)
+    {
+        if (players == null) return null;
+        bool hasAnyVirtualId = false;
+        for (int i = 0; i < players.Count; i++)
+        {
+            if (VirtualBotRegistry.IsVirtualBotNetId(players[i].NetId))
+            {
+                hasAnyVirtualId = true;
+                break;
+            }
+        }
+        if (!hasAnyVirtualId || VirtualBotRegistry.Count > 0) return null;
+        string path = SaveFilePath;
+        if (!File.Exists(path)) return null;
+        try
+        {
+            CompanionSaveData? loaded = JsonSerializer.Deserialize<CompanionSaveData>(File.ReadAllText(path));
+            if (loaded != null && loaded.Bots.Count > 0)
+            {
+                VirtualBotRegistry.ReplaceRoster(loaded.Bots);
+                Log.Info($"CompanionSaveStore restored {loaded.Bots.Count} virtual AI teammate(s) for LoadRunLobby");
+                return loaded;
+            }
+        }
+        catch (Exception e)
+        {
+            Log.Warn("CompanionSaveStore lobby restore failed: " + e.Message);
+        }
+        return null;
+    }
+
     public static void ClearActiveRunSave()
     {
         try

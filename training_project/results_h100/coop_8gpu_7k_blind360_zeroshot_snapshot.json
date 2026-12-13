@@ -1,0 +1,25 @@
+{
+  "label": "Blind360-ZeroShot",
+  "completed_games": 360,
+  "total_panel_games": 360,
+  "wins": 309,
+  "team_win_rate": 0.8583,
+  "mean_floor": 44.78,
+  "by_seat_count": {
+    "2P": {
+      "completed": 120,
+      "wins": 97,
+      "win_rate": 0.8083
+    },
+    "3P": {
+      "completed": 120,
+      "wins": 102,
+      "win_rate": 0.85
+    },
+    "4P": {
+      "completed": 120,
+      "wins": 110,
+      "win_rate": 0.9167
+    }
+  }
+}

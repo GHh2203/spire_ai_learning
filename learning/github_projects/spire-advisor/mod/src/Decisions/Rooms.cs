@@ -542,6 +542,10 @@ public static class RoomDecisions
             {
                 continue;
             }
+            if (run != null && run.Players.Count > 1 && willKill)
+            {
+                continue;
+            }
             view.Legal = true;
             d.Add(Verb.ChooseOption, seat, GameRef.OfEventOption(o, i));
         }

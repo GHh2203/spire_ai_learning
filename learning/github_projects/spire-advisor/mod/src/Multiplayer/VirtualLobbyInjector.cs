@@ -4,6 +4,8 @@ using System.Linq;
 using System.Reflection;
 using Godot;
 using HarmonyLib;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Multiplayer;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions;
@@ -45,31 +47,41 @@ public static class VirtualLobbyInjector
 
     private static readonly Random s_rng = new Random();
 
+    private static void PatchRequired(Harmony h, MethodInfo? target, string label, HarmonyMethod? prefix = null, HarmonyMethod? postfix = null)
+    {
+        if (target == null)
+        {
+            Log.Error($"[SpireMate] Required Harmony target missing: {label}");
+            return;
+        }
+        h.Patch(target, prefix: prefix, postfix: postfix);
+    }
+
     public static void Install(Harmony h)
     {
         // 1. Intercept PlatformUtil.GetPlayerName / GetPlayerNameRaw for virtual Bot IDs (never touches Steamworks!)
-        var getName = AccessTools.Method(typeof(PlatformUtil), nameof(PlatformUtil.GetPlayerName), new[] { typeof(PlatformType), typeof(ulong) });
-        if (getName != null)
-        {
-            h.Patch(getName, prefix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(GetPlayerNamePrefix)));
-        }
-        var getNameRaw = AccessTools.Method(typeof(PlatformUtil), nameof(PlatformUtil.GetPlayerNameRaw), new[] { typeof(PlatformType), typeof(ulong) });
-        if (getNameRaw != null)
-        {
-            h.Patch(getNameRaw, prefix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(GetPlayerNamePrefix)));
-        }
+        PatchRequired(h,
+            AccessTools.Method(typeof(PlatformUtil), nameof(PlatformUtil.GetPlayerName), new[] { typeof(PlatformType), typeof(ulong) }),
+            "PlatformUtil.GetPlayerName",
+            prefix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(GetPlayerNamePrefix)));
+        PatchRequired(h,
+            AccessTools.Method(typeof(PlatformUtil), nameof(PlatformUtil.GetPlayerNameRaw), new[] { typeof(PlatformType), typeof(ulong) }),
+            "PlatformUtil.GetPlayerNameRaw",
+            prefix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(GetPlayerNamePrefix)));
 
-        // 2. Capture active StartRunLobby on NCharacterSelectScreen
-        var initHost = AccessTools.Method(typeof(NCharacterSelectScreen), nameof(NCharacterSelectScreen.InitializeMultiplayerAsHost));
-        if (initHost != null)
-        {
-            h.Patch(initHost, postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(OnCharSelectHostReadyPostfix)));
-        }
-        var initSingle = AccessTools.Method(typeof(NCharacterSelectScreen), nameof(NCharacterSelectScreen.InitializeSingleplayer));
-        if (initSingle != null)
-        {
-            h.Patch(initSingle, postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(OnCharSelectSinglePostfix)));
-        }
+        // 2. Capture active StartRunLobby on NCharacterSelectScreen + auto-ready saved Virtual Bots on NMultiplayerLoadGameScreen!
+        PatchRequired(h,
+            AccessTools.Method(typeof(NCharacterSelectScreen), nameof(NCharacterSelectScreen.InitializeMultiplayerAsHost)),
+            "NCharacterSelectScreen.InitializeMultiplayerAsHost",
+            postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(OnCharSelectHostReadyPostfix)));
+        PatchRequired(h,
+            AccessTools.Method(typeof(NCharacterSelectScreen), nameof(NCharacterSelectScreen.InitializeSingleplayer)),
+            "NCharacterSelectScreen.InitializeSingleplayer",
+            postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(OnCharSelectSinglePostfix)));
+        PatchRequired(h,
+            AccessTools.Method(typeof(NMultiplayerLoadGameScreen), nameof(NMultiplayerLoadGameScreen.InitializeAsHost)),
+            "NMultiplayerLoadGameScreen.InitializeAsHost",
+            postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(OnLoadGameHostReadyPostfix)));
 
         // 3. Intercept concrete NetHost implementations (SteamHost & ENetHost) so virtual Bot IDs never hit Steamworks/ENet sockets!
         string[] concreteHosts =
@@ -93,37 +105,51 @@ public static class VirtualLobbyInjector
             }
         }
 
-        // Hook CombatStateSynchronizer.StartSync so virtual Bot seats reply with SyncPlayerDataMessage on map-point entry!
-        Type? syncType = typeof(RunManager).Assembly.GetType("MegaCrit.Sts2.Core.Multiplayer.Game.CombatStateSynchronizer");
-        MethodInfo? startSync = syncType != null ? AccessTools.Method(syncType, "StartSync") : null;
-        if (startSync != null)
-        {
-            h.Patch(startSync, postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(CombatStartSyncPostfix)));
-        }
+        // 4. Hook CombatStateSynchronizer.StartSync (MegaCrit.Sts2.Core.Multiplayer.CombatStateSynchronizer)
+        //    so virtual Bot seats reply with SyncPlayerDataMessage on run start and every map-point entry!
+        PatchRequired(h,
+            AccessTools.Method(typeof(CombatStateSynchronizer), nameof(CombatStateSynchronizer.StartSync)),
+            "CombatStateSynchronizer.StartSync",
+            postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(CombatStartSyncPostfix)));
 
-        // 4. Remote virtual Bot choice/hook/resume duties (from RemoteSeatPatches.cs, strictly scoped to IsVirtualBotNetId!)
-        var hookSetCtx = AccessTools.Method(typeof(GenericHookGameAction), nameof(GenericHookGameAction.SetChoiceContext));
-        if (hookSetCtx != null)
-        {
-            h.Patch(hookSetCtx, postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(HookSetChoiceContextPostfix)));
-        }
-        var resumeGa = AccessTools.Method(typeof(GameActionPlayerChoiceContext), nameof(GameActionPlayerChoiceContext.SignalPlayerChoiceEnded));
-        if (resumeGa != null)
-        {
-            h.Patch(resumeGa, prefix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(GameActionChoiceEndedPrefix)));
-        }
-        var resumeHook = AccessTools.Method(typeof(HookPlayerChoiceContext), nameof(HookPlayerChoiceContext.SignalPlayerChoiceEnded));
-        if (resumeHook != null)
-        {
-            h.Patch(resumeHook, prefix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(HookChoiceEndedPrefix)));
-        }
-        var beforeLeaveRewards = AccessTools.Method(
-            typeof(MegaCrit.Sts2.Core.Multiplayer.Game.RewardsSetSynchronizer),
-            "BeforeLeavingRoom");
-        if (beforeLeaveRewards != null)
-        {
-            h.Patch(beforeLeaveRewards, postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(BeforeLeavingRoomRewardsPostfix)));
-        }
+        // 5. End-of-Turn Phase 1 Relay (CombatModule.cs:206-243): when local host player enqueues ReadyToBeginEnemyTurnAction,
+        //    relay ReadyToBeginEnemyTurnAction for every virtual Bot seat (alive or dead) so SetReadyToBeginEnemyTurn completes!
+        PatchRequired(h,
+            AccessTools.Method(typeof(ActionQueueSet), nameof(ActionQueueSet.EnqueueWithoutSynchronizing)),
+            "ActionQueueSet.EnqueueWithoutSynchronizing",
+            postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(OnActionEnqueuedPostfix)));
+
+        // 6. Remote virtual Bot choice/hook/resume/room-exit/act-change duties (strictly scoped to IsVirtualBotNetId!)
+        PatchRequired(h,
+            AccessTools.Method(typeof(GenericHookGameAction), nameof(GenericHookGameAction.SetChoiceContext)),
+            "GenericHookGameAction.SetChoiceContext",
+            postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(HookSetChoiceContextPostfix)));
+        PatchRequired(h,
+            AccessTools.Method(typeof(GameActionPlayerChoiceContext), nameof(GameActionPlayerChoiceContext.SignalPlayerChoiceEnded)),
+            "GameActionPlayerChoiceContext.SignalPlayerChoiceEnded",
+            prefix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(GameActionChoiceEndedPrefix)));
+        PatchRequired(h,
+            AccessTools.Method(typeof(HookPlayerChoiceContext), nameof(HookPlayerChoiceContext.SignalPlayerChoiceEnded)),
+            "HookPlayerChoiceContext.SignalPlayerChoiceEnded",
+            prefix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(HookChoiceEndedPrefix)));
+        PatchRequired(h,
+            AccessTools.Method(typeof(RewardsSetSynchronizer), nameof(RewardsSetSynchronizer.BeforeLeavingRoom)),
+            "RewardsSetSynchronizer.BeforeLeavingRoom",
+            postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(BeforeLeavingRoomRewardsPostfix)));
+        PatchRequired(h,
+            AccessTools.Method(typeof(RestSiteSynchronizer), nameof(RestSiteSynchronizer.BeforeLocalRestSiteExited)),
+            "RestSiteSynchronizer.BeforeLocalRestSiteExited",
+            postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(BeforeLocalRestSiteExitedPostfix)));
+        PatchRequired(h,
+            AccessTools.Method(typeof(ActChangeSynchronizer), nameof(ActChangeSynchronizer.SetLocalPlayerReady)),
+            "ActChangeSynchronizer.SetLocalPlayerReady",
+            postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(OnLocalActReadyPostfix)));
+        PatchRequired(h,
+            AccessTools.Method(typeof(RunManager), nameof(RunManager.CleanUp)),
+            "RunManager.CleanUp",
+            postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(OnRunCleanUpPostfix)));
+
+        Log.Info("[SpireMate] VirtualLobbyInjector multiplayer lockstep patches installed");
     }
 
     private static bool GetPlayerNamePrefix(ulong playerId, ref string __result)
@@ -152,6 +178,36 @@ public static class VirtualLobbyInjector
     {
         ActiveCharSelectScreen = __instance;
         ActiveLobby = __instance.Lobby;
+    }
+
+    private static void OnLoadGameHostReadyPostfix(NMultiplayerLoadGameScreen __instance, SerializableRun run)
+    {
+        try
+        {
+            LoadRunLobby? loadLobby = __instance._runLobby;
+            if (loadLobby == null || run?.Players == null) return;
+            CompanionSaveStore.TryRestoreForLoadedLobby(run.Players);
+            foreach (SerializablePlayer sp in run.Players)
+            {
+                if (!VirtualBotRegistry.IsVirtualBotNetId(sp.NetId)) continue;
+                if (loadLobby.Players.Exists(p => p.id == sp.NetId)) continue;
+                LoadRunLobbyPlayer lp = new LoadRunLobbyPlayer
+                {
+                    id = sp.NetId,
+                    isModded = true,
+                    isReady = false,
+                };
+                loadLobby.Players.Add(lp);
+                loadLobby.LobbyListener?.PlayerConnected(lp);
+                loadLobby.HandlePlayerReadyMessage(new LobbyPlayerSetReadyMessage { ready = true }, sp.NetId);
+                BroadcastLobbyStruct("MegaCrit.Sts2.Core.Multiplayer.Messages.Lobby.PlayerReconnectedMessage", ("lobbyPlayer", lp));
+            }
+            Log.Info("[SpireMate] Auto-reconnected saved virtual AI teammates into LoadRunLobby");
+        }
+        catch (Exception e)
+        {
+            Log.Warn("OnLoadGameHostReadyPostfix warning: " + e.Message);
+        }
     }
 
     /// <summary>
@@ -312,23 +368,56 @@ public static class VirtualLobbyInjector
 
     // ---- Lockstep Sync & Remote Choice Duties for Virtual Bot Seats ----
 
-    private static void CombatStartSyncPostfix()
+    private static void CombatStartSyncPostfix(CombatStateSynchronizer __instance)
     {
-        RunState? run = RunManager.Instance?.DebugOnlyGetState();
+        RunState? run = __instance._runState ?? RunManager.Instance?.DebugOnlyGetState();
         if (run == null || RunManager.Instance?.NetService is not NetHostGameService) return;
 
+        int syncedCount = 0;
         for (int s = 0; s < run.Players.Count; s++)
         {
             Player p = run.Players[s];
             if (!VirtualBotRegistry.IsVirtualBotNetId(p.NetId)) continue;
             ulong botId = p.NetId;
             SerializablePlayer snap = p.ToSerializable();
+            syncedCount++;
             Callable.From(() =>
             {
                 DeliverFromVirtualBot(new SyncPlayerDataMessage { player = snap }, botId);
             }).CallDeferred();
         }
+        if (syncedCount > 0)
+        {
+            Log.Info($"[SpireMate] Queued SyncPlayerDataMessage for {syncedCount} virtual AI teammate(s)");
+        }
         CompanionSaveStore.SaveForActiveRun(run);
+    }
+
+    private static void OnActionEnqueuedPostfix(GameAction gameAction)
+    {
+        if (gameAction is not ReadyToBeginEnemyTurnAction) return;
+        RunManager? rm = RunManager.Instance;
+        RunState? run = rm?.DebugOnlyGetState();
+        if (rm == null || run == null || run.Players.Count <= 1 || rm.NetService is not NetHostGameService) return;
+        if (gameAction.OwnerId != LocalContext.NetId) return;
+
+        Callable.From(() =>
+        {
+            RunManager? curRm = RunManager.Instance;
+            RunState? curRun = curRm?.DebugOnlyGetState();
+            if (curRm == null || curRun == null || !CombatManager.Instance.IsInProgress) return;
+            RunLocation loc = curRm.RunLocationTargetedBuffer.CurrentLocation;
+            for (int s = 0; s < curRun.Players.Count; s++)
+            {
+                Player p = curRun.Players[s];
+                if (!VirtualBotRegistry.IsVirtualBotNetId(p.NetId)) continue;
+                DeliverFromVirtualBot(new RequestEnqueueActionMessage
+                {
+                    action = new ReadyToBeginEnemyTurnAction(p).ToNetAction(),
+                    location = loc,
+                }, p.NetId);
+            }
+        }).CallDeferred();
     }
 
     private static void HookSetChoiceContextPostfix(GenericHookGameAction __instance)
@@ -379,7 +468,7 @@ public static class VirtualLobbyInjector
         }).CallDeferred();
     }
 
-    private static void BeforeLeavingRoomRewardsPostfix(MegaCrit.Sts2.Core.Multiplayer.Game.RewardsSetSynchronizer __instance)
+    private static void BeforeLeavingRoomRewardsPostfix(RewardsSetSynchronizer __instance)
     {
         RunState? run = RunManager.Instance?.DebugOnlyGetState();
         if (run == null || RunManager.Instance?.NetService is not NetHostGameService) return;
@@ -403,5 +492,68 @@ public static class VirtualLobbyInjector
         {
             Log.Warn("BeforeLeavingRoomRewardsPostfix virtual bot cleanup skipped: " + e.Message);
         }
+    }
+
+    private static void BeforeLocalRestSiteExitedPostfix(RestSiteSynchronizer __instance)
+    {
+        RunManager? rm = RunManager.Instance;
+        RunState? run = rm?.DebugOnlyGetState();
+        if (rm == null || run == null || rm.NetService is not NetHostGameService) return;
+        RunLocation loc = rm.RunLocationTargetedBuffer.CurrentLocation;
+        try
+        {
+            for (int s = 0; s < run.Players.Count; s++)
+            {
+                Player p = run.Players[s];
+                if (!VirtualBotRegistry.IsVirtualBotNetId(p.NetId)) continue;
+                if (__instance.GetOptionsForPlayer(p).Count > 0)
+                {
+                    DeliverFromVirtualBot(new RestSiteSkippedMessage { Location = loc }, p.NetId);
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            Log.Warn("BeforeLocalRestSiteExitedPostfix virtual bot cleanup skipped: " + e.Message);
+        }
+    }
+
+    private static void OnLocalActReadyPostfix(ActChangeSynchronizer __instance)
+    {
+        RunManager? rm = RunManager.Instance;
+        RunState? run = rm?.DebugOnlyGetState();
+        if (rm == null || run == null || rm.NetService is not NetHostGameService) return;
+        int actIdx = run.CurrentActIndex;
+        Callable.From(() =>
+        {
+            RunManager? curRm = RunManager.Instance;
+            RunState? curRun = curRm?.DebugOnlyGetState();
+            if (curRm == null || curRun == null || curRun.CurrentActIndex != actIdx) return;
+            RunLocation loc = curRm.RunLocationTargetedBuffer.CurrentLocation;
+            for (int s = 0; s < curRun.Players.Count; s++)
+            {
+                Player p = curRun.Players[s];
+                if (!VirtualBotRegistry.IsVirtualBotNetId(p.NetId)) continue;
+                if (__instance._readyPlayers != null && s < __instance._readyPlayers.Count && __instance._readyPlayers[s]) continue;
+                DeliverFromVirtualBot(new RequestEnqueueActionMessage
+                {
+                    action = new VoteToMoveToNextActAction(p, actIdx).ToNetAction(),
+                    location = loc,
+                }, p.NetId);
+            }
+        }).CallDeferred();
+    }
+
+    private static void OnRunCleanUpPostfix(RunManager __instance)
+    {
+        try
+        {
+            // Prevent vanilla StS2 stale disposed RunLobby leak into subsequent singleplayer runs (SpireHost lead ruling Q10)
+            if (__instance.RunLobby != null)
+            {
+                __instance.RunLobby = null;
+            }
+        }
+        catch { }
     }
 }

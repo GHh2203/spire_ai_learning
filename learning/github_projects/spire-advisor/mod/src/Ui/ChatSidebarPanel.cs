@@ -441,18 +441,33 @@ public sealed class ChatSidebarPanel : IDisposable
         Vector2 vpSize = vp?.GetVisibleRect().Size ?? new Vector2(1920, 1080);
         if (vpSize.X <= 0 || vpSize.Y <= 0) vpSize = new Vector2(1920, 1080);
 
-        _collapsedPillBtn.Position = new Vector2(18f * _scale, 92f * _scale);
+        bool inActiveRun = RunManager.Instance?.DebugOnlyGetState() != null && !(RunManager.Instance?.HasRunEnded ?? true);
+        Vector2 pSize = _sidebarPanel.Size;
+        if (pSize.X < 200f || pSize.Y < 200f) pSize = new Vector2(340f * _scale, 430f * _scale);
+
+        _collapsedPillBtn.Position = inActiveRun
+            ? new Vector2(Math.Max(18f * _scale, vpSize.X - 230f * _scale), 92f * _scale)
+            : new Vector2(18f * _scale, 380f * _scale);
+
         if (_customPos.X >= 0 && _customPos.Y >= 0)
         {
             _sidebarPanel.Position = _customPos;
             return;
         }
-        // Default: Left-middle dock (X = 18 * scale, Y = 170 * scale) so it NEVER overlaps SpireAdvisor's top-right RL HUD!
-        Vector2 pSize = _sidebarPanel.Size;
-        if (pSize.Y < 200f) pSize = new Vector2(340f * _scale, 430f * _scale);
-        _sidebarPanel.Position = new Vector2(
-            18f * _scale,
-            Math.Clamp(165f * _scale, 60f, Math.Max(60f, vpSize.Y - pSize.Y - 90f)));
+        // In Menu/Lobby: Left-lower dock (Y=380*scale) so all 4 top-left lobby player slots AND bottom-right Embark stay unobstructed.
+        // In Active Run: Right-lower dock (below SpireAdvisor's top-right HUD) so all 4 top-left teammate portraits & standing heroes stay unobstructed!
+        if (inActiveRun)
+        {
+            _sidebarPanel.Position = new Vector2(
+                Math.Max(18f * _scale, vpSize.X - pSize.X - 18f * _scale),
+                Math.Clamp(445f * _scale, 60f, Math.Max(60f, vpSize.Y - pSize.Y - 95f)));
+        }
+        else
+        {
+            _sidebarPanel.Position = new Vector2(
+                18f * _scale,
+                Math.Clamp(380f * _scale, 60f, Math.Max(60f, vpSize.Y - pSize.Y - 120f)));
+        }
     }
 
     private void AdaptRoleUi()

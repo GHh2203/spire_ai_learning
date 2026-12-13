@@ -1,0 +1,6186 @@
+{
+  "name": "sts2_coop_234p_a10_zero_leakage_v1",
+  "ascension": 10,
+  "shielded_prior_seeds": 8400,
+  "counts": {
+    "val": 96,
+    "test": 360,
+    "carry_test": 96
+  },
+  "splits": {
+    "val": [
+      {
+        "id": "coop_2p_000",
+        "seed": "NVCVWSN74KH0",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_001",
+        "seed": "1K2NF7NDGA15",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_002",
+        "seed": "1HBRL2P5H35N",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_003",
+        "seed": "R22FH5RYRK7E",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_004",
+        "seed": "NT23EQJJHLZC",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_005",
+        "seed": "LHQ1NT2C9VT5",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_006",
+        "seed": "V7Z68SUUK38X",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_007",
+        "seed": "KAWVPFQA97J4",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_008",
+        "seed": "P4JSB7104T8R",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_009",
+        "seed": "QX2PEZ2X6QJV",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_010",
+        "seed": "M02CMCBJKU39",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_011",
+        "seed": "YS9D0VVACQV0",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_012",
+        "seed": "2T8G02TW1NHS",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_013",
+        "seed": "WLD4ASZKATMC",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_014",
+        "seed": "3TCYQDSYCM2W",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_015",
+        "seed": "BSLGK3YFJJAA",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_016",
+        "seed": "U6K7EC3VP056",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_017",
+        "seed": "LNJ01GUR36NL",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_018",
+        "seed": "9GUDCHXHU23V",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_019",
+        "seed": "0KEADXUFYMZB",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_020",
+        "seed": "98Y9WFWZVUUS",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_021",
+        "seed": "SFW01GEZNG9Q",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_022",
+        "seed": "SPP3YKWL94EX",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_023",
+        "seed": "SFY7ZLK1PLGD",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_024",
+        "seed": "X4EY5606W8Y6",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_025",
+        "seed": "6Z2GWVPN7J05",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_026",
+        "seed": "TCNPRPRN2TBD",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_027",
+        "seed": "X4MPSX9BHE0Z",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_028",
+        "seed": "DMLRLMLKN8FW",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_029",
+        "seed": "MPDYV0KKXLCN",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_030",
+        "seed": "HTM5LWCA6ZAY",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_031",
+        "seed": "ERC4BU6PD1HH",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_000",
+        "seed": "8ZFBCY473WTH",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_001",
+        "seed": "F6BG9BRA0RPU",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_002",
+        "seed": "9MNBTC0H3V23",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_003",
+        "seed": "EJYHK56RG8L4",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_004",
+        "seed": "U5WNNB3XK1SP",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_005",
+        "seed": "2HKC1VZQ1Z7B",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_006",
+        "seed": "LXV15RGZ2K00",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_007",
+        "seed": "XYBPXWGA8UFM",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_008",
+        "seed": "5Z9M8WN3SU7T",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_009",
+        "seed": "3CVC981L85M0",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_010",
+        "seed": "SRLAXVXV4PEC",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "SILENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_011",
+        "seed": "0BFXQ02NNF9G",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_012",
+        "seed": "66RPN3ZCSA5R",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_013",
+        "seed": "KKRDL5TX4GBN",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_014",
+        "seed": "877BPQAMYWRH",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_015",
+        "seed": "90MWFT617JDW",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_016",
+        "seed": "Q5W4N9U0SSSU",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_017",
+        "seed": "2AJL0JYBKXMV",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_018",
+        "seed": "C7MUW30AQ9XH",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_019",
+        "seed": "WWM4B90M1GKZ",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_020",
+        "seed": "TR9QBS6JR44A",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_021",
+        "seed": "NFB2A50NUXMN",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_022",
+        "seed": "R075LSCWUC00",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_023",
+        "seed": "VT6PLWSCKPXE",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_024",
+        "seed": "015KXNZF2NL8",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_025",
+        "seed": "62XTPK762183",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_026",
+        "seed": "T2XA7HX379RF",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_027",
+        "seed": "WEGVS7ZJJFWU",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_028",
+        "seed": "BCKQQML73X3W",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "REGENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_029",
+        "seed": "5M75JS0LR64Z",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_030",
+        "seed": "ERKA3GZ5B9QX",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_031",
+        "seed": "1KFG0SJYN1CQ",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_000",
+        "seed": "M2SD8CDGCN59",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "SILENT",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_001",
+        "seed": "ZVEQV45CTWPF",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_002",
+        "seed": "REUL3592QSQ4",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_003",
+        "seed": "DUJVEGED6WB2",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_004",
+        "seed": "BR1DHQWXT64R",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_005",
+        "seed": "WCKYYAPY4D5K",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "SILENT",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_006",
+        "seed": "F6K3KJHBSZ1W",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "NECROBINDER",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_007",
+        "seed": "KHKJVDA7NSF1",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "REGENT",
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_008",
+        "seed": "3BG9M2JC5WPX",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "NECROBINDER",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_009",
+        "seed": "AH8E70QVQMAN",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_010",
+        "seed": "6UG6DMYEE5C4",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "IRONCLAD",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_011",
+        "seed": "K8NT6BPLCYWS",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "SILENT",
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_012",
+        "seed": "8TXE0LQT6HAQ",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "NECROBINDER",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_013",
+        "seed": "C80TZZYV915H",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "SILENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_014",
+        "seed": "PY1VJ5QM606Z",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "SILENT",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_015",
+        "seed": "Q6WZ207T3JFX",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "IRONCLAD",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_016",
+        "seed": "DN0473PSQCEZ",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "SILENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_017",
+        "seed": "0PXMBPSMAPBV",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "REGENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_018",
+        "seed": "YF5S0RH1QWJY",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_019",
+        "seed": "K14WZF04V78Y",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_020",
+        "seed": "1DBNYP51VUCQ",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_021",
+        "seed": "ZYCJ3VQ1T3T9",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "SILENT",
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_022",
+        "seed": "JHKJJZ51ZJCK",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_023",
+        "seed": "ECYTD48G95XT",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_024",
+        "seed": "L9NKPV58HGQW",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_025",
+        "seed": "L7E4DPZHK9D1",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_026",
+        "seed": "79N41RR6VW19",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "SILENT",
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_027",
+        "seed": "9DF3ND1221Z3",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_028",
+        "seed": "2Q6FTGXKSB7F",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "SILENT",
+          "REGENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_029",
+        "seed": "LWQ21KYALUN7",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_030",
+        "seed": "BG0A99SS81JH",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "REGENT",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_031",
+        "seed": "C8Z6L79CP4EG",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "IRONCLAD",
+          "SILENT"
+        ],
+        "ascension": 10
+      }
+    ],
+    "test": [
+      {
+        "id": "coop_2p_000",
+        "seed": "STQJ1F2NSG9Y",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_001",
+        "seed": "G8S3M4PZ5688",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_002",
+        "seed": "AR93C9U9QY6Q",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_003",
+        "seed": "KYRU52FGYNZF",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_004",
+        "seed": "WDUSEFFM89MT",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_005",
+        "seed": "70LK9XKFUR8L",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_006",
+        "seed": "WMSTTJ5FCA1V",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_007",
+        "seed": "GS393H8Q24BW",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_008",
+        "seed": "PLER6QF95TRR",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_009",
+        "seed": "D3S23YWLDZ6V",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_010",
+        "seed": "H2FLWE67YZNP",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_011",
+        "seed": "HUEUZRYJH18D",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_012",
+        "seed": "GCZW3Q6T0TU3",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_013",
+        "seed": "ERM7D7R2X1HX",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_014",
+        "seed": "7B20VK4UNJ41",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_015",
+        "seed": "6LA3XC7NBY9H",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_016",
+        "seed": "R8RT8GXWN989",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_017",
+        "seed": "1Q8ZJTDEEU3X",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_018",
+        "seed": "83TCEWULD53S",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_019",
+        "seed": "4J7JJBH5YFMC",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_020",
+        "seed": "W220WR8Z3DQK",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_021",
+        "seed": "7WEVL7VJ4VAK",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_022",
+        "seed": "JK8P4WDA61C4",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_023",
+        "seed": "BVF881Z02PA5",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_024",
+        "seed": "CE3M76W407ZG",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_025",
+        "seed": "U1MJAU7GXHWP",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_026",
+        "seed": "PFJE49RT1PNT",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_027",
+        "seed": "ZA5B3VDJ53NX",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_028",
+        "seed": "08K3BUUP7CU4",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_029",
+        "seed": "SH56CFKHDNAD",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_030",
+        "seed": "R8DSWAC2QS83",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_031",
+        "seed": "721AK0KDURQ9",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_032",
+        "seed": "3H8FPBWDPDUC",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_033",
+        "seed": "EZRSKJ38TEJ0",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_034",
+        "seed": "WFC1JSQFD0ZM",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_035",
+        "seed": "83E9CEKCECR4",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_036",
+        "seed": "92D8T54ZWVXB",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_037",
+        "seed": "P7LA6RE5ZA18",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_038",
+        "seed": "RKRJPVQM4GK2",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_039",
+        "seed": "Y8SB8PED2XM3",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_040",
+        "seed": "GH4ZG1AEERLR",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_041",
+        "seed": "7T99V1D146EX",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_042",
+        "seed": "ALUAUEL6C3S3",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_043",
+        "seed": "LRY6HZT596HP",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_044",
+        "seed": "SW9DEYCZS122",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_045",
+        "seed": "AUADTCRWMF81",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_046",
+        "seed": "EK6011QD0NEW",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_047",
+        "seed": "F0JF6EFRUQ5M",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_048",
+        "seed": "UZW79E0PNN35",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_049",
+        "seed": "NR3CJAVZBNJU",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_050",
+        "seed": "YHSJ25LTHRSP",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_051",
+        "seed": "FFD3JY0SQM97",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_052",
+        "seed": "NXQMHC2F0268",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_053",
+        "seed": "6CGFAZYDWUEG",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_054",
+        "seed": "Z18YVMGBY8PE",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_055",
+        "seed": "QU52HLL3ZQ8V",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_056",
+        "seed": "F7Z8XCFWFM5M",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_057",
+        "seed": "SHNN5FG23PC6",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_058",
+        "seed": "1D76U2NKJQ4U",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_059",
+        "seed": "Y6FVVSZ92QU8",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_060",
+        "seed": "DYZWKP1AA11L",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_061",
+        "seed": "WN6NRS6BAVL5",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_062",
+        "seed": "K26SUX2BX215",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_063",
+        "seed": "U8P2LG6L6SWH",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_064",
+        "seed": "3XRZKH7FSLEP",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_065",
+        "seed": "YT65CGJ7VJCW",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_066",
+        "seed": "FERWP7PPYKED",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_067",
+        "seed": "5Q0JH42EAJ0V",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_068",
+        "seed": "L7H39YH5PSRH",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_069",
+        "seed": "YBZ472YSEAG6",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_070",
+        "seed": "B3CSKXBD2CWE",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_071",
+        "seed": "BEL0C9A6GR72",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_072",
+        "seed": "CLNRU65N26DX",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_073",
+        "seed": "4KAEFF7E596D",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_074",
+        "seed": "3VSD9WGSH959",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_075",
+        "seed": "HNX21ATWYC1A",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_076",
+        "seed": "01543AS1FX6C",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_077",
+        "seed": "30MNN4TXN95P",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_078",
+        "seed": "CVRYB4NARKDH",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_079",
+        "seed": "MERJU4KH73WF",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_080",
+        "seed": "JKR3SK3J2X82",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_081",
+        "seed": "REL5TBEQXPC1",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_082",
+        "seed": "45XA7RPA7TXK",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_083",
+        "seed": "LE8NLXSYTBXR",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_084",
+        "seed": "2FMD6NH61Y3D",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_085",
+        "seed": "FRXN8BWA76F2",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_086",
+        "seed": "X4EX06HL2KC0",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_087",
+        "seed": "7UU8CBET8E0L",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_088",
+        "seed": "KWV10TKQN9UJ",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_089",
+        "seed": "2777RJHT0EPB",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_090",
+        "seed": "84Q7H6S4FYES",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_091",
+        "seed": "F90ZF53SW3VU",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_092",
+        "seed": "KCVR2ERYFFSJ",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_093",
+        "seed": "6DX9HRGGNVY4",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_094",
+        "seed": "PXHE2MUR1H2H",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_095",
+        "seed": "DF5RXP9DFG5Q",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_096",
+        "seed": "AD64QQNK61CX",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_097",
+        "seed": "7RPWVBQQ7JAT",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_098",
+        "seed": "D0ZHR3BNNW15",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_099",
+        "seed": "DGW2JQJK6JMY",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_100",
+        "seed": "VAEPS9XZCNGS",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_101",
+        "seed": "9BV6B7KKH8VP",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_102",
+        "seed": "5Z93F6LQ2LNW",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_103",
+        "seed": "72PPM6T5DB18",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_104",
+        "seed": "0V7HENQQTUJY",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_105",
+        "seed": "UBT66EFM52PA",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_106",
+        "seed": "5B3CCZ3EUZDP",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_107",
+        "seed": "ZH4KQVFHHMTP",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_108",
+        "seed": "J19S8WNBEJGM",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_109",
+        "seed": "QBKPCU5R0MTN",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_110",
+        "seed": "7VPFWK49TVJ1",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_111",
+        "seed": "NJDA0BNMHN74",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_112",
+        "seed": "DJZMMDNM9WQR",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_113",
+        "seed": "G5N7DBXZBDRU",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_114",
+        "seed": "3RTFDB34MDG1",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_115",
+        "seed": "422U7WYM5FSM",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_116",
+        "seed": "5S1QDQ3WL2PJ",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_117",
+        "seed": "2LC7EXM5NBBF",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_118",
+        "seed": "7569Z4Z49RD1",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_2p_119",
+        "seed": "Z80GZ4W4HKQR",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_000",
+        "seed": "3YHZ3WAERB5L",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_001",
+        "seed": "8KGDKURQQ25U",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_002",
+        "seed": "EEF03GGLMJAH",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_003",
+        "seed": "AKX3SPZHBXK3",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_004",
+        "seed": "H06B1UZDY4T5",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_005",
+        "seed": "P5N3U0UEPQY0",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_006",
+        "seed": "ZXZVELQ45B3T",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_007",
+        "seed": "ECHEEA3PJ74E",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_008",
+        "seed": "F0EDSVP2F12T",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_009",
+        "seed": "A917XMS24MC6",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_010",
+        "seed": "V7FVXG3ZB87N",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_011",
+        "seed": "MJPZMUC5BZM7",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_012",
+        "seed": "N98HQCE2GTQK",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_013",
+        "seed": "MPXRTMDSRZGH",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_014",
+        "seed": "5YCNARW5YJ7S",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_015",
+        "seed": "3R90BZNRKUKQ",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_016",
+        "seed": "Z1CRR661X6Q4",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_017",
+        "seed": "YPQVPVZUMYSB",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_018",
+        "seed": "N8GHLTJC8GZC",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_019",
+        "seed": "XHL9Z2HSB54S",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_020",
+        "seed": "6PR2BKRVR0R5",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_021",
+        "seed": "RF0E3KAGVP9K",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_022",
+        "seed": "CNC0VZ42GU57",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_023",
+        "seed": "7DN2AQ9JC6MC",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_024",
+        "seed": "YE0Y1DD3QJEL",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_025",
+        "seed": "6EESDDG2QU65",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_026",
+        "seed": "BK022VF360SK",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "SILENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_027",
+        "seed": "FMBXA21323GW",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "SILENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_028",
+        "seed": "J3XDY7X88Z0X",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "REGENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_029",
+        "seed": "QRMU7TJ1V063",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_030",
+        "seed": "6CJB87948X18",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_031",
+        "seed": "NJC8TWB52YFK",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_032",
+        "seed": "9PYQKNXLUC07",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_033",
+        "seed": "KWBVQXM79GTW",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_034",
+        "seed": "XU9GBUU674LN",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_035",
+        "seed": "3FU9ZFEN2Z8N",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_036",
+        "seed": "Y1A0C7DS1BHR",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_037",
+        "seed": "NFY30QRFRAB5",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "SILENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_038",
+        "seed": "CCPYEL6M4WJA",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "REGENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_039",
+        "seed": "HSR4L4CRZG2W",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_040",
+        "seed": "9UM4HRBQ6NLG",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "SILENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_041",
+        "seed": "E1QKTKVEYAS5",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_042",
+        "seed": "VX9RDWJ5ZG8Y",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_043",
+        "seed": "GSF5HDW1TXTW",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_044",
+        "seed": "6P2LNM8KW5PE",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_045",
+        "seed": "5YPYUNRMC5WP",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_046",
+        "seed": "XVPR34CXAG4M",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_047",
+        "seed": "2UPPTNMNBBBW",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_048",
+        "seed": "VWM2KMXKQF5A",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_049",
+        "seed": "GJWYC56AKLQJ",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_050",
+        "seed": "TF9ZYRRV62Z2",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_051",
+        "seed": "NHEX74A7PUG5",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_052",
+        "seed": "PJXYJD5ZQ2VF",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_053",
+        "seed": "W7ZFHPP5349Q",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_054",
+        "seed": "Z492VSMW60C6",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_055",
+        "seed": "H3MKM7DVK7M1",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_056",
+        "seed": "96GAM5MPG94X",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "REGENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_057",
+        "seed": "DTCX35FU30G7",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_058",
+        "seed": "AQ94JG1YC9VT",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "REGENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_059",
+        "seed": "D53ECQTLUE4A",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_060",
+        "seed": "2RYSLWYL0AL8",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_061",
+        "seed": "TJA8PZYNVJ59",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_062",
+        "seed": "8G4ZRWF5DAM1",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_063",
+        "seed": "29YDM49TRYCA",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_064",
+        "seed": "9GR36R5JPHUY",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_065",
+        "seed": "W6V9VV59QAYH",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_066",
+        "seed": "9430405XNF3Y",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "REGENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_067",
+        "seed": "X7169CTU3PGU",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "SILENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_068",
+        "seed": "PQFQTA5DJ1GP",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_069",
+        "seed": "PCC4KQ1X4CV2",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_070",
+        "seed": "R5MAB21KTYQM",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_071",
+        "seed": "YRT4KBJBHK2V",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_072",
+        "seed": "J7029S4KJ6D2",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_073",
+        "seed": "AH1RJ2DEESWA",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_074",
+        "seed": "0T8LF0UKFR07",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_075",
+        "seed": "CHZT05QPXQGA",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_076",
+        "seed": "W1TVPZ4Q4FA0",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_077",
+        "seed": "D08ALPFH3HTE",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_078",
+        "seed": "S1441WXQA7YQ",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_079",
+        "seed": "2NFEJAS0Y87C",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_080",
+        "seed": "CA5TG1K755HB",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_081",
+        "seed": "1BPKUKRQJDEA",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_082",
+        "seed": "QQ37FZ7WJ6T9",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_083",
+        "seed": "JHV550CM9JU2",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_084",
+        "seed": "4F62JR0C2JAT",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "IRONCLAD",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_085",
+        "seed": "XGCE8H2YQRX0",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_086",
+        "seed": "QGLPU8ZS9CED",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_087",
+        "seed": "PAGE8Y3J6K1L",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "SILENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_088",
+        "seed": "HWU3RW2U3LTL",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_089",
+        "seed": "FQMP09E5QL4U",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "SILENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_090",
+        "seed": "YUH50T9Z8JEE",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_091",
+        "seed": "K5Z9ARBWNJUG",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_092",
+        "seed": "WKG1R2A1L2G4",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_093",
+        "seed": "MV5VZGRH0CQJ",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_094",
+        "seed": "W1XN7U4FRAPE",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_095",
+        "seed": "ZGNE5BFZYZD2",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_096",
+        "seed": "W8ZG3UUCQLRK",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "REGENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_097",
+        "seed": "4GK7ECJ8LRUT",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_098",
+        "seed": "4FV72BQS6KBB",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_099",
+        "seed": "KKLVFW71BPDF",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_100",
+        "seed": "KN5VNV4K24W9",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_101",
+        "seed": "M3B3BVTD2MHX",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_102",
+        "seed": "XSA9TKX64ZDR",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_103",
+        "seed": "ABBLSF6HBLT3",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_104",
+        "seed": "KVBSCKPLESTK",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "SILENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_105",
+        "seed": "8KEGAZXL6L5U",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_106",
+        "seed": "ADENWNDFGJLX",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_107",
+        "seed": "CZY85C4YGQ16",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "SILENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_108",
+        "seed": "CVSA9TRUDPDH",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_109",
+        "seed": "2BE2TUYY0ZG5",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "SILENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_110",
+        "seed": "4QSEUREC7XA7",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_111",
+        "seed": "MVUT10THBYMS",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_112",
+        "seed": "9FW6SCKQRHAN",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_113",
+        "seed": "NXX3BGN0PXXL",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_114",
+        "seed": "FM19ZHGJCCTC",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_115",
+        "seed": "82989JDT9M1J",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_116",
+        "seed": "A9UBQXTFNVSF",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_117",
+        "seed": "C5V3B9WN0S58",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "SILENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_118",
+        "seed": "HXP73AVVSV1U",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "REGENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_3p_119",
+        "seed": "KX0CNSL24RG2",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_000",
+        "seed": "Q411XAVF5CY1",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "REGENT",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_001",
+        "seed": "LFQW8UJDZ660",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "IRONCLAD",
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_002",
+        "seed": "ZUJKYF4TNBC0",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "NECROBINDER",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_003",
+        "seed": "N7293WJYNR37",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_004",
+        "seed": "7GZP9U7NVLL3",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_005",
+        "seed": "SAVAGFJRQKWP",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "REGENT",
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_006",
+        "seed": "CQ4WQX8VZM2L",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "DEFECT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_007",
+        "seed": "KRUJQA7Y3HEP",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "REGENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_008",
+        "seed": "0AUVP6GRSJ1W",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "NECROBINDER",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_009",
+        "seed": "Y75HPY7TMGA5",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_010",
+        "seed": "ZP5P9XGF2A4R",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "DEFECT",
+          "REGENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_011",
+        "seed": "TYCH1EZ70TY7",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "SILENT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_012",
+        "seed": "097AUXDPKFJT",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_013",
+        "seed": "TU6K9W4QP8VH",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "SILENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_014",
+        "seed": "M3FNVX9VHQUU",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_015",
+        "seed": "UJCH1BA81CJ4",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "IRONCLAD",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_016",
+        "seed": "9ZFJPATBWA4T",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "NECROBINDER",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_017",
+        "seed": "FN5MEW3AZ0KE",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "NECROBINDER",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_018",
+        "seed": "7NVFB5SNTZG0",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER",
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_019",
+        "seed": "2KGNXDR8S4LP",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_020",
+        "seed": "TRCCEH6HCV19",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "SILENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_021",
+        "seed": "1VCSU052Z7DC",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER",
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_022",
+        "seed": "TJZNVY4SKBYE",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER",
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_023",
+        "seed": "RYLE8J3GAYM5",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "SILENT",
+          "REGENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_024",
+        "seed": "8YCGHWKK14SH",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_025",
+        "seed": "W0MS345C5B1K",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_026",
+        "seed": "UKW4SFHT30TQ",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "SILENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_027",
+        "seed": "L22HBHJ9PF30",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "NECROBINDER",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_028",
+        "seed": "85FURSX5N4L3",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "SILENT",
+          "REGENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_029",
+        "seed": "VKF74HDNJX7L",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_030",
+        "seed": "WLQF6CE7XUCS",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_031",
+        "seed": "4J6NMJXD7FNF",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD",
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_032",
+        "seed": "7FN49GVXDNEW",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_033",
+        "seed": "U7XRWG1LRL82",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "SILENT",
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_034",
+        "seed": "VB4RNSKW6B0E",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_035",
+        "seed": "UELYSB7V0HAT",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_036",
+        "seed": "RVXQ4VSEZKW2",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "SILENT",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_037",
+        "seed": "K07TLL0UKC4W",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_038",
+        "seed": "XGDZWGXK7MWW",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "NECROBINDER",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_039",
+        "seed": "SQCBSV6U0TEX",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_040",
+        "seed": "C7LUK29K5BJ0",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "IRONCLAD",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_041",
+        "seed": "DDVYLF35VXGD",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "SILENT",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_042",
+        "seed": "K31PMVPZDHEJ",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_043",
+        "seed": "4M3K8FXSJ8Q5",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER",
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_044",
+        "seed": "KEDRNYDRD80T",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_045",
+        "seed": "BG7RS1YNHFRH",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_046",
+        "seed": "MKMFLQDEZ87F",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "SILENT",
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_047",
+        "seed": "C5EHUD7BW0TZ",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER",
+          "REGENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_048",
+        "seed": "8G0SW8DB6C75",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "REGENT",
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_049",
+        "seed": "9LDUUT3UK4CE",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_050",
+        "seed": "V1T5RTQD7QVB",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_051",
+        "seed": "3RKYWY7P326U",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "NECROBINDER",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_052",
+        "seed": "LTV1T0M6WR0G",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_053",
+        "seed": "WP161BE8C9U0",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "NECROBINDER",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_054",
+        "seed": "UC7TGKBF62AY",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_055",
+        "seed": "TZ76GEWYV4K6",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "SILENT",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_056",
+        "seed": "9KM9WF6VDLSG",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER",
+          "IRONCLAD",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_057",
+        "seed": "NW46KFW3H1X8",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_058",
+        "seed": "P18KN7CH5HE2",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_059",
+        "seed": "PEKVAGJJ6MHF",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_060",
+        "seed": "PFB6XZRLM616",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "REGENT",
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_061",
+        "seed": "XLZ1K389PFUT",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "SILENT",
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_062",
+        "seed": "5ASKX41J6YCC",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_063",
+        "seed": "KGS2ZVHATCXU",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "REGENT",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_064",
+        "seed": "KV2UQV60G07T",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "DEFECT",
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_065",
+        "seed": "K69B4V622RPJ",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "IRONCLAD",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_066",
+        "seed": "0J0DENKW7VTE",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "SILENT",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_067",
+        "seed": "PF11Q0KH3CUL",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_068",
+        "seed": "3YULN158WUNL",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "REGENT",
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_069",
+        "seed": "RN9V0G0RGSL8",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "SILENT",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_070",
+        "seed": "WJ46KD71J88V",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "SILENT",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_071",
+        "seed": "05X2H0T2JAUQ",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "SILENT",
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_072",
+        "seed": "6KFNVKN8NZGN",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_073",
+        "seed": "8Z2VP2A4B41A",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_074",
+        "seed": "BW1NZJCT22KB",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "SILENT",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_075",
+        "seed": "PBFQZJ29ZFDJ",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_076",
+        "seed": "QS4VP8N763AV",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "IRONCLAD",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_077",
+        "seed": "X6TXUGSY8QB3",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_078",
+        "seed": "XLU74UN0A82T",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "NECROBINDER",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_079",
+        "seed": "RA5YPP0DPWZ4",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_080",
+        "seed": "PYSY260682ME",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_081",
+        "seed": "QYHFBBTFR392",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "SILENT",
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_082",
+        "seed": "0CFJDY3YACK1",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_083",
+        "seed": "KCJQWV9CUGRL",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_084",
+        "seed": "KU1JUKELDM1Z",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_085",
+        "seed": "6TQPY9CM30SG",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "REGENT",
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_086",
+        "seed": "EQFBP9BD2YLF",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "SILENT",
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_087",
+        "seed": "3FNXP6U3DMV7",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_088",
+        "seed": "BHTU6672FVK3",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_089",
+        "seed": "X4KX2TG8SW1W",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_090",
+        "seed": "REJY6LK6PNJV",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "SILENT",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_091",
+        "seed": "ZPSAMFS87T1N",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "SILENT",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_092",
+        "seed": "F3FJKKGSL9R5",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_093",
+        "seed": "PY03M7AFM08P",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER",
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_094",
+        "seed": "2S7NH0LL0NBT",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_095",
+        "seed": "E0B1BR0DH1SY",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_096",
+        "seed": "07YHXW6ZSQAB",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER",
+          "SILENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_097",
+        "seed": "181S7SDEAHG8",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_098",
+        "seed": "553GDAE5L72G",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_099",
+        "seed": "BF4VLYYF3XKV",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_100",
+        "seed": "6NJN5KU29C49",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_101",
+        "seed": "Z0Y0ZZ6TTT0V",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "SILENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_102",
+        "seed": "2PAT64YW5EYG",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_103",
+        "seed": "H0V1HVFCGJYF",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "REGENT",
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_104",
+        "seed": "30Y2LNHTKR8X",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_105",
+        "seed": "5AL2LUGS20MG",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "SILENT",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_106",
+        "seed": "NEX2R6SMNEN3",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "SILENT",
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_107",
+        "seed": "R19QL45CTWR7",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_108",
+        "seed": "HWVLAVK0JXAU",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER",
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_109",
+        "seed": "YKNVXK8JTVZ4",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_110",
+        "seed": "QV52VE5A9QZB",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_111",
+        "seed": "4DF1P4X758JF",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER",
+          "IRONCLAD",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_112",
+        "seed": "LMUYSFZ85HM7",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER",
+          "REGENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_113",
+        "seed": "V4J1MHKA8NRD",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "NECROBINDER",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_114",
+        "seed": "FVUGW03UXLV7",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "DEFECT",
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_115",
+        "seed": "NX3LYZXN4DUQ",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_116",
+        "seed": "GKZ8YA6FNSPE",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "SILENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_117",
+        "seed": "YPLC9LX39JLJ",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "REGENT",
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_118",
+        "seed": "XCSSVH939P7P",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10
+      },
+      {
+        "id": "coop_4p_119",
+        "seed": "4QQ65B40784D",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10
+      }
+    ],
+    "carry_test": [
+      {
+        "id": "carry_2p_000",
+        "seed": "542WUWNT1WG0",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_2p_001",
+        "seed": "9SHSA1F6ALC3",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_2p_002",
+        "seed": "HELRFR4MT197",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_2p_003",
+        "seed": "USY2E3FRSKW3",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_2p_004",
+        "seed": "KVUCGB5X8YG3",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_2p_005",
+        "seed": "XP9EKCXSVQ4K",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_2p_006",
+        "seed": "Q7BS08ZP5BHB",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_2p_007",
+        "seed": "TBFYLKDCDA33",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_2p_008",
+        "seed": "PER7CVNAXL63",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_2p_009",
+        "seed": "ETYJ1ZN9L35K",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "IRONCLAD"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_2p_010",
+        "seed": "KUBHCP9J5VW3",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_2p_011",
+        "seed": "CQ3ADS9NYNHN",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_2p_012",
+        "seed": "EW89TH1NS2A1",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_2p_013",
+        "seed": "AYVYCDYT6DZM",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_2p_014",
+        "seed": "2KR28PKAKGE2",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "SILENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_2p_015",
+        "seed": "4N2J8PENA6NN",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_2p_016",
+        "seed": "2M4WSAH4YTZ7",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_2p_017",
+        "seed": "GE9EUA7S4VN3",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_2p_018",
+        "seed": "LGNP8XA8KXRN",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_2p_019",
+        "seed": "F1DQYMF4BQ2A",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "REGENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_2p_020",
+        "seed": "1Q6SJH9XKC9W",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_2p_021",
+        "seed": "M8JZPB9U814R",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_2p_022",
+        "seed": "0DYTSV8EYUZB",
+        "n_seats": 2,
+        "characters": [
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_2p_023",
+        "seed": "FDEG11CL49YT",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_2p_024",
+        "seed": "3VLB61DSKKV0",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "NECROBINDER"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_2p_025",
+        "seed": "SNA2LDJE2U3C",
+        "n_seats": 2,
+        "characters": [
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_2p_026",
+        "seed": "07UNLLSFNAJP",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_2p_027",
+        "seed": "LCS5LPANCBZC",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_2p_028",
+        "seed": "TTCPCAMYTLYG",
+        "n_seats": 2,
+        "characters": [
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_2p_029",
+        "seed": "LQX9VLZSUT0J",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_2p_030",
+        "seed": "U3GZQPESX7RL",
+        "n_seats": 2,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_2p_031",
+        "seed": "ZGZ11GZKBMMX",
+        "n_seats": 2,
+        "characters": [
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_3p_000",
+        "seed": "9R1ZEK3JQJDM",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_3p_001",
+        "seed": "E8J5Y3ANFPSY",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_3p_002",
+        "seed": "CXZR96YPKA5U",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10,
+        "noisy_seat": 2
+      },
+      {
+        "id": "carry_3p_003",
+        "seed": "8Z3J2J17VEC8",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_3p_004",
+        "seed": "N1BKJ653C56Z",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_3p_005",
+        "seed": "DKFS5TL3KXCU",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 2
+      },
+      {
+        "id": "carry_3p_006",
+        "seed": "M4AYK951BWTL",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "REGENT",
+          "SILENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_3p_007",
+        "seed": "928X1SNSBAJ2",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_3p_008",
+        "seed": "PTTMU5EQB651",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10,
+        "noisy_seat": 2
+      },
+      {
+        "id": "carry_3p_009",
+        "seed": "DE9ED6MPZ1LL",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_3p_010",
+        "seed": "BAMNKX15YCRV",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_3p_011",
+        "seed": "9ZJA1KN2762Y",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 2
+      },
+      {
+        "id": "carry_3p_012",
+        "seed": "0GYAZSUJ8Y9M",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_3p_013",
+        "seed": "01BQLK7BLYT2",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_3p_014",
+        "seed": "P4PL79H2RBM3",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 2
+      },
+      {
+        "id": "carry_3p_015",
+        "seed": "U31B1ZFAVKMN",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_3p_016",
+        "seed": "FL0ZS1AEEQ8V",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "SILENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_3p_017",
+        "seed": "848B9QFWC9SN",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 2
+      },
+      {
+        "id": "carry_3p_018",
+        "seed": "QFNT7Q29E81A",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_3p_019",
+        "seed": "6N3XNAE1BLHD",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_3p_020",
+        "seed": "J2EN7EA7R1VE",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "SILENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10,
+        "noisy_seat": 2
+      },
+      {
+        "id": "carry_3p_021",
+        "seed": "H6PQ1QDYLRVB",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "REGENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_3p_022",
+        "seed": "JVSGM8C9JGWS",
+        "n_seats": 3,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_3p_023",
+        "seed": "9Y8HVYS90XMB",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 2
+      },
+      {
+        "id": "carry_3p_024",
+        "seed": "6L8ZFHZFCFV0",
+        "n_seats": 3,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_3p_025",
+        "seed": "UTCYV017XH2G",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "NECROBINDER",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_3p_026",
+        "seed": "BL8X8F7G2012",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 2
+      },
+      {
+        "id": "carry_3p_027",
+        "seed": "XA8P5TR5ERWR",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_3p_028",
+        "seed": "XC3942AVRSSH",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER",
+          "REGENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_3p_029",
+        "seed": "E4N5Y0E5FDMX",
+        "n_seats": 3,
+        "characters": [
+          "IRONCLAD",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 2
+      },
+      {
+        "id": "carry_3p_030",
+        "seed": "3BZ45FJWR7PG",
+        "n_seats": 3,
+        "characters": [
+          "SILENT",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_3p_031",
+        "seed": "PRH1UEEYKN95",
+        "n_seats": 3,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_4p_000",
+        "seed": "2SLGDTZYDTXM",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "REGENT",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_4p_001",
+        "seed": "DKM61NDMZFDR",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "SILENT",
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_4p_002",
+        "seed": "RZUMNW2JKNZA",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "REGENT",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 2
+      },
+      {
+        "id": "carry_4p_003",
+        "seed": "ZVVGWSNCV5QG",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "SILENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10,
+        "noisy_seat": 3
+      },
+      {
+        "id": "carry_4p_004",
+        "seed": "6WQ5XHGCV44V",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_4p_005",
+        "seed": "QCHQNGESH386",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "SILENT",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_4p_006",
+        "seed": "WJ74LWU541BV",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "NECROBINDER",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 2
+      },
+      {
+        "id": "carry_4p_007",
+        "seed": "VKENP7TFEU6C",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "REGENT",
+          "NECROBINDER"
+        ],
+        "ascension": 10,
+        "noisy_seat": 3
+      },
+      {
+        "id": "carry_4p_008",
+        "seed": "JTR2LZ769KQK",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "NECROBINDER",
+          "SILENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_4p_009",
+        "seed": "07RXX7L3ZQL9",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "IRONCLAD",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_4p_010",
+        "seed": "0S9AU7E456HT",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "SILENT",
+          "IRONCLAD"
+        ],
+        "ascension": 10,
+        "noisy_seat": 2
+      },
+      {
+        "id": "carry_4p_011",
+        "seed": "4W7377H3HKV5",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "DEFECT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10,
+        "noisy_seat": 3
+      },
+      {
+        "id": "carry_4p_012",
+        "seed": "4V8PZEZN8FS7",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_4p_013",
+        "seed": "39CHNP7PEKEF",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_4p_014",
+        "seed": "905AZFVXMMJY",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 2
+      },
+      {
+        "id": "carry_4p_015",
+        "seed": "SD1QQMG39M3Z",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "REGENT",
+          "SILENT",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 3
+      },
+      {
+        "id": "carry_4p_016",
+        "seed": "FAPNMNT11A0B",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "DEFECT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_4p_017",
+        "seed": "5K0R394YP1R9",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "IRONCLAD",
+          "REGENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_4p_018",
+        "seed": "LUA2XCNVNA2Q",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "SILENT",
+          "NECROBINDER",
+          "REGENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 2
+      },
+      {
+        "id": "carry_4p_019",
+        "seed": "JYP80RTARYE0",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "DEFECT",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 3
+      },
+      {
+        "id": "carry_4p_020",
+        "seed": "379YK5ATU38H",
+        "n_seats": 4,
+        "characters": [
+          "IRONCLAD",
+          "REGENT",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_4p_021",
+        "seed": "VGS6SEM7GW22",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "SILENT",
+          "IRONCLAD",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_4p_022",
+        "seed": "RLEY1SYZJ8AZ",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "DEFECT",
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10,
+        "noisy_seat": 2
+      },
+      {
+        "id": "carry_4p_023",
+        "seed": "537DM3U4V5SD",
+        "n_seats": 4,
+        "characters": [
+          "NECROBINDER",
+          "DEFECT",
+          "SILENT",
+          "REGENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 3
+      },
+      {
+        "id": "carry_4p_024",
+        "seed": "A9VP20DBER05",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_4p_025",
+        "seed": "9LB0A5LEV70Q",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "IRONCLAD",
+          "REGENT",
+          "DEFECT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_4p_026",
+        "seed": "D951SSNTRZPU",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "NECROBINDER",
+          "IRONCLAD",
+          "SILENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 2
+      },
+      {
+        "id": "carry_4p_027",
+        "seed": "4AH51WUVBD17",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "REGENT",
+          "NECROBINDER",
+          "IRONCLAD"
+        ],
+        "ascension": 10,
+        "noisy_seat": 3
+      },
+      {
+        "id": "carry_4p_028",
+        "seed": "Y1SJKWJ29FY7",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "REGENT",
+          "DEFECT",
+          "NECROBINDER"
+        ],
+        "ascension": 10,
+        "noisy_seat": 0
+      },
+      {
+        "id": "carry_4p_029",
+        "seed": "G7VG5AK1XDWE",
+        "n_seats": 4,
+        "characters": [
+          "DEFECT",
+          "DEFECT",
+          "DEFECT",
+          "IRONCLAD"
+        ],
+        "ascension": 10,
+        "noisy_seat": 1
+      },
+      {
+        "id": "carry_4p_030",
+        "seed": "THUDS6GF6AUV",
+        "n_seats": 4,
+        "characters": [
+          "REGENT",
+          "IRONCLAD",
+          "DEFECT",
+          "SILENT"
+        ],
+        "ascension": 10,
+        "noisy_seat": 2
+      },
+      {
+        "id": "carry_4p_031",
+        "seed": "Y22YX7LP7CKT",
+        "n_seats": 4,
+        "characters": [
+          "SILENT",
+          "DEFECT",
+          "IRONCLAD",
+          "NECROBINDER"
+        ],
+        "ascension": 10,
+        "noisy_seat": 3
+      }
+    ]
+  }
+}

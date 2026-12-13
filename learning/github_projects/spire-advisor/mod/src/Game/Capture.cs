@@ -81,6 +81,9 @@ public static class SelectionCapture
 
     public static int PatchCount { get; private set; }
 
+    /// <summary>The prompt currently executing synchronously on this async flow (before its outermost From* returns its Task).</summary>
+    public static SelectionPrompt? Current => _current.Value;
+
     /// <summary>The newest prompt whose Task is not complete; completed prompts are dropped.</summary>
     public static SelectionPrompt? Top()
     {

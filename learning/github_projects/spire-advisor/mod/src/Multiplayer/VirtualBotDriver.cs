@@ -17,6 +17,7 @@ using MegaCrit.Sts2.Core.Entities.RestSite;
 using MegaCrit.Sts2.Core.Events;
 using MegaCrit.Sts2.Core.GameActions;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Map;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Multiplayer;
@@ -88,6 +89,8 @@ public sealed class VirtualBotDriver
         public int PickedTreasureFloor = -1;
         public int FinishedRestFloor = -1;
         public int FinishedShopFloor = -1;
+        public int FinishedEventFloor = -1;
+        public int DismissedTerminalRewardSetId = -1;
         public double LastSignalAtSec;
     }
 
@@ -95,6 +98,7 @@ public sealed class VirtualBotDriver
     private static readonly Dictionary<CardReward, IReadOnlyList<CardRewardAlternative>> s_remoteCardAlts =
         new Dictionary<CardReward, IReadOnlyList<CardRewardAlternative>>();
     private static readonly Dictionary<ulong, int?> s_treasureVotes = new Dictionary<ulong, int?>();
+    private static readonly Dictionary<ulong, ulong> s_pendingMendTargets = new Dictionary<ulong, ulong>();
 
     private readonly Config _cfg;
     private readonly FrameSource _frames;
@@ -111,6 +115,7 @@ public sealed class VirtualBotDriver
     };
     private double _nextPollMs;
     private int _lastSavedFloor = -1;
+    private RunState? _activeRun;
 
     /// <summary>Raised when a Mode-2 Bot emits a local tactical signal or a Mode-3 highlight event occurs.</summary>
     public event Action<int, string, string>? TacticalBubbleEmitted;
@@ -163,8 +168,8 @@ public sealed class VirtualBotDriver
     private static void WaitForRemoteChoicePrefix(Player player, uint choiceId)
     {
         if (player == null || !VirtualBotRegistry.IsVirtualBotNetId(player.NetId)) return;
-        SelectionPrompt? topPrompt = SelectionCapture.Top();
-        SelectionPrompt? myPrompt = topPrompt != null && ReferenceEquals(topPrompt.Player, player) ? topPrompt : null;
+        SelectionPrompt? curPrompt = SelectionCapture.Current ?? SelectionCapture.Top();
+        SelectionPrompt? myPrompt = curPrompt != null && ReferenceEquals(curPrompt.Player, player) ? curPrompt : null;
 
         CardReward? activeCr = null;
         RunManager? rm = RunManager.Instance;
@@ -217,6 +222,17 @@ public sealed class VirtualBotDriver
         if (rm.NetService is not NetHostGameService)
         {
             return;
+        }
+
+        if (!ReferenceEquals(run, _activeRun))
+        {
+            _activeRun = run;
+            _lastSavedFloor = -1;
+            for (int i = 0; i < _seats.Length; i++) _seats[i] = new BotSeatRuntime();
+            s_pendingChoices.Clear();
+            s_remoteCardAlts.Clear();
+            s_treasureVotes.Clear();
+            s_pendingMendTargets.Clear();
         }
 
         CompanionSaveStore.TryRestoreForRun(run);
@@ -528,44 +544,43 @@ public sealed class VirtualBotDriver
             {
                 RewardsSet topSet = rStack[rStack.Count - 1].set;
                 bool completed = rm.RewardsSetSynchronizer.IsRewardsSetCompleted(topSet);
-                if (!completed)
+                bool isTerminal = topSet.Room is CombatRoom;
+                if (!completed && !(isTerminal && rt.DismissedTerminalRewardSetId == topSet.Id))
                 {
                     rt.RewardCtx.Set = topSet;
-                    rt.RewardCtx.Terminal = topSet.Room is CombatRoom;
+                    rt.RewardCtx.Terminal = isTerminal;
                     RoomDecisions.Reward(run, topSet, rt.RewardCtx, rt.Decision, seat);
-                    // Only act on untaken rewards; if only Proceed remains on terminal set, fall through to Map vote!
-                    bool hasRewardPick = rt.Decision.Actions.Exists(a => a.Verb == Verb.ChooseOption);
-                    if (hasRewardPick) return true;
+                    if (!isTerminal)
+                    {
+                        // Non-terminal reward set (e.g., Neow blessing or Event reward): MUST either pick or Proceed(skip)
+                        // so RewardsSet.Offer completes and unblocks EventSynchronizer._pendingOptionTasks!
+                        if (rt.Decision.Actions.Count > 0) return true;
+                    }
+                    else
+                    {
+                        // Terminal combat reward set: act if untaken rewards exist; if only Proceed remains, fall through!
+                        bool hasRewardPick = rt.Decision.Actions.Exists(a => a.Verb == Verb.ChooseOption);
+                        if (hasRewardPick) return true;
+                        rt.DismissedTerminalRewardSetId = topSet.Id;
+                    }
                 }
             }
         }
 
-        // 3. Map Vote (when NMapScreen is travel-enabled or current room is complete)
-        MapSelectionSynchronizer mapSync = rm.MapSelectionSynchronizer;
-        NMapScreen? mapScreen = NMapScreen.Instance;
-        if (mapScreen != null && mapScreen.IsOpen && mapScreen.IsTravelEnabled && rt.VotedMapGen != mapSync.MapGenerationCount)
-        {
-            if (!RoomDecisions.Map(run, rt.MapCtx, rt.Decision, seat)) return false;
-            if (respectHuman && !AnyHumanVotedMap(run, mapSync, out MapCoord? humanCoord))
-            {
-                shouldWaitHumanFirst = true;
-                return true;
-            }
-            return true;
-        }
-
-        // 4. Current non-combat room
+        // 3. Current non-combat room (MUST complete before Map Vote so Bots always finish Neow/Event/Rest/Shop/Treasure!)
         switch (run.CurrentRoom)
         {
             case RestSiteRoom when rt.FinishedRestFloor != run.TotalFloor:
             {
-                if (!RoomDecisions.Rest(run, botPlayer, rt.RestCtx, rt.Decision, seat)) return false;
-                return true;
+                if (RoomDecisions.Rest(run, botPlayer, rt.RestCtx, rt.Decision, seat)) return true;
+                rt.FinishedRestFloor = run.TotalFloor;
+                break;
             }
             case MerchantRoom when rt.FinishedShopFloor != run.TotalFloor:
             {
                 MerchantInventory inv = rm.MerchantSynchronizer.GetInventoryFor(botPlayer);
-                return RoomDecisions.Shop(botPlayer, run, inv, rt.ShopCtx, rt.Decision, seat) == null;
+                if (RoomDecisions.Shop(botPlayer, run, inv, rt.ShopCtx, rt.Decision, seat) == null) return true;
+                break;
             }
             case TreasureRoom troom:
             {
@@ -585,18 +600,26 @@ public sealed class VirtualBotDriver
                     RoomDecisions.Treasure(troom, TreasurePhase.Relic, relics, false, rt.TreasureCtx, rt.Decision, seat, run.Players.Count);
                     return true;
                 }
-                return false;
+                break;
             }
-            case EventRoom:
+            case EventRoom when rt.FinishedEventFloor != run.TotalFloor:
             {
                 EventModel ev = rm.EventSynchronizer.GetEventForPlayer(botPlayer);
-                if (ev == null || ev.IsFinished || rm.EventSynchronizer._pendingOptionTasks.Exists(t => !t.IsCompleted))
+                if (ev == null) break;
+                if (rm.EventSynchronizer._pendingOptionTasks.Exists(t => !t.IsCompleted))
                 {
-                    return false;
+                    return false; // still executing an event option task (e.g. awaiting reward/card select)
+                }
+                if (ev.IsFinished)
+                {
+                    rt.FinishedEventFloor = run.TotalFloor;
+                    _scanner.Context?.SetSeatMapOpen(seat, true);
+                    break;
                 }
                 if (ev.IsShared)
                 {
-                    if (rt.VotedEventRoomFloor == run.TotalFloor && rt.VotedEventPage == rm.EventSynchronizer._pageIndex)
+                    if (rm.EventSynchronizer.GetPlayerVote(botPlayer).HasValue
+                        || (rt.VotedEventRoomFloor == run.TotalFloor && rt.VotedEventPage == rm.EventSynchronizer._pageIndex))
                     {
                         return false;
                     }
@@ -606,7 +629,28 @@ public sealed class VirtualBotDriver
                         return true;
                     }
                 }
-                return RoomDecisions.Event(ev, botPlayer, rt.EventCtx, rt.Decision, seat);
+                if (RoomDecisions.Event(ev, botPlayer, rt.EventCtx, rt.Decision, seat)) return true;
+                break;
+            }
+        }
+
+        // 4. Map Vote (do NOT gate on mapScreen.IsTravelEnabled, which disables once the Host casts their map vote!)
+        MapSelectionSynchronizer mapSync = rm.MapSelectionSynchronizer;
+        MapVote? existingBotVote = mapSync.GetVote(botPlayer);
+        bool botAlreadyVoted = existingBotVote.HasValue && existingBotVote.Value.mapGenerationCount == mapSync.MapGenerationCount;
+        if (!botAlreadyVoted && rt.VotedMapGen != mapSync.MapGenerationCount && Hook.ShouldProceedToNextMapPoint(run))
+        {
+            bool humanVoted = AnyHumanVotedMap(run, mapSync, out _);
+            NMapScreen? mapScreen = NMapScreen.Instance;
+            if (humanVoted || (mapScreen != null && mapScreen.IsOpen))
+            {
+                if (!RoomDecisions.Map(run, rt.MapCtx, rt.Decision, seat)) return false;
+                if (respectHuman && !humanVoted)
+                {
+                    shouldWaitHumanFirst = true;
+                    return true;
+                }
+                return true;
             }
         }
         return false;
@@ -621,7 +665,7 @@ public sealed class VirtualBotDriver
             {
                 if (VirtualBotRegistry.IsVirtualBotNetId(run.Players[s].NetId)) continue;
                 MapVote? mv = sync.GetVote(run.Players[s]);
-                if (mv.HasValue)
+                if (mv.HasValue && mv.Value.mapGenerationCount == sync.MapGenerationCount)
                 {
                     votedCoord = mv.Value.coord;
                     return true;
@@ -667,6 +711,27 @@ public sealed class VirtualBotDriver
         RunLocation loc = rm.RunLocationTargetedBuffer.CurrentLocation;
         bool respectHuman = _cfg.TeamPriorityMode == (int)TeamPriorityMode.RespectHumanFirst && _cfg.HumanTakeoverMode != (int)HumanTakeoverMode.FullAuto;
 
+        // Universal potion use/discard (in-combat and out-of-combat frames)
+        if (a.Verb == Verb.UsePotion)
+        {
+            PotionModel? pot = botPlayer.GetPotionAtSlotIndex(a.Source.Index);
+            if (pot != null)
+            {
+                TargetType tt = pot.TargetType;
+                Creature? arg = !a.Target.IsNone
+                    ? a.Target.Creature
+                    : (a.Payload as Creature ?? (tt == TargetType.Self || pot.IsValidTarget(botPlayer.Creature) ? botPlayer.Creature : null));
+                VirtualBotRegistry.MarkPotionQueued(pot);
+                SendBotGameAction(rm, botId, new UsePotionAction(pot, arg, CombatManager.Instance.IsInProgress));
+            }
+            return;
+        }
+        if (a.Verb == Verb.DiscardPotion)
+        {
+            SendBotGameAction(rm, botId, new DiscardPotionGameAction(botPlayer, (uint)a.Source.Index, CombatManager.Instance.IsInProgress));
+            return;
+        }
+
         switch (d.Kind)
         {
             case DecisionKind.Combat:
@@ -683,23 +748,6 @@ public sealed class VirtualBotDriver
                         }
                         break;
                     }
-                    case Verb.UsePotion:
-                    {
-                        PotionModel? pot = botPlayer.GetPotionAtSlotIndex(a.Source.Index);
-                        if (pot != null)
-                        {
-                            TargetType tt = pot.TargetType;
-                            Creature? arg = tt == TargetType.AnyEnemy || (tt == TargetType.AnyPlayer && pot.CanThrowAtAlly())
-                                ? (a.Target.IsNone ? null : a.Target.Creature)
-                                : (tt == TargetType.Self || pot.IsValidTarget(botPlayer.Creature) ? botPlayer.Creature : null);
-                            VirtualBotRegistry.MarkPotionQueued(pot);
-                            SendBotGameAction(rm, botId, new UsePotionAction(pot, arg, CombatManager.Instance.IsInProgress));
-                        }
-                        break;
-                    }
-                    case Verb.DiscardPotion:
-                        SendBotGameAction(rm, botId, new DiscardPotionGameAction(botPlayer, (uint)a.Source.Index, CombatManager.Instance.IsInProgress));
-                        break;
                     case Verb.EndTurn:
                         if (botPlayer.PlayerCombatState != null)
                         {
@@ -739,13 +787,21 @@ public sealed class VirtualBotDriver
                         rewardIndex = a.Source.Index,
                     }, botId);
                 }
-                else if (a.Verb == Verb.Proceed && rt.RewardCtx.Set != null && !rt.RewardCtx.Terminal)
+                else if (a.Verb == Verb.Proceed && rt.RewardCtx.Set != null)
                 {
-                    VirtualLobbyInjector.DeliverFromVirtualBot(new RewardSetSkippedMessage
+                    if (!rt.RewardCtx.Terminal)
                     {
-                        location = loc,
-                        setId = rt.RewardCtx.Set.Id,
-                    }, botId);
+                        VirtualLobbyInjector.DeliverFromVirtualBot(new RewardSetSkippedMessage
+                        {
+                            location = loc,
+                            setId = rt.RewardCtx.Set.Id,
+                        }, botId);
+                    }
+                    else
+                    {
+                        rt.DismissedTerminalRewardSetId = rt.RewardCtx.Set.Id;
+                        _scanner.Context?.SetSeatMapOpen(seat, true);
+                    }
                 }
                 break;
             }
@@ -758,6 +814,10 @@ public sealed class VirtualBotDriver
                 }
                 else if (a.Verb == Verb.ChooseOption)
                 {
+                    if (a.Source.RestOption is MendRestSiteOption && a.Aux >= 0 && a.Aux < run.Players.Count)
+                    {
+                        s_pendingMendTargets[botId] = run.Players[a.Aux].NetId;
+                    }
                     OptionIndexChosenMessage msg = default;
                     msg.type = OptionIndexType.RestSite;
                     msg.optionIndex = (uint)a.Source.Index;
@@ -823,7 +883,12 @@ public sealed class VirtualBotDriver
             case DecisionKind.Event:
             {
                 EventModel ev = rm.EventSynchronizer.GetEventForPlayer(botPlayer);
-                if (a.Verb == Verb.ChooseOption && ev != null)
+                if (a.Verb == Verb.Proceed || (a.Verb == Verb.ChooseOption && a.Source.EventOption != null && a.Source.EventOption.IsProceed))
+                {
+                    rt.FinishedEventFloor = run.TotalFloor;
+                    _scanner.Context?.SetSeatMapOpen(seat, true);
+                }
+                else if (a.Verb == Verb.ChooseOption && ev != null)
                 {
                     int optIdx = a.Source.Index;
                     if (ev.IsShared)
@@ -868,7 +933,12 @@ public sealed class VirtualBotDriver
         try
         {
             PlayerChoiceResult result;
-            if (pending.CardReward != null)
+            if (s_pendingMendTargets.TryGetValue(botPlayer.NetId, out ulong mendTargetNetId))
+            {
+                s_pendingMendTargets.Remove(botPlayer.NetId);
+                result = PlayerChoiceResult.FromPlayerId(mendTargetNetId);
+            }
+            else if (pending.CardReward != null)
             {
                 // Pick the highest-rarity / upgraded card offer (or index 0) cleanly on remote card reward prompt
                 result = PlayerChoiceResult.FromIndex(0);
@@ -903,41 +973,80 @@ public sealed class VirtualBotDriver
     private static List<CardModel> RebuildPromptCandidates(SelectionPrompt p)
     {
         Player player = p.Player;
-        return p.Kind switch
+        switch (p.InnerEntry)
         {
-            CardSelectKind.ChooseACard or CardSelectKind.SimpleGrid =>
-                p.GivenCards != null ? p.GivenCards.ToList() : new List<CardModel>(),
-            CardSelectKind.SimpleGridRewards =>
-                p.GivenResults != null ? p.GivenResults.Select(r => r.Card).ToList() : new List<CardModel>(),
-            CardSelectKind.CombatPile =>
-                p.Pile != null ? (p.Filter == null ? p.Pile.Cards.ToList() : p.Pile.Cards.Where(p.Filter).ToList()) : new List<CardModel>(),
-            CardSelectKind.DeckUpgrade =>
-                PileType.Deck.GetPile(player).Cards.Where(c => c.IsUpgradable).ToList(),
-            CardSelectKind.DeckTransform =>
-                PileType.Deck.GetPile(player).Cards.Where(c => c.Type != CardType.Quest && c.IsTransformable).ToList(),
-            CardSelectKind.DeckRemoval or CardSelectKind.DeckGeneric =>
-                PileType.Deck.GetPile(player).Cards.Where(p.Filter ?? (_ => true)).ToList(),
-            CardSelectKind.Hand or CardSelectKind.HandDiscard =>
-                PileType.Hand.GetPile(player).Cards.Where(p.Filter ?? (_ => true)).ToList(),
-            CardSelectKind.HandUpgrade =>
-                PileType.Hand.GetPile(player).Cards.Where(c => c.IsUpgradable).ToList(),
-            _ => p.GivenCards != null ? p.GivenCards.ToList() : new List<CardModel>(),
-        };
+            case CardSelectEntry.ChooseACardScreen:
+                return p.GivenCards != null ? new List<CardModel>(p.GivenCards) : new List<CardModel>();
+            case CardSelectEntry.SimpleGridForRewards:
+                return p.GivenResults != null ? p.GivenResults.Select(r => r.Card).ToList() : new List<CardModel>();
+            case CardSelectEntry.SimpleGrid:
+                return p.GivenCards != null ? p.GivenCards.ToList() : new List<CardModel>();
+            case CardSelectEntry.CombatPileFiltered:
+            {
+                if (p.Pile == null) return new List<CardModel>();
+                IEnumerable<CardModel> seq = p.Filter == null ? p.Pile.Cards : p.Pile.Cards.Where(p.Filter).ToList();
+                if (p.Pile.Type == PileType.Draw)
+                {
+                    seq = seq.OrderBy(x => x.Rarity).ThenBy(x => x);
+                }
+                return seq.ToList();
+            }
+            case CardSelectEntry.DeckForUpgrade:
+                return PileType.Deck.GetPile(player).Cards.Where(c => c.IsUpgradable).ToList();
+            case CardSelectEntry.DeckForTransformation:
+                return PileType.Deck.GetPile(player).Cards.Where(c => c.Type != CardType.Quest && c.IsTransformable).ToList();
+            case CardSelectEntry.DeckForEnchantmentCards:
+            {
+                if (p.GivenCards == null || p.GivenCards.Count == 0) return new List<CardModel>();
+                Player owner = p.GivenCards[0].Owner;
+                var indexMap = PileType.Deck.GetPile(owner).Cards.Select((card, idx) => (card, idx)).ToDictionary(x => x.card, x => x.idx);
+                return p.GivenCards.OrderBy(c => indexMap.TryGetValue(c, out int idx) ? idx : 0).ToList();
+            }
+            case CardSelectEntry.DeckGeneric:
+            {
+                List<CardModel> source = PileType.Deck.GetPile(player).Cards.ToList();
+                List<CardModel> list = p.Filter == null ? source : source.Where(p.Filter).ToList();
+                return p.SortingOrder != null ? list.OrderBy(p.SortingOrder).ToList() : list;
+            }
+            case CardSelectEntry.Hand:
+                return PileType.Hand.GetPile(player).Cards.Where(p.Filter ?? (_ => true)).ToList();
+            case CardSelectEntry.HandForUpgrade:
+                return PileType.Hand.GetPile(player).Cards.Where(c => c.IsUpgradable).ToList();
+            default:
+                return p.GivenCards != null ? p.GivenCards.ToList() : new List<CardModel>();
+        }
     }
 
     private static PlayerChoiceResult EncodePromptChoiceResult(SelectionPrompt p, List<CardModel> candidates, List<CardModel> picked)
     {
-        return p.Kind switch
+        switch (p.InnerEntry)
         {
-            CardSelectKind.ChooseACard =>
-                PlayerChoiceResult.FromIndex(picked.Count > 0 ? candidates.IndexOf(picked[0]) : -1),
-            CardSelectKind.SimpleGrid or CardSelectKind.SimpleGridRewards =>
-                PlayerChoiceResult.FromIndexes(picked.Select(c => candidates.IndexOf(c)).Where(i => i >= 0).ToList()),
-            CardSelectKind.HandUpgrade =>
-                PlayerChoiceResult.FromMutableCombatCard(picked.FirstOrDefault()),
-            CardSelectKind.CombatPile or CardSelectKind.Hand or CardSelectKind.HandDiscard =>
-                PlayerChoiceResult.FromMutableCombatCards(picked),
-            _ => PlayerChoiceResult.FromMutableDeckCards(picked),
-        };
+            case CardSelectEntry.ChooseACardScreen:
+                return PlayerChoiceResult.FromIndex(picked.Count > 0 ? candidates.IndexOf(picked[0]) : -1);
+            case CardSelectEntry.SimpleGridForRewards:
+            case CardSelectEntry.SimpleGrid:
+                return PlayerChoiceResult.FromIndexes(picked.Select(c => candidates.IndexOf(c)).Where(i => i >= 0).ToList());
+            case CardSelectEntry.CombatPileFiltered:
+            case CardSelectEntry.Hand:
+                return PlayerChoiceResult.FromMutableCombatCards(picked);
+            case CardSelectEntry.HandForUpgrade:
+                return PlayerChoiceResult.FromMutableCombatCard(picked.FirstOrDefault());
+            case CardSelectEntry.DeckForUpgrade:
+            case CardSelectEntry.DeckForTransformation:
+            case CardSelectEntry.DeckForEnchantmentCards:
+            case CardSelectEntry.DeckGeneric:
+                return PlayerChoiceResult.FromMutableDeckCards(picked);
+            default:
+                return p.Kind switch
+                {
+                    CardSelectKind.ChooseACard => PlayerChoiceResult.FromIndex(picked.Count > 0 ? candidates.IndexOf(picked[0]) : -1),
+                    CardSelectKind.SimpleGrid or CardSelectKind.SimpleGridRewards =>
+                        PlayerChoiceResult.FromIndexes(picked.Select(c => candidates.IndexOf(c)).Where(i => i >= 0).ToList()),
+                    CardSelectKind.HandUpgrade => PlayerChoiceResult.FromMutableCombatCard(picked.FirstOrDefault()),
+                    CardSelectKind.CombatPile or CardSelectKind.Hand or CardSelectKind.HandDiscard =>
+                        PlayerChoiceResult.FromMutableCombatCards(picked),
+                    _ => PlayerChoiceResult.FromMutableDeckCards(picked),
+                };
+        }
     }
 }

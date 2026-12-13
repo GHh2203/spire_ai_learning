@@ -39,9 +39,11 @@ spire_ai_learning/
 │   ├── 01_hierarchical_temporal_anchor_architecture.md
 │   ├── 02_99_winrate_coop_and_open_mod_roadmap.md
 │   └── improvements_and_ideas.md
-├── training_project/                  # 【完整工业级训练与评测工程】H100 5角色深度微调 + 5070Ti 16GB 部署
+├── training_project/                  # 【完整工业级训练与评测工程】H100 5角色微调 + 8×H100 多人Co-op联合训练 + 5070Ti 部署
+│   ├── HANDOFF_COOP_8GPU_TRAINING_AND_RETROSPECTIVE.md # 2~4人多角色Co-op Router (8×H100, 7116局) 训练结果与工程交接手册
 │   ├── HANDOFF_V23_H100_TRAINING_AND_RETROSPECTIVE.md # V2.3 全5角色H100训练结果复盘与工程交接手册
 │   ├── README.md
+│   ├── coop_trainer/                  # 2~4人多角色联机: 主视角1P无损对齐 + CoopRouterMoE (10.22M) + 1~8卡零停顿弹性训练池
 │   ├── spirenet/                      # 官方 SpireNet 训练引擎、.NET 9 SpireHost 无头宿主与 1000局盲测面板
 │   ├── configs/                       # 5角色严格零重叠 210 种子划分 (*_a10_210_splits.json) 与低内存训练配置
 │   ├── gbu_cluster/                   # 大湾区大学 5×H100 80GB 超算集群 Slurm 提交、接力与实时巡检脚本
@@ -104,7 +106,8 @@ cd spire_ai_learning
 
 ## 模块导航
 
-- 🔥 **V2.3 全 5 角色 H100（累计 `32,398` 局）深度训练结果、复盘分析与工程交接手册**：[`training_project/HANDOFF_V23_H100_TRAINING_AND_RETROSPECTIVE.md`](./training_project/HANDOFF_V23_H100_TRAINING_AND_RETROSPECTIVE.md)
+- 🤝 **2~4 人多角色联机 Co-op Router（`8×H100` 累计 `7,116` 局，`Val-96` `88.54%`：`3P=90.6% / 4P=100%`）训练结果与工程交接手册**：[`training_project/HANDOFF_COOP_8GPU_TRAINING_AND_RETROSPECTIVE.md`](./training_project/HANDOFF_COOP_8GPU_TRAINING_AND_RETROSPECTIVE.md)
+- 🔥 **V2.3 全 5 角色单人 H100（累计 `32,398` 局）深度训练结果、复盘分析与工程交接手册**：[`training_project/HANDOFF_V23_H100_TRAINING_AND_RETROSPECTIVE.md`](./training_project/HANDOFF_V23_H100_TRAINING_AND_RETROSPECTIVE.md)
 - 🏋️ **工业级训练、盲测与 H100 / RTX 5070 Ti (16GB) 远程部署工程**：[`training_project/`](./training_project/README.md)
 - 📚 **学习资料与三大支柱源码拆解**：[`learning/`](./learning/README.md)
   - 三大支柱全景专有名词手册：[`learning/deep_dive/00_spirenet_three_pillars_bible.md`](./learning/deep_dive/00_spirenet_three_pillars_bible.md)

@@ -2872,6 +2872,7 @@ class AdvisorEngine:
                 message=str(header.get("message") or ""),
                 speaker_seat=int(header.get("speaker_seat", 0)),
                 memory_enabled=header.get("memory_enabled", True) is True,
+                pet_emotion=header.get("pet_emotion") is True,
                 snapshot=header.get("team_snapshot"),
             ))
 

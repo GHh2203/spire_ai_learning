@@ -5,6 +5,7 @@ using Godot;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Entities.RestSite;
 using MegaCrit.Sts2.Core.Events.Custom.CrystalSphereEvent;
 using MegaCrit.Sts2.Core.Map;
 using MegaCrit.Sts2.Core.Models;
@@ -132,6 +133,13 @@ public static class UiLocator
                     Add(into, a.Verb == Verb.Proceed
                         ? rest.ProceedButton
                         : Assist.FindAll<NRestSiteButton>(rest).FirstOrDefault(b => GodotObject.IsInstanceValid(b) && !b.IsQueuedForDeletion() && ReferenceEquals(b.Option, a.Source.RestOption)), 0);
+                    if (a.Verb == Verb.ChooseOption && a.Source.RestOption is MendRestSiteOption mend &&
+                        RoomDecisions.MendTarget(mend.Owner.RunState.Players, mend.Owner, a.Aux) is Player target)
+                    {
+                        NRestSiteCharacter? character = rest.GetCharacterForPlayer(target);
+                        if (character != null && GodotObject.IsInstanceValid(character))
+                            Add(into, character.Hitbox, 1);
+                    }
                 }
                 return;
             }

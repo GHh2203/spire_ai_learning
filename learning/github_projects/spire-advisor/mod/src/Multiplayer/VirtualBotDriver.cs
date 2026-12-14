@@ -119,6 +119,8 @@ public sealed class VirtualBotDriver
     };
     private double _nextPollMs;
     private int _firstBot;
+    private int _combatCursor;
+    private bool _combatClaimed;
     private long _nextRequest;
     private double _lastProgress, _nextTrace;
     private int _lastSavedFloor = -1;
@@ -175,8 +177,9 @@ public sealed class VirtualBotDriver
     private static void WaitForRemoteChoicePrefix(Player player, uint choiceId)
     {
         if (player == null || !VirtualBotRegistry.IsVirtualBotNetId(player.NetId)) return;
-        SelectionPrompt? curPrompt = SelectionCapture.Current ?? SelectionCapture.Top();
-        SelectionPrompt? myPrompt = curPrompt != null && ReferenceEquals(curPrompt.Player, player) ? curPrompt : null;
+        SelectionPrompt? current = SelectionCapture.Current;
+        SelectionPrompt? myPrompt = current != null && (current.Task == null || current.IsOpen) && ReferenceEquals(current.Player, player)
+            ? current : SelectionCapture.TopFor(player);
 
         CardReward? activeCr = null;
         RunManager? rm = RunManager.Instance;
@@ -234,6 +237,7 @@ public sealed class VirtualBotDriver
         if (!ReferenceEquals(run, _activeRun))
         {
             _activeRun = run;
+            _combatCursor = 0;
             _lastSavedFloor = -1;
             for (int i = 0; i < _seats.Length; i++) _seats[i] = new BotSeatRuntime();
             s_pendingChoices.Clear();
@@ -245,6 +249,7 @@ public sealed class VirtualBotDriver
         CompanionSaveStore.TryRestoreForRun(run);
         if (run.TotalFloor != _lastSavedFloor)
         {
+            s_pendingMendTargets.Clear();
             _lastSavedFloor = run.TotalFloor;
             _lastProgress = _clock.Elapsed.TotalMilliseconds;
             Log.Info($"Bots floor={run.TotalFloor} room={run.CurrentRoom?.GetType().Name} players={run.Players.Count} connected={_client.Connected}");
@@ -268,7 +273,7 @@ public sealed class VirtualBotDriver
 
         double nowMs = _clock.Elapsed.TotalMilliseconds;
         if (nowMs < _nextPollMs) return;
-        _nextPollMs = nowMs + 65.0;
+        _nextPollMs = nowMs + (CombatManager.Instance.IsInProgress ? 32.0 : 65.0);
         if (nowMs - _lastProgress > 9000 && nowMs >= _nextTrace && VirtualBotRegistry.Count > 0)
         {
             _nextTrace = nowMs + 15000;
@@ -286,7 +291,11 @@ public sealed class VirtualBotDriver
         WinHistory.Fill(run, _scanner.Counters);
 
         int count = Math.Min(3, run.Players.Count - 1);
-        int start = _firstBot++ % count;
+        // A submitted card changes every observer's state. Do not spend the
+        // whole queue decoding rival predictions for a board that will be gone.
+        // The next eligible actor keeps priority until a real action is issued.
+        _combatClaimed = false;
+        int start = CombatManager.Instance.IsInProgress ? _combatCursor % count : _firstBot++ % count;
         for (int i = 0; i < count; i++)
         {
             if (rm.IsChangingRooms || rm.HasRunEnded) break;
@@ -318,6 +327,12 @@ public sealed class VirtualBotDriver
         }
 
         if (nowMs < rt.NextActionAt) return;
+        // Resolve selections above even while another seat has the play slot.
+        if (_combatClaimed && CombatManager.Instance.IsInProgress)
+        {
+            rt.Waiting = "other-seat";
+            return;
+        }
         // Wait until engine action queue is quiescent before enumerating next seat decision
         if (rm.ActionExecutor.IsRunning || rm.ActionExecutor.CurrentlyRunningAction != null || !rm.ActionQueueSet.IsEmpty)
         {
@@ -344,6 +359,7 @@ public sealed class VirtualBotDriver
         }
         d.Seal(allowAbandon: false);
         if (d.Actions.Count == 0) return;
+        if (d.Kind == DecisionKind.Combat) _combatClaimed = true;
 
         // A human map vote is already the final decision in follow mode.
         if (d.Kind == DecisionKind.Map && _cfg.TeamPriorityMode == (int)TeamPriorityMode.RespectHumanFirst
@@ -379,10 +395,12 @@ public sealed class VirtualBotDriver
         byte[] frameBytes = _frames.EncodeForSeat(d, seat, run.Players.Count, _scanner.Episode, rt.StepId + 1, 0);
         ulong hash = FrameSource.ContentHash(frameBytes);
         int generation = _client.Connected ? _client.ConnectGeneration : -1;
-        if (rt.PendingKind == d.Kind && rt.FrameGeneration == generation && rt.Timing.Starved(nowMs))
+        if (rt.PendingKind == d.Kind && rt.FrameGeneration == generation && rt.Timing.Starved(nowMs)
+            && (hash != rt.LastFrameHash || rt.LastReply?["ok"]?.GetValue<bool>() != true))
         {
             // Never apply a stale reply to a different action list.
             int safe = PickActionIndex(d, null, false);
+            Log.Warn($"Bot {seat} {d.Kind} starvation fallback after multiple board changes floor={run.TotalFloor}");
             ClearBotAimPointer(seat);
             ExecuteBotAction(rm, run, botPlayer, seat, rt, d, safe);
             return;
@@ -469,7 +487,7 @@ public sealed class VirtualBotDriver
     private int DelayForDecisionMs(DecisionKind kind, Verb verb) => kind switch
     {
         DecisionKind.Combat => Math.Clamp((verb == Verb.EndTurn
-            ? _cfg.AutoplayDelayCombatEndTurnMs : _cfg.AutoplayDelayCombatCardMs) / 5, 65, 240),
+            ? _cfg.AutoplayDelayCombatEndTurnMs : _cfg.AutoplayDelayCombatCardMs) / 8, 60, 190),
         DecisionKind.Map => Math.Clamp(_cfg.AutoplayDelayMapMs / 5, 100, 350),
         _ => Math.Clamp(_cfg.AutoplayDelayMacroMs / 5, 100, 350),
     };
@@ -779,6 +797,9 @@ public sealed class VirtualBotDriver
     private void ExecuteBotAction(RunManager rm, RunState run, Player botPlayer, int seat, BotSeatRuntime rt, Decision d, int actionIndex)
     {
         _lastProgress = _clock.Elapsed.TotalMilliseconds;
+        if (d.Kind == DecisionKind.Combat) _combatCursor = seat;
+        if (_cfg.LogDecisions)
+            Log.Info($"AI play seat={seat} floor={run.TotalFloor} kind={d.Kind} action={d.Actions[actionIndex].Verb} candidates={d.Actions.Count} step={rt.StepId} ms={_lastProgress-rt.RequestAt:F0}");
         rt.Waiting = "action-sent";
         rt.NextActionAt = _lastProgress + (d.Kind == DecisionKind.Combat ? 95 : 160);
         rt.PendingKind = null;
@@ -895,9 +916,11 @@ public sealed class VirtualBotDriver
                 }
                 else if (a.Verb == Verb.ChooseOption)
                 {
-                    if (a.Source.RestOption is MendRestSiteOption && a.Aux >= 0 && a.Aux < run.Players.Count)
+                    if (a.Source.RestOption is MendRestSiteOption)
                     {
-                        s_pendingMendTargets[botId] = run.Players[a.Aux].NetId;
+                        Player? target = RoomDecisions.MendTarget(run.Players, botPlayer, a.Aux);
+                        if (target == null) return;
+                        s_pendingMendTargets[botId] = target.NetId;
                     }
                     OptionIndexChosenMessage msg = default;
                     msg.type = OptionIndexType.RestSite;
@@ -1015,9 +1038,9 @@ public sealed class VirtualBotDriver
         try
         {
             PlayerChoiceResult result;
-            if (s_pendingMendTargets.TryGetValue(botPlayer.NetId, out ulong mendTargetNetId))
+            if (s_pendingMendTargets.Remove(botPlayer.NetId, out ulong mendTargetNetId) &&
+                botPlayer.RunState.CurrentRoom is RestSiteRoom && pending.Prompt == null && pending.CardReward == null)
             {
-                s_pendingMendTargets.Remove(botPlayer.NetId);
                 result = PlayerChoiceResult.FromPlayerId(mendTargetNetId);
             }
             else if (pending.CardReward != null)

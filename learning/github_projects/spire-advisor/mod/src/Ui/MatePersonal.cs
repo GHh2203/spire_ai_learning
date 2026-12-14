@@ -1,7 +1,8 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using Godot;
-using static SpireAdvisor.Ui.MateTheme;
+using static SpireAdvisor.Ui.MateChatTheme;
 
 namespace SpireAdvisor.Ui;
 
@@ -15,16 +16,19 @@ internal sealed partial class MateDock
         "builtin_kahn_ironclad" => "xing",
         "builtin_vale_silent" => "lily",
         "builtin_morgan_necro" => "moon",
-        _ => "snow"
+        "mate_feixia"=>"mini0", "mate_qingyou"=>"mini1", "mate_yuebai"=>"mini2",
+        DefaultCard => "snow",
+        _ => "card-" + id
     };
     private void ShowCompanionArt(string active, string primary)
     {
         var current = ArtName(active);
         _avatar.Texture = Texture(current);
-        _pet.Texture = Texture(ArtName(primary));
-        _portrait.Texture = Texture(current == "snow" ? "portrait" : current);
+        if (!_active) _pet.Texture = Texture(ArtName(primary));
+        _portrait.Texture = current.StartsWith("card-",StringComparison.Ordinal)
+            ? _art.GetValueOrDefault(current) : Texture(current == "snow" ? "portrait" : current.StartsWith("mini") ? "bust"+current[4] : current);
     }
-    private bool _showPortrait = true, _petMoved, _moving, _editing;
+    private bool _showPortrait = false, _petMoved, _moving, _editing;
     private Vector2? _petPosition;
     private Vector2 _petStart, _petOrigin;
     private VBoxContainer _options = null!, _personal = null!;
@@ -40,16 +44,11 @@ internal sealed partial class MateDock
         _privateHelp.Text = text;
         _privateHelp.Visible = Private && !_credentials.Visible && text.Length > 0;
     }
-    private void OpenPrivateSetup()
-    {
-        if (!_personal.Visible) TogglePersonal();
-        CloseProfile();
-        _credentials.Visible = true;
-    }
+    private void OpenPrivateSetup()=>SetPage(Page.Model);
     public void PrivateTestResult(string result, bool busy)
     {
         _testPrivate.Disabled = busy;
-        _testPrivate.Text = busy ? "正在测试…" : "测试私聊";
+        _testPrivate.Text = busy ? "正在测试…" : "测试连接";
         PrivateHint(result);
     }
     public event Action? PrivateStatusRequested;
@@ -66,9 +65,48 @@ internal sealed partial class MateDock
         tex.Texture = Texture(name);
         return tex;
     }
+    // Keep private card art in this session only. Never send it through the team channel.
+    public void RememberCardArt(string id,string? encoded)
+    {
+        var key=ArtName(id);
+        if(!key.StartsWith("card-",StringComparison.Ordinal))return;
+        _art.Remove(key);
+        if(string.IsNullOrEmpty(encoded)||encoded.Length>2097152)return;
+        try {
+            var bytes=Convert.FromBase64String(encoded);
+            if(bytes.Length<33 || !bytes.AsSpan(0,8).SequenceEqual(new byte[]{137,80,78,71,13,10,26,10}))return;
+            static uint Dim(byte[] data,int at)=>System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(data.AsSpan(at,4));
+            if(Dim(bytes,16) is 0 or >2048 || Dim(bytes,20) is 0 or >2048)return;
+            using var im=new Image();
+            if(im.LoadPngFromBuffer(bytes)!=Error.Ok)return;
+            if(Math.Max(im.GetWidth(),im.GetHeight())>512){
+                float k=512f/Math.Max(im.GetWidth(),im.GetHeight());
+                im.Resize(Math.Max(1,(int)(im.GetWidth()*k)),Math.Max(1,(int)(im.GetHeight()*k)));
+            }
+            im.GenerateMipmaps();
+            _art[key]=ImageTexture.CreateFromImage(im);
+        } catch(FormatException) { }
+    }
     private Texture2D? Texture(string name)
     {
         if (_art.TryGetValue(name, out var cached)) return cached;
+        if(name.Length==5 && name[4] is >= '0' and <= '2' && (name.StartsWith("mini")||name.StartsWith("bust")||name.StartsWith("yay!"))){
+            int i=name[4]-'0';
+            bool tall=name.StartsWith("bust");
+            var sheet=Texture(tall?"trio":"minis");
+            if(sheet==null)return null;
+            Rect2 frame=tall ? i switch{0=>new Rect2(0,0,504,1024),1=>new Rect2(510,0,518,1024),_=>new Rect2(1031,0,505,1024)}
+                :new Rect2(i*512,name.StartsWith("yay!")?512:0,512,512);
+            return _art[name]=new AtlasTexture{Atlas=sheet,Region=frame,FilterClip=true};
+        }
+        if(name.StartsWith("card-",StringComparison.Ordinal)){
+            if(_art.TryGetValue("cardIcon",out var icon))return icon;
+            using var marker=new Image();
+            const string svg="<svg xmlns='http://www.w3.org/2000/svg' width='192' height='192' viewBox='0 0 96 96'><circle cx='48' cy='48' r='45' fill='#35605f'/><circle cx='48' cy='48' r='39' stroke='#f3ce8c' stroke-width='2' fill='none'/><path d='M46 17Q49 43 73 47Q49 51 46 77Q42 51 19 47Q42 43 46 17' fill='#fff1c5'/><circle cx='66' cy='28' r='4' fill='#ff9994'/></svg>";
+            if(marker.LoadSvgFromString(svg)!=Error.Ok)return null;
+            marker.GenerateMipmaps();
+            return _art["cardIcon"]=ImageTexture.CreateFromImage(marker);
+        }
         using var stream = typeof(MateDock).Assembly.GetManifestResourceStream("SpireMate." + name + ".png");
         if (stream == null) return null;
         using var buf = new MemoryStream();
@@ -99,7 +137,7 @@ internal sealed partial class MateDock
 
     private void PlacePortrait(Control c, Vector2 size, Vector2 viewport, Rect2 hud, float fit)
     {
-        _portrait.Visible = Panel.Visible && _showPortrait && _portrait.Texture != null;
+        _portrait.Visible = Panel.Visible && _page==Page.Chat && _showPortrait && _portrait.Texture != null;
         if (!_portrait.Visible) return;
         _portrait.Scale = Vector2.One * fit;
         Vector2 area = _portrait.Size * fit;
@@ -111,11 +149,13 @@ internal sealed partial class MateDock
         _portrait.Position = pos.Round();
     }
 
-    private void TogglePortrait() => _showPortrait = !_showPortrait;
-    private void ToggleOptions() { _squad.Visible = false; ClosePersonal(); _options.Visible = !_options.Visible; }
+    private void TogglePortrait(){
+        _showPortrait=!_showPortrait;
+        ToggleSkin(_portraitButton,_showPortrait);
+    }
     private void ClosePersonal()
     {
-        CloseProfile();
+        CloseEditor();CloseProfile();
         _token.Clear();
         _settingsDirty = false;
         _path.Clear();
@@ -133,6 +173,9 @@ internal sealed partial class MateDock
     private void CloseProfile()
     {
         if (!_profile.Visible) return;
+        _confirmUntil=0;_revision++;
+        _clearBond.Text="清空这位伙伴的记忆";
+        _moments.Text="";
         _profile.Visible = false;
         _noteGeneration++;
         // Do not carry the previous character's undo buffer into another editor.
@@ -154,35 +197,30 @@ internal sealed partial class MateDock
         NoteRequested?.Invoke(Channel, ++_noteGeneration, note);
     }
 
-    public void ShowNote(string id, int generation, string? note, bool saved)
+    public void ShowNote(string id, int generation, string? note, bool saved, string recent)
     {
         if (!_profile.Visible || generation != _noteGeneration || id != Channel || !Private) return;
         if (note == null)
         {
-            _record.Text = "未能连接私聊服务，关闭档案后重试";
+            _record.Text = "未能连接伙伴服务，关闭档案后重试";
             _note.Editable = saved;
             _saveNote.Disabled = !saved;
             return;
         }
+        _moments.Text=recent.Length==0?"还没有共同经历":"最近的共同经历\n"+recent;
         _note.Text = note;
         _note.Editable = true;
         _saveNote.Disabled = false;
-        _record.Text = (saved ? "已保存 · " : "") + Partner + " 的私聊偏好";
+        _record.Text = (saved ? "已保存 · " : "") + ShortName(Partner) + "的聊天偏好";
     }
-    private void TogglePersonal()
-    {
-        if (_personal.Visible) { ClosePersonal(); return; }
-        _squad.Visible = false;
-        Switch(_card);
-        _options.Visible = false;
-        _personal.Visible = true;
-        PrivateHint("连接本机私聊服务…");
-        PrivateStatusRequested?.Invoke();
+    public void PrivateHint(string text) {
+        _privateHint.Text=text;_privateHint.TooltipText=text;
+        bool warning=text.Contains("失败")||text.Contains("请")||text.Contains("未连接")||text.Contains("未能")||text.Contains("还需");
+        _privateHint.AddThemeColorOverride("font_color",warning?Alert:Jade);
     }
-    public void PrivateHint(string text) { _privateHint.Text = text; _privateHint.TooltipText = text; }
     public void PersonalStatus(string url, string model, bool hasKey, bool ready)
     {
-        if (!_personal.Visible || _settingsDirty) return;
+        if (_page!=Page.Model || _settingsDirty) return;
         _token.Clear();
         _settingsDirty = false;
         _hadKey = hasKey;
@@ -190,48 +228,56 @@ internal sealed partial class MateDock
         _url.Text = url;
         _model.Text = model;
         _token.PlaceholderText = hasKey ? "已保存密钥 · 留空保留" : "API Key · 本地免密可留空";
-        PrivateHint(ready ? "已读取私聊配置 · 可测试模型" : "请配置私聊模型 · 公共 API 单独保存");
+        PrivateHint(ready ? "已读取配置，可测试连接" : "请填写伙伴聊天模型信息");
     }
     private VBoxContainer _credentials = null!;
     private void BuildPersonal(Control stack)
     {
-        _portrait = Art(Panel.GetParent(), "portrait", 208, 260);
+        _portrait = Art(Panel.GetParent(), "portrait", 244, 366);
         _portrait.Size = _portrait.CustomMinimumSize;
         _personal = new VBoxContainer { Name = "PrivateSettings", Visible = false };
         stack.AddChild(_personal);
-        _privateHint = _t.Text(_personal, "", 12, Lilac, true, true);
+        _personal.AddThemeConstantOverride("separation",_t.Px(12));
+        _privateHint = _t.Text(_personal, "", 17, Jade, false, true);
         _privateHint.ClipText = true;
         LineEdit Field(Control parent, string name, string hint)
         {
             var line = new LineEdit { Name = name, PlaceholderText = hint, ContextMenuEnabled = true,
-                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = _t.Size(0, 30) };
-            _t.FontFor(line, 13);
-            line.AddThemeStyleboxOverride("normal", _t.Box(Ink, new Color("58486f"), 8));
-            line.AddThemeColorOverride("font_color", Paper);
-            line.AddThemeColorOverride("font_placeholder_color", Mist);
+                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = _t.Size(0, 49) };
+            _t.FieldSkin(line);
             parent.AddChild(line);
             return line;
         }
-        var main = _t.Row(_personal);
-        _pin = _t.ActionButton(main, "Pin", "设为主伙伴", SetMain, true);
-        _pin.TooltipText = "主伙伴会在新房间和桌宠私聊中默认出现，不占战斗席位";
+        _partnerTools=Column(_personal,12);
+        Heading(_partnerTools,"我的伙伴");
+        var actions=_t.Row(_partnerTools);
+        _startChat=_t.ActionButton(actions,"StartChat","开始聊天",()=>{
+            if(Partner.Length==0){PrivateHint("请先连接本机伙伴服务，再选择角色。");return;}
+            SetPage(Page.Chat);
+            _input.GrabFocus();
+        },true,18);
+        _t.Solid(_startChat,Jade);
+        _t.ActionButton(actions,"ChatSetup","聊天设置",()=>SetPage(Page.Model),true,17);
+        var main=_t.Row(_partnerTools);
+        BuildEditor(main,Field);
+        _pin = _t.ActionButton(main, "Pin", "设为默认", SetMain, true);
+        _pin.TooltipText = "进入新房间时默认和这位伙伴聊天";
         _t.ActionButton(main, "Profile", "陪伴档案", () =>
         {
+            CloseEditor();
             if (_profile.Visible) { CloseProfile(); return; }
-            if (Partner.Length == 0) { PrivateHint("请先连接私聊服务并选择角色"); return; }
+            if (Partner.Length == 0) { PrivateHint("请先连接伙伴服务并选择角色"); return; }
             _credentials.Visible = false;
             _token.Clear();
             _profile.Visible = true;
             ReadOrSaveNote(null);
         }, true);
-        _t.ActionButton(main, "PrivatePrefs", "私聊模型", () =>
-        {
-            CloseProfile();
-            _credentials.Visible = !_credentials.Visible;
-            if (!_credentials.Visible) _token.Clear();
-        }, true);
+        _join = _t.ActionButton(_partnerTools,"InvitePartner","邀请一起爬塔",InvitePartner,true,18);
+        _join.TooltipText="添加一位独立出牌的 AI 队友，占用一个队伍名额";
+        _joinInfo=_t.Text(_partnerTools,"",16,Mist,wrap:true);
         _profile = new VBoxContainer { Name = "ProfilePanel", Visible = false };
-        _personal.AddChild(_profile);
+        _partnerTools.AddChild(_profile);
+        _profile.AddThemeConstantOverride("separation",_t.Px(9));
         _record = _t.Text(_profile, "", 12, Lilac, false, true);
         _record.ClipText = true;
         var noteRow = _t.Row(_profile);
@@ -243,10 +289,17 @@ internal sealed partial class MateDock
         };
         _note = _newNote();
         _saveNote = _t.ActionButton(noteRow, "SaveNote", "保存", () => ReadOrSaveNote(_note.Text));
-        _t.Text(_profile, "仅用于这位伙伴的私聊。关闭长期记忆后不带入新提示词。", 11, Mist, wrap: true);
-        var row = _t.Row(_personal);
-        _path = Field(row, "CardPath", "角色卡路径 · PNG / JSON");
-        _t.ActionButton(row, "Import", "导入角色", () => ImportRequested?.Invoke(_path.Text.Trim().Trim('"')));
+        BuildMemory();
+        _t.Rule(_partnerTools);
+        var importTitle=_t.Row(_partnerTools);_t.Text(importTitle,"新建伙伴",18,Paper,true,true);
+        _t.ActionButton(importTitle,"Reload","刷新列表",()=>ReloadRequested?.Invoke(),false,16);
+        var row = _t.Row(_partnerTools);
+        _path = Field(row, "CardPath", "粘贴 PNG / JSON 文件路径");
+        _t.ActionButton(row, "Import", "导入为新伙伴", () => ImportRequested?.Invoke(_path.Text.Trim().Trim('"')));
+        _teamLibrary=_t.ActionButton(_partnerTools,"TeamLibrary","队伍酒馆  ·  管理全队的角色与模型",()=>TavernRequested?.Invoke(),true,16);
+        _teamLibrary.TooltipText="仅房主可管理。队伍角色需要单独导入。";
+        _partnerTools.MoveChild(_join,_partnerTools.GetChildCount()-1);
+        _partnerTools.MoveChild(_joinInfo,_partnerTools.GetChildCount()-1);
         _credentials = new VBoxContainer { Visible = false, Name = "Credentials" };
         _credentials.VisibilityChanged += () =>
         {
@@ -254,23 +307,33 @@ internal sealed partial class MateDock
                 _privateHelp.Visible = Private && !_credentials.Visible && _privateHelp.Text.Length > 0;
         };
         _personal.AddChild(_credentials);
-        _url = Field(_credentials, "PrivateUrl", "API 地址 · OpenAI 兼容");
-        _model = Field(_credentials, "PrivateModel", "模型名");
+        _credentials.AddThemeConstantOverride("separation",_t.Px(11));
+        Heading(_credentials,"伙伴模型地址   ·   OpenAI 兼容");
+        _url = Field(_credentials, "PrivateUrl", "https://…/v1");
+        Heading(_credentials,"模型名称");
+        _model = Field(_credentials, "PrivateModel", "服务商提供的模型 ID");
+        Heading(_credentials,"API Key");
         _token = Field(_credentials, "PrivateKey", "API Key");
         _token.Secret = true;
-        _url.TextChanged += _ => _settingsDirty = true;
+        _url.TextChanged+=_=>{
+            _settingsDirty=true;
+            if(_hadKey&&_url.Text.Trim().TrimEnd('/')!=_savedUrl.TrimEnd('/')){
+                _token.PlaceholderText="地址已变更，请重新填写密钥";
+                PrivateHint("新地址不会沿用已保存的密钥");
+            }else _token.PlaceholderText=_hadKey?"已保存密钥 · 留空保留":"API Key · 本地免密可留空";
+        };
         _model.TextChanged += _ => _settingsDirty = true;
         _token.TextChanged += _ => _settingsDirty = true;
-        _t.Text(_credentials, "密钥明文保存在本机，消息与局面会发往所选服务。", 11, Mist);
+        _t.Text(_credentials,"密钥以明文保存在本机。\n消息、局面和启用的记忆会发给所选服务。",16,Mist,wrap:true);
         var buttons = _t.Row(_credentials);
         _t.ActionButton(buttons, "RefreshPrivate", "重新连接", () => PrivateStatusRequested?.Invoke(), true);
-        _testPrivate = _t.ActionButton(buttons, "TestPrivate", "测试私聊", () =>
+        _testPrivate = _t.ActionButton(buttons, "TestPrivate", "测试连接", () =>
         {
-            if (_settingsDirty) { PrivateHint("请先保存设置，再测试私聊。"); return; }
+            if (_settingsDirty) { PrivateHint("请先保存设置，再测试连接。"); return; }
             PrivateTestRequested?.Invoke();
         }, true);
         _testPrivate.TooltipText = "使用已保存的配置发送一句测试问候，不附带局面和记忆";
-        _t.ActionButton(buttons, "SavePrivate", "保存设置", () =>
+        var save=_t.ActionButton(buttons, "SavePrivate", "保存设置", () =>
         {
             string url = _url.Text.Trim().TrimEnd('/');
             if (!Uri.TryCreate(url, UriKind.Absolute, out var address) ||
@@ -281,8 +344,10 @@ internal sealed partial class MateDock
             if (token == "" && _hadKey && url == _savedUrl.TrimEnd('/')) token = null;
             _token.Clear();
             _settingsDirty = false;
-            PrivateHint("正在保存私聊设置…");
+            PrivateHint("正在保存伙伴聊天设置…");
             PrivateSaveRequested?.Invoke(url, _model.Text.Trim(), token);
         }, true);
+        _t.Solid(save,Jade);
+        foreach(Control el in buttons.GetChildren())el.CustomMinimumSize=_t.Size(0,49);
     }
 }

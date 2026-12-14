@@ -84,8 +84,6 @@ def build(qa, image, out, client_only=False):
         for name, source in files.items():
             (dest / name).parent.mkdir(exist_ok=True, parents=True)
             shutil.copyfile(source, dest / name)
-    if client_only:
-        metadata["description"] = "SpireMate · 个人测试版。安装游戏客户端，不含模型。AI 和私聊需要在游戏外启动本机服务。请勿与 SpireAdvisor 同时启用。"
     (out / "workshop.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf8")
     shutil.copyfile(image, out / "image.png")
     manifest = {k: hashlib.sha256((dest / k).read_bytes()).hexdigest() for k in sorted(files)}

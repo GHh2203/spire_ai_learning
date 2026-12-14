@@ -94,7 +94,7 @@ public sealed class TavernManagerPanel
         titleRow.AddThemeConstantOverride("separation", (int)(10 * scale));
         main.AddChild(titleRow);
 
-        Label title = MakeLabel("战斗小队 · 公共卡库与模型设置", 17, Hud.Gold, bold: true);
+        Label title = MakeLabel("队伍角色库与聊天模型", 17, Hud.Gold, bold: true);
         title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         titleRow.AddChild(title);
 
@@ -155,7 +155,7 @@ public sealed class TavernManagerPanel
         addRow.AddThemeConstantOverride("separation", (int)(8 * scale));
         s1v.AddChild(addRow);
 
-        addRow.AddChild(MakeButton("＋ 战斗 Bot（占 1 席）", () =>
+        addRow.AddChild(MakeButton("＋ 故障机器人（不发言）", () =>
         {
             if (!VirtualLobbyInjector.CanAddBot())
             {
@@ -169,15 +169,15 @@ public sealed class TavernManagerPanel
             RebuildBotRows();
         }));
 
-        addRow.AddChild(MakeButton("🔄 立即同步到大厅选人槽", () => TrySyncLobbyWithFeedback()));
+        addRow.AddChild(MakeButton("🔄 同步到选人大厅", () => TrySyncLobbyWithFeedback()));
 
-        addRow.AddChild(MakeButton("🗑️ 清空全部虚拟队友", () =>
+        addRow.AddChild(MakeButton("🗑️ 清空全部AI 队友", () =>
         {
             if (!AllowRosterEdit()) return;
             VirtualBotRegistry.ClearAllBots();
             VirtualLobbyInjector.SyncBotsIntoActiveLobby();
             RebuildBotRows();
-            ShowToast("已清空所有虚拟 AI 队友");
+            ShowToast("已清空所有 AI 队友");
         }));
 
         _botRowsBox = new VBoxContainer();
@@ -187,7 +187,7 @@ public sealed class TavernManagerPanel
         // =========================================================================
         // SECTION 2: Visual SillyTavern V2 Card Library & Memory Manager
         // =========================================================================
-        PanelContainer sec2 = MakeSectionCard(body, "公共角色 · 单独导入 PNG 或 JSON");
+        PanelContainer sec2 = MakeSectionCard(body, "队伍角色 · 单独导入 PNG 或 JSON");
         VBoxContainer s2v = (VBoxContainer)sec2.GetChild(0);
 
         HBoxContainer searchRow = new HBoxContainer();
@@ -214,7 +214,7 @@ public sealed class TavernManagerPanel
         // =========================================================================
         // SECTION 3: Optional LLM & Voice API Settings
         // =========================================================================
-        PanelContainer sec3 = MakeSectionCard(body, "公共频道 API · 私聊请在「聊天伙伴」中设置");
+        PanelContainer sec3 = MakeSectionCard(body, "队伍聊天模型 · 伙伴模型请在「聊天设置」中配置");
         VBoxContainer s3v = (VBoxContainer)sec3.GetChild(0);
 
         _apiBaseEdit = MakeLineEdit("https://api.deepseek.com/v1", 310);
@@ -325,7 +325,7 @@ public sealed class TavernManagerPanel
     private bool AllowRosterEdit()
     {
         if (VirtualLobbyInjector.CanEditBots()) return true;
-        ShowToast("仅房主可在开局前调整战斗小队", true);
+        ShowToast("仅房主可在开局前调整我的队伍", true);
         return false;
     }
 
@@ -336,11 +336,11 @@ public sealed class TavernManagerPanel
         {
             if (VirtualLobbyInjector.SyncBotsIntoActiveLobby())
             {
-                ShowToast($"已将 {VirtualBotRegistry.Count} 名虚拟 AI 队友同步至选人大厅！");
+                ShowToast($"已将 {VirtualBotRegistry.Count} 名AI 队友同步至选人大厅！");
                 return;
             }
         }
-        ShowToast($"已保存虚拟队友编队（提示：{err}）", isWarn: false);
+        ShowToast($"已保存AI 队友编队（提示：{err}）", isWarn: false);
     }
 
     private void RebuildBotRows()
@@ -352,7 +352,7 @@ public sealed class TavernManagerPanel
         IReadOnlyList<VirtualBotSlot> bots = VirtualBotRegistry.GetBotsSnapshot();
         if (bots.Count == 0)
         {
-            _botRowsBox.AddChild(MakeLabel("当前暂未添加虚拟 AI 队友。点击上方「＋ 战斗 Bot（占 1 席）」即可组队爬塔！", 12, Hud.Muted, bold: false));
+            _botRowsBox.AddChild(MakeLabel("暂无 AI 队友。请在「设置 → AI 队友」中选择职业并添加。", 12, Hud.Muted, bold: false));
             return;
         }
         if (VirtualBotRegistry.GetByNetId(_bindingTargetBotId) == null && bots.Count > 0)
@@ -371,7 +371,7 @@ public sealed class TavernManagerPanel
             _botRowsBox.AddChild(row);
 
             bool isSelectedForCard = _bindingTargetBotId == bot.BotNetId;
-            Label seatTag = MakeLabel($"{(isSelectedForCard ? "▶ " : "")}槽位#{i + 1} · {bot.DisplayName}", 13, seatCol, bold: true);
+            Label seatTag = MakeLabel($"{(isSelectedForCard ? "▶ " : "")}队友 {i + 1} · {MateDock.TeamName(bot.CharacterEntry,bot.DisplayName,bot.InteractionMode==BotInteractionMode.TavernPersona)}", 13, seatCol, bold: true);
             seatTag.CustomMinimumSize = new Vector2(150 * _scale, 0);
             row.AddChild(seatTag);
 
@@ -389,7 +389,7 @@ public sealed class TavernManagerPanel
             // 3-Tier Interaction Mode cycler
             string modeLabel = bot.InteractionMode switch
             {
-                BotInteractionMode.Silent => "只战斗",
+                BotInteractionMode.Silent => "不发言",
                 BotInteractionMode.LocalTacticalSignal => "战术信号",
                 _ => "角色陪玩",
             };
@@ -404,7 +404,7 @@ public sealed class TavernManagerPanel
                 VirtualBotRegistry.NotifyRosterUpdated();
             }));
 
-            row.AddChild(MakeButton(isSelectedForCard ? $"[当前换卡目标: {bot.TavernCardId}]" : "设为换卡目标", () =>
+            row.AddChild(MakeButton(isSelectedForCard ? $"当前选中" : "选择队友", () =>
             {
                 _bindingTargetBotId = bot.BotNetId;
                 RebuildBotRows();
@@ -548,11 +548,11 @@ public sealed class TavernManagerPanel
                 infoCol.AddChild(subLbl);
                 itemRow.AddChild(infoCol);
 
-                itemRow.AddChild(MakeButton("绑定给选中 Bot", () =>
+                itemRow.AddChild(MakeButton("设为队友的聊天角色", () =>
                 {
                     if (!AllowRosterEdit()) return;
                     VirtualBotSlot? bot = VirtualBotRegistry.GetByNetId(_bindingTargetBotId);
-                    if (bot == null) { ShowToast("请先在战斗小队选择要绑定的 Bot", true); return; }
+                    if (bot == null) { ShowToast("请先选择一位 AI 队友", true); return; }
                     if (VirtualBotRegistry.InUse(cardId, bot.BotNetId)) { ShowToast("这个角色已经入队", true); return; }
                     bot.DisplayName = name;
                     bot.TavernCardId = cardId;

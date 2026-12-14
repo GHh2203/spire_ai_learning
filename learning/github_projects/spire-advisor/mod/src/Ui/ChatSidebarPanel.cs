@@ -172,6 +172,8 @@ public sealed partial class ChatSidebarPanel : IDisposable
         _view.SetLink(link);
         bool hostLobby = !playing && VirtualLobbyInjector.CurrentLobby?.NetService is MegaCrit.Sts2.Core.Multiplayer.NetHostGameService;
         _view.SetLobby(hostLobby, hostLobby && !VirtualLobbyInjector.CanEditBots());
+        _view.LocalSeat=playing&&run!=null?Scanner.ResolveLocalSeat(run):LobbySelf();
+        ObserveSnow(playing?run:null,deltaSec);
         _view.Place(_layer.GetViewport().GetVisibleRect().Size, playing, hud);
         _rosterCountdown -= deltaSec;
         if (_rosterCountdown <= 0)
@@ -266,7 +268,7 @@ public sealed partial class ChatSidebarPanel : IDisposable
     {
         if (!VirtualLobbyInjector.CanEditBots()) return;
         // Only cards offered by the team service may enter a public seat.
-        if (card != "" && !_teamCards.ContainsKey(card)) { _view.SquadHint("请先在公共卡库导入该角色"); return; }
+        if (card != "" && !_teamCards.ContainsKey(card)) { _view.SquadHint("请先将这位伙伴导入队伍角色库"); return; }
         var bot = VirtualBotRegistry.Configure(id, hero, card, card == "" ? "" : _teamCards[card]);
         if (bot == null) { _view.SquadHint("请检查空余席位和重复角色"); return; }
         bool synced = VirtualLobbyInjector.EnsureMultiplayerHostLobby(out _) && VirtualLobbyInjector.SyncBotsIntoActiveLobby();
@@ -281,6 +283,26 @@ public sealed partial class ChatSidebarPanel : IDisposable
         if (VirtualLobbyInjector.CurrentLobby != null && !VirtualLobbyInjector.SyncBotsIntoActiveLobby())
             _view.LobbyError("移除未同步，请重新检查席位。");
         RefreshTargetAvatarBar(true);
+    }
+
+    // The game caches nameplates when a seat joins. A persona-only change
+    // does not trigger the game's character-change path. Update only virtual seats.
+    private static void RefreshLobbyNames()
+    {
+        if(VirtualLobbyInjector.CurrentLobby==null)return;
+        var screen=VirtualLobbyInjector.ActiveCharSelectScreen;
+        var players=screen?.FindChild("RemotePlayerContainer",true,false);
+        if(players==null)return;
+        foreach(var child in players.FindChildren("*","",true,false))
+        {
+            if(child is not MegaCrit.Sts2.Core.Nodes.Multiplayer.NRemoteLobbyPlayer row)continue;
+            var bot=VirtualBotRegistry.GetByNetId(row.PlayerId);
+            if(bot==null)continue;
+            if(row.FindChild("NameplateLabel",true,false) is not Godot.Label label)continue;
+            string display=MateDock.TeamName(bot.CharacterEntry,bot.DisplayName,
+                bot.InteractionMode==BotInteractionMode.TavernPersona);
+            if(label.Text!=display)label.Text=display;
+        }
     }
 
     private void RefreshTargetAvatarBar(bool force)
@@ -314,15 +336,19 @@ public sealed partial class ChatSidebarPanel : IDisposable
         {
             for (int i = 0; i < roster.Count; i++)
             {
-                if (roster[i].InteractionMode != BotInteractionMode.Silent) targets.Add((i + 1, roster[i].DisplayName));
+                if (roster[i].InteractionMode != BotInteractionMode.Silent) targets.Add((LobbyPosition(roster[i],i), roster[i].DisplayName));
             }
         }
 
-        _view.SetPublicAvailable(run != null ? run.Players.Count > 1 :
-            VirtualLobbyInjector.CurrentLobby?.Players.Count > 1 || roster.Count > 0);
+        // A silent AI cannot read or answer messages. Never hide a human teammate.
+        int humansHere = run!=null ? run.Players.Count(p=>!VirtualBotRegistry.IsVirtualBotNetId(p.NetId))
+            : VirtualLobbyInjector.HumansInLobby;
+        _view.SetPublicAvailable(humansHere>1 || targets.Count>0 ||
+            (!SpmtNetRelay.IsHostOrSolo && VirtualLobbyInjector.CurrentLobby?.Players.Count>1));
         string sig = string.Join(",", targets.Select(t => $"{t.Seat}:{t.Label}"));
         if (!force && sig == _targetBarSig) return;
         _targetBarSig = sig;
+        if(!playing)RefreshLobbyNames();
 
         _view.SetTargets(targets);
     }
@@ -359,7 +385,7 @@ public sealed partial class ChatSidebarPanel : IDisposable
         {
             // Connected Teammate Client sends compact base64 WAV to Host for STT + Bot reply!
             RunState? run = RunManager.Instance?.DebugOnlyGetState();
-            int mySeat = run != null ? Scanner.ResolveLocalSeat(run) : 1;
+            int mySeat = run != null ? Scanner.ResolveLocalSeat(run) : LobbySelf();
             string myName = VirtualBotRegistry.GetSeatDisplayName(run, mySeat);
             SpmtNetRelay.SendToHostFromClient(new JsonObject
             {
@@ -376,7 +402,7 @@ public sealed partial class ChatSidebarPanel : IDisposable
     {
         if (_view.Private) { SendPrivate(message); return; }
         RunState? run = RunManager.Instance?.DebugOnlyGetState();
-        int mySeat = run != null ? Scanner.ResolveLocalSeat(run) : 0;
+        int mySeat = run != null ? Scanner.ResolveLocalSeat(run) : LobbySelf();
         string myName = VirtualBotRegistry.GetSeatDisplayName(run, mySeat);
         string targetHint = ResolveTargetHintLabel(run, _lockedTargetSeat);
 
@@ -421,7 +447,7 @@ public sealed partial class ChatSidebarPanel : IDisposable
             return;
         }
         RunState? run = RunManager.Instance?.DebugOnlyGetState();
-        int mySeat = run != null ? Scanner.ResolveLocalSeat(run) : 0;
+        int mySeat = run != null ? Scanner.ResolveLocalSeat(run) : LobbySelf();
         string myName = VirtualBotRegistry.GetSeatDisplayName(run, mySeat);
 
         if (SpmtNetRelay.IsHostOrSolo)
@@ -450,7 +476,7 @@ public sealed partial class ChatSidebarPanel : IDisposable
         {
             if (triggerKind != "user_chat")
             {
-                AppendSystemNotice("当前没有能发言的 Bot。房主可在战斗小队绑定公共角色。");
+                AppendSystemNotice("当前没有会聊天的 AI 队友。房主可在开局前选择聊天角色。");
             }
             return;
         }
@@ -487,7 +513,11 @@ public sealed partial class ChatSidebarPanel : IDisposable
             {
                 if (item is not JsonObject ro) continue;
                 int bSeat = ro["seat"]?.GetValue<int>() ?? 1;
-                string bName = ro["bot_name"]?.GetValue<string>() ?? $"Bot {bSeat + 1}P";
+                string bName = ro["bot_name"]?.GetValue<string>() ?? "AI 队友";
+                // Label the reply with the identity at send time, even after a lobby edit.
+                var sender=botsArr.OfType<JsonObject>().FirstOrDefault(b=>b["seat"]?.GetValue<int>()==bSeat);
+                if(sender!=null)bName=MateDock.TeamName(sender["character"]?.GetValue<string>()??"",
+                    sender["bot_name"]?.GetValue<string>()??bName,sender["mode"]?.GetValue<int>()==3);
                 string text = ro["text"]?.GetValue<string>() ?? "";
                 string wavB64 = ro["wav_b64"]?.GetValue<string>() ?? "";
                 if (string.IsNullOrWhiteSpace(text)) continue;
@@ -637,7 +667,7 @@ public sealed partial class ChatSidebarPanel : IDisposable
                 if (b.InteractionMode == BotInteractionMode.Silent) continue;
                 arr.Add(new JsonObject
                 {
-                    ["seat"] = i + 1,
+                    ["seat"] = LobbyPosition(b,i),
                     ["mode"] = (int)b.InteractionMode,
                     ["card_id"] = b.TavernCardId,
                     ["bot_name"] = b.DisplayName,
@@ -748,16 +778,35 @@ public sealed partial class ChatSidebarPanel : IDisposable
         }
     }
 
+    private static int LobbySelf()
+    {
+        var lobby=VirtualLobbyInjector.CurrentLobby;
+        if(lobby!=null)
+            foreach(var player in lobby.Players)
+                if(player.id==lobby.NetService.NetId)return player.slotId;
+        return SpmtNetRelay.IsHostOrSolo?0:1;
+    }
+
+    private static int LobbyPosition(VirtualBotSlot member,int index)
+    {
+        var lobby=VirtualLobbyInjector.CurrentLobby;
+        if(lobby!=null)
+            foreach(var player in lobby.Players)
+                if(player.id==member.BotNetId)return player.slotId;
+        return VirtualLobbyInjector.HumansInLobby+index;
+    }
+
     private static string ResolveTargetHintLabel(RunState? run, int targetSeat)
     {
         if (targetSeat < 0) return "";
         if (run != null && targetSeat < run.Players.Count)
         {
-            return $"@{targetSeat + 1}P·{VirtualBotRegistry.GetSeatDisplayName(run, targetSeat)}";
+            return $"@{targetSeat + 1}P·{MateDock.ShortName(VirtualBotRegistry.GetSeatDisplayName(run, targetSeat))}";
         }
         IReadOnlyList<VirtualBotSlot> roster = VirtualBotRegistry.GetBotsSnapshot();
-        int idx = targetSeat - 1;
-        if (idx >= 0 && idx < roster.Count) return $"@{roster[idx].DisplayName}";
+        for(int idx=0;idx<roster.Count;idx++)
+            if(LobbyPosition(roster[idx],idx)==targetSeat)
+                return $"@{targetSeat+1}P·{MateDock.ShortName(roster[idx].DisplayName)}";
         return $"@{targetSeat + 1}P";
     }
 
@@ -779,6 +828,7 @@ public sealed partial class ChatSidebarPanel : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        ObserveSnow(null,0);
         SpmtNetRelay.PacketReceivedOnMainThread -= OnSpmtNetworkPacket;
         VirtualBotRegistry.RosterChanged -= OnRosterChanged;
         _tavernManager.Detach();

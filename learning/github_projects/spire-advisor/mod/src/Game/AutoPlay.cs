@@ -54,6 +54,7 @@ public sealed class AutoPlay
     public int HoverClearMs { get; set; } = 1000;
     public int DoubleClickGuardMs { get; set; } = 3500;
 
+    private (int Act, int Floor)? _decisionLocation;
     private ulong _pendingSig;
     private double _executeAtMs;
     private string _plannedLabel = "";
@@ -129,20 +130,36 @@ public sealed class AutoPlay
 
     public void ResetPending()
     {
-        _pendingSig = 0;
-        _plannedLabel = "";
+        _decisionLocation = null;
+        ResetActionAttempts();
         _gameOverSeenMs = -1;
         _menuSeenMs = -1;
         _simpleCardsViewSeenMs = -1;
         _menuFailCount = 0;
         _menuBackoffUntilMs = 0;
         _handledGameOverRun = null;
+    }
+
+    private void ResetActionAttempts()
+    {
+        _pendingSig = 0;
+        _plannedLabel = "";
         _lastExecSig = 0;
         _lastExecScanGen = -1;
         _awaitingExecOutcome = false;
         _lastAttemptCountedFailure = false;
         _consecutiveFailures = 0;
         _failTrackSig = 0;
+    }
+
+    // A delayed click or a failure in the previous room is not a retry in this one.
+    private bool EnterLocation(int act, int floor, long scanGeneration)
+    {
+        if (_decisionLocation == (act, floor)) return false;
+        _decisionLocation = (act, floor);
+        ResetActionAttempts();
+        _lastExecScanGen = scanGeneration;
+        return true;
     }
 
     private void TripCircuitBreaker(string reasonZh, string reasonEn)
@@ -287,6 +304,18 @@ public sealed class AutoPlay
 
         if (Assist.Running)
         {
+            return;
+        }
+
+        if (RunManager.Instance.IsChangingRooms)
+        {
+            _decisionLocation = null;
+            _pendingSig = 0;
+            return;
+        }
+        if (EnterLocation(run.CurrentActIndex, run.ActFloor, loop.ScanGeneration))
+        {
+            loop.RequestImmediateScan();
             return;
         }
 

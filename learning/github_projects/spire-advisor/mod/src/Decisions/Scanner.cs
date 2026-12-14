@@ -326,14 +326,9 @@ public sealed class Scanner
         IOverlayScreen? top = NOverlayStack.Instance?.Peek();
 
         // P1: a selection prompt the game is waiting for (CARD_SELECT), or a nested selection screen.
-        SelectionPrompt? prompt = SelectionCapture.Top();
+        SelectionPrompt? prompt = SelectionCapture.TopFor(me);
         if (prompt != null)
         {
-            if (!ReferenceEquals(prompt.Player, me))
-            {
-                r.Note = "prompt of another player";
-                return false;
-            }
             IReadOnlyCollection<CardModel>? selected = OpenSelection(prompt, top);
             if (selected == null)
             {

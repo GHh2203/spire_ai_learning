@@ -543,8 +543,8 @@ def _load_loc_v2() -> dict[str, dict[str, str]]:
     if loc:
         return loc
     for p in (
-        Path(r"C:\Users\yl\cc\sts2\alt\unified-1202-calc5-cand\host\game\fair-localization-eng.json"),
-        Path(r"C:\Users\yl\cc\sts2\release\spirenet-wt-v01140\host\game\fair-localization-eng.json"),
+        Path.home() / "cc/sts2/alt/unified-1202-calc5-cand/host/game/fair-localization-eng.json",
+        Path.home() / "cc/sts2/release/spirenet-wt-v01140/host/game/fair-localization-eng.json",
     ):
         if p.is_file():
             loc = load_localization_tables(p)

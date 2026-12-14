@@ -18,6 +18,7 @@ using MegaCrit.Sts2.Core.Multiplayer.Messages.Game;
 using MegaCrit.Sts2.Core.Multiplayer.Messages.Game.Sync;
 using MegaCrit.Sts2.Core.Multiplayer.Messages.Lobby;
 using MegaCrit.Sts2.Core.Multiplayer.Serialization;
+using MegaCrit.Sts2.Core.Multiplayer.Transport;
 using MegaCrit.Sts2.Core.Nodes.Screens.CharacterSelect;
 using MegaCrit.Sts2.Core.Platform;
 using MegaCrit.Sts2.Core.Rewards;
@@ -183,7 +184,7 @@ public static class VirtualLobbyInjector
     {
         if (!VirtualBotRegistry.IsVirtualBotNetId(playerId)) return true;
         VirtualBotSlot? bot = VirtualBotRegistry.GetByNetId(playerId);
-        __result = bot != null ? $"🤖 {bot.DisplayName}" : $"🤖 AI 搭子 #{playerId & 0xFF}";
+        __result = bot != null ? $"{SpireAdvisor.Ui.MateDock.TeamName(bot.CharacterEntry,bot.DisplayName,bot.InteractionMode==BotInteractionMode.TavernPersona)}" : $"AI 队友 #{playerId & 0xFF}";
         return false;
     }
 
@@ -406,18 +407,30 @@ public static class VirtualLobbyInjector
         }
     }
 
-    /// <summary>Delivers a client->host INetMessage directly into NetHostGameService._messageBus on behalf of a Virtual Bot.</summary>
+    /// <summary>Process a virtual peer's message as the host would after deserialization.</summary>
     public static void DeliverFromVirtualBot<T>(T message, ulong botNetId) where T : INetMessage
     {
-        if (RunManager.Instance?.NetService is not NetHostGameService hostSvc) return;
+        if (!VirtualBotRegistry.IsVirtualBotNetId(botNetId) ||
+            RunManager.Instance?.NetService is not NetHostGameService hostSvc) return;
         try
         {
-            hostSvc._messageBus.SendMessageToAllHandlers(message, botNetId);
+            DispatchBotMessage(hostSvc, message, botNetId);
         }
         catch (Exception e)
         {
             Log.Warn($"DeliverFromVirtualBot<{typeof(T).Name}>({botNetId:X}) failed: {e.Message}");
         }
+    }
+
+    private static void DispatchBotMessage(NetHostGameService host, INetMessage message, ulong botNetId)
+    {
+        // Match NetHostGameService.OnPacketReceived. RequestEnqueueAction is host-only:
+        // the game itself sends the resulting action, so forwarding it here would duplicate it.
+        if (message.ShouldBroadcast)
+        {
+            host.BroadcastMessage(message, botNetId, message.Mode.ToChannelId(), botNetId);
+        }
+        host._messageBus.SendMessageToAllHandlers(message, botNetId);
     }
 
     // ---- Lockstep Sync & Remote Choice Duties for Virtual Bot Seats ----

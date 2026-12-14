@@ -19,6 +19,7 @@ public sealed partial class ChatSidebarPanel
 
     private void BindCompanion()
     {
+        BindProfiles();
         _view.NoteRequested += (id, sequence, note) =>
         {
             var request = new JsonObject {
@@ -32,7 +33,9 @@ public sealed partial class ChatSidebarPanel
                 var record = reply["memory"] as JsonObject;
                 string? summary = reply["ok"]?.GetValue<bool>() == true && record?["card_id"]?.GetValue<string>() == id
                     ? record["bond_summary"]?.GetValue<string>() : null;
-                _view.ShowNote(id, sequence, summary, note != null);
+                var recent = record?["recent_highlights"] as JsonArray;
+                _view.ShowNote(id, sequence, summary, note != null,recent==null?"":string.Join("\n",
+                    recent.TakeLast(4).Reverse().Select(x=>x?.GetValue<string>()??"")));
             }, _cfg.CompanionPort);
         };
         _view.PrivateTestRequested += TestPrivate;
@@ -51,9 +54,11 @@ public sealed partial class ChatSidebarPanel
             {
                 if (_disposed) return;
                 if (reply["card"]?["card_id"]?.GetValue<string>() is not string id)
-                { _view.PrivateHint("导入失败，请检查文件与本机服务"); return; }
+                { _view.PrivateHint(reply["error"]?.GetValue<string>()=="name_taken"?
+                    "伙伴已存在，请用「改名与性格」":"导入失败，请检查文件与本机服务"); return; }
+                _view.RememberCardArt(id, reply["card"]?["avatar_png_b64"]?.GetValue<string>());
                 LoadCards(true, id);
-                _view.PrivateHint("已导入 · 可选为主伙伴");
+                _view.PrivateHint("已导入 · 可选为默认伙伴");
             }, _cfg.CompanionPort);
         };
         _view.ChannelChanged += () =>
@@ -97,17 +102,17 @@ public sealed partial class ChatSidebarPanel
             if (_disposed || generation != _settingsRequest) return;
             if (reply["companion"] is not JsonObject settings)
             {
-                _view.PrivateIssue($"私聊未连接 · 启动本机服务 {_cfg.CompanionPort} 后点此重试");
+                _view.PrivateIssue($"伙伴聊天未连接 · 启动本机服务 {_cfg.CompanionPort} 后点此重试");
                 _view.PrivateHint($"请启动本机服务 {_cfg.CompanionPort}，再重新连接");
                 return;
             }
             bool ready = settings["llm_enabled"]?.GetValue<bool>() == true;
-            _view.PrivateIssue(ready ? "" : "私聊未配置 · 点此设置私聊模型");
+            _view.PrivateIssue(ready ? "" : "还不能聊天 · 点此连接模型");
             _view.PersonalStatus(settings["api_base_url"]?.GetValue<string>() ?? "",
                 settings["model"]?.GetValue<string>() ?? "", settings["has_api_key"]?.GetValue<bool>() == true,
                 settings["llm_enabled"]?.GetValue<bool>() == true);
             if (patch != null)
-                _view.PrivateHint(ready ? "已保存私聊设置 · 可测试私聊" : "已保存地址和模型 · 还需填写私聊密钥");
+                _view.PrivateHint(ready ? "已保存伙伴聊天设置 · 可测试连接" : "已保存地址和模型 · 还需填写密钥");
         }, _cfg.CompanionPort);
     }
 
@@ -123,7 +128,7 @@ public sealed partial class ChatSidebarPanel
     {
         int sequence = ++_cardSequence;
         var request = new JsonObject {
-            ["op"] = "spmt_list_cards", ["id"] = ++_rpcIdCounter, ["names_only"] = true,
+            ["op"] = "spmt_list_cards", ["id"] = ++_rpcIdCounter, ["names_only"] = true, ["include_greeting"] = true,
             ["include_avatar"] = false
         };
         _client.PostSpireMateRpc(request, null, reply =>
@@ -134,6 +139,7 @@ public sealed partial class ChatSidebarPanel
                 if (notify) AppendSystemNotice("请先启动本机伙伴服务。");
                 return;
             }
+            _view.SetGreetings(cards);
             _view.SetCards(_cfg.MainCardId, cards.OfType<JsonObject>().Select(c =>
                 (c["card_id"]?.GetValue<string>() ?? "", c["name"]?.GetValue<string>() ?? "")), open);
         }, _cfg.CompanionPort);
@@ -141,17 +147,17 @@ public sealed partial class ChatSidebarPanel
 
     private string ChatError(JsonObject reply) => reply["error"]?.GetValue<string>() switch
     {
-        "companion_not_configured" => "请配置私聊模型，公共 API 不会自动用于私聊。",
+        "companion_not_configured" => "请到「聊天设置」连接伙伴模型。队伍模型另行设置。",
         "unknown_card" => "此角色在本机不存在，请刷新或重新选择角色。",
         "companion_unavailable" => "模型调用失败，请检查 API 地址、密钥和模型名。",
         "empty_reply" => "模型返回了空消息，请确认模型支持聊天。",
         "dialogue_reset" => "会话已更新，请重发。",
-        _ => $"私聊请求失败，请检查本机服务 {_cfg.CompanionPort}。"
+        _ => $"伙伴未回复，请检查本机服务 {_cfg.CompanionPort}。"
     };
 
     private void TestPrivate()
     {
-        _view.PrivateTestResult("正在测试已保存的私聊模型…", true);
+        _view.PrivateTestResult("正在测试已保存的伙伴聊天模型…", true);
         var req = new JsonObject {
             ["op"] = "spmt_private_chat", ["id"] = ++_rpcIdCounter,
             ["game"] = "check-" + Guid.NewGuid().ToString("N"),
@@ -162,8 +168,8 @@ public sealed partial class ChatSidebarPanel
         {
             if (_disposed) return;
             bool success = reply["ok"]?.GetValue<bool>() == true && !string.IsNullOrWhiteSpace(reply["text"]?.GetValue<string>());
-            _view.PrivateTestResult(success ? "测试成功 · 私聊模型已回复" : ChatError(reply), false);
-            _view.PrivateIssue(success ? "" : "私聊测试失败 · 点此检查设置");
+            _view.PrivateTestResult(success ? "测试成功 · 伙伴聊天模型已回复" : ChatError(reply), false);
+            _view.PrivateIssue(success ? "" : "连接测试失败 · 点此检查设置");
         }, _cfg.CompanionPort);
     }
 
@@ -183,7 +189,7 @@ public sealed partial class ChatSidebarPanel
         _view.Post(key, seat, "我", "", text);
         var req = new JsonObject {
             ["op"] = "spmt_private_chat", ["id"] = ++_rpcIdCounter, ["game"] = ChatSession,
-            ["card_id"] = key, ["message"] = text, ["memory_enabled"] = _cfg.MainMemoryEnabled,
+            ["pet_emotion"] = key == _view.MainCard, ["card_id"] = key, ["message"] = text, ["memory_enabled"] = _cfg.MainMemoryEnabled,
             ["speaker_seat"] = seat, ["team_snapshot"] = BuildLiveTeamSnapshotJson(run)
         };
         _client.PostSpireMateRpc(req, null, reply =>
@@ -195,12 +201,13 @@ public sealed partial class ChatSidebarPanel
                 _view.PrivateIssue("");
                 _view.Post(key, -1, reply["name"]?.GetValue<string>() ?? "伙伴", "",
                     reply["text"]?.GetValue<string>() ?? "");
+                _view.ChatMood(key,reply["emotion"] is JsonValue tag && tag.TryGetValue<string>(out var mood)?mood:null);
                 return;
             }
             string tip = ChatError(reply);
-            _view.PrivateIssue("私聊未送达 · 点此检查设置");
+            _view.PrivateIssue("消息未送达 · 点此检查设置");
             _view.RestorePrivateDraft(key, text);
-            _view.Post(key, -1, "私聊提示", "", tip);
+            _view.Post(key, -1, "伙伴提示", "", tip);
         }, _cfg.CompanionPort);
     }
 

@@ -56,6 +56,7 @@ class TavernCard:
     is_builtin: bool = False
     source_path: str = ""
     avatar_png_b64: str = ""
+    reactions: dict[str, str] = field(default_factory=dict)
 
     def to_summary_dict(self, *, include_avatar: bool = True) -> dict[str, Any]:
         tagline = (self.creator_notes or self.personality or self.description).strip().replace("\n", " ")
@@ -153,7 +154,7 @@ def _extract_png_text_chunks(png_bytes: bytes) -> dict[str, str]:
                 kw = data[:nul].decode("latin-1", errors="ignore")
                 comp = data[nul + 2 :]
                 try:
-                    raw = zlib.decompress(comp)
+                    raw = zlib.decompressobj().decompress(comp, 4*1024*1024)
                     found[kw] = raw.decode("utf-8", errors="replace")
                 except zlib.error:
                     pass
@@ -172,7 +173,7 @@ def _extract_png_text_chunks(png_bytes: bytes) -> dict[str, str]:
                         payload = rest2[n2 + 1 :]
                         if comp_flag == 1:
                             try:
-                                payload = zlib.decompress(payload)
+                                payload = zlib.decompressobj().decompress(payload, 4*1024*1024)
                             except zlib.error:
                                 continue
                         found[kw] = payload.decode("utf-8", errors="replace")
@@ -234,8 +235,12 @@ def parse_tavern_card_dict(
     voice_id = str(spmt_ext.get("voice_id") or raw.get("voice_id") or "default_female")
 
     cid = card_id or str(raw.get("card_id") or "").strip() or _slugify_card_id(name, source_path or description[:40])
+    reactions = spmt_ext.get("reactions", {})
+    if not isinstance(reactions, Mapping):
+        reactions = {}
     return TavernCard(
-        card_id=cid,
+        reactions={k:" ".join(v.split())[:64] for k,v in reactions.items()
+                   if k in ("Rare","Victory","Worry","Low","Heal") and isinstance(v,str)},        card_id=cid,
         name=name,
         description=description,
         personality=personality,
@@ -397,7 +402,8 @@ class TavernCardLibrary:
                 continue
             try:
                 c = parse_tavern_card_file(p, is_builtin=False)
-                loaded[c.card_id] = c
+                if c.card_id not in loaded:
+                    loaded[c.card_id] = c
             except Exception as e:
                 log.warning("skipping invalid character card %s: %s", p.name, e)
         self._cards = loaded
@@ -440,9 +446,13 @@ class TavernCardLibrary:
     def import_card(self, src_path: str | Path) -> TavernCard:
         src = Path(src_path).expanduser().resolve()
         card = parse_tavern_card_file(src, is_builtin=False)
+        if not re.fullmatch(r"[\w-]{1,96}", card.card_id) or card.card_id in self._cards:
+            raise ValueError("invalid or duplicate card id")
         safe_name = re.sub(r"[^a-zA-Z0-9_\u4e00-\u9fff.-]+", "_", src.name)
         dst = self.cards_dir / f"{card.card_id}_{safe_name}"
         if src != dst:
+            if dst.exists() or parse_tavern_card_dict({"name":card.name}, source_path=str(dst)).card_id in self._cards:
+                raise ValueError("duplicate import")
             shutil.copy2(src, dst)
         card = parse_tavern_card_file(dst, is_builtin=False)
         self._cards[card.card_id] = card
@@ -481,6 +491,15 @@ class TavernCardLibrary:
 
     def _memory_path(self, card_id: str) -> Path:
         safe = re.sub(r"[^a-zA-Z0-9_-]+", "_", card_id)
+        if safe != card_id:
+            legacy = self.memories_dir / f"{safe}.json"
+            if legacy.is_file():
+                try:
+                    if json.loads(legacy.read_text("utf8")).get("card_id") == card_id:
+                        return legacy
+                except (OSError, ValueError, AttributeError):
+                    pass
+            safe = "id_" + hashlib.sha256(card_id.encode()).hexdigest()
         return self.memories_dir / f"{safe}.json"
 
     def load_memory(self, card_id: str) -> CardMemoryRecord:
@@ -518,13 +537,26 @@ class TavernCardLibrary:
         if bond_summary is not None:
             rec.bond_summary = bond_summary.strip()[:500]
         if highlight.strip():
-            rec.recent_highlights.append(highlight.strip()[:160])
-            rec.recent_highlights = rec.recent_highlights[-6:]
+            item = highlight.strip()[:160]
+            # Events cannot evict explicitly remembered preferences.
+            if item in rec.recent_highlights:
+                rec.recent_highlights.remove(item)
+            rec.recent_highlights.append(item)
+            pref = "玩家希望我记住 · "
+            wishes = [x for x in rec.recent_highlights if x.startswith(pref)][-2:]
+            events = [x for x in rec.recent_highlights if not x.startswith(pref)][-6:]
+            keep = set(wishes + events[-(6-len(wishes)):])
+            tail = set(wishes + events[-(4-len(wishes)):])
+            rec.recent_highlights = [x for x in rec.recent_highlights if x in keep-tail] + [
+                x for x in rec.recent_highlights if x in tail]
         rec.updated_at = time.time()
-        self._memory_path(card_id).write_text(
+        dest = self._memory_path(card_id)
+        temp = dest.with_suffix(".tmp")
+        temp.write_text(
             json.dumps(rec.to_dict(), ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
+        temp.replace(dest)
         return rec
 
     def clear_memory(self, card_id: str) -> CardMemoryRecord:

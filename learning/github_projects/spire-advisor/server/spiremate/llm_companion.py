@@ -94,6 +94,30 @@ def _two_sentence_cap(text: str, max_chars: int = 160) -> str:
     return cleaned
 
 
+_PET_MOODS = frozenset(("neutral", "happy", "curious", "shy", "sad", "worried"))
+_PET_TAG = re.compile(r"\[\s*mood\s*=\s*([^\]\n]{0,48})\]", re.I)
+
+
+_PET_PREFIX = re.compile(
+    r"^\s*[\[【]\s*(?:(mood)\s*[:=：]\s*([^\]】\n]{0,48})|"
+    r"(neutral|happy|curious|shy|sad|worried))\s*[\]】]", re.I)
+
+
+def _pet_reply(raw: str) -> tuple[str, str]:
+    # Consume only reserved prefixes. A formal tag takes precedence over a bare label.
+    raw = raw.strip()
+    mood = fallback = None
+    while (tag := _PET_PREFIX.match(raw)) is not None:
+        if tag[1] and mood is None:
+            mood = tag[2].strip().lower()
+        elif tag[3] and fallback is None:
+            fallback = tag[3].lower()
+        raw = raw[tag.end():].lstrip()
+    mood = mood if mood is not None else fallback
+    raw = re.sub(r"[\[【]\s*/\s*mood\s*[\]】]", "", raw, flags=re.I)
+    return _two_sentence_cap(_PET_TAG.sub("", raw)), mood if mood in _PET_MOODS else "neutral"
+
+
 class SpireMateCompanionEngine:
     """Orchestrates Tavern persona cards, RL battle briefings, chat history, and OpenAI-compatible LLM calls."""
 
@@ -226,6 +250,7 @@ class SpireMateCompanionEngine:
     def private_chat(
         self, *, session: str, card_id: str, message: str, speaker_seat: int = 0,
         memory_enabled: bool = True, snapshot: Mapping[str, Any] | None = None,
+        pet_emotion: bool = False,
     ) -> dict[str, Any]:
         """Local owner's companion. No game seat, no team queue, no implicit fallback card."""
         card = self.library.get(card_id)
@@ -258,10 +283,18 @@ class SpireMateCompanionEngine:
             "用一两句自然的话回复，不带名字前缀。"
         )
         try:
-            text = _two_sentence_cap(self._transport(cfg, [
+            if pet_emotion:
+                turn += ("\n在正文前只写一个情绪标记，例如 [mood=shy]。"
+                         "根据你此刻的情绪从 neutral 平静、happy 开心、curious 疑惑、shy 害羞、"
+                         "sad 委屈、worried 担心中选一个。标记后直接写对白。")
+            raw = self._transport(cfg, [
                 {"role": "system", "content": prefix},
                 {"role": "user", "content": turn},
-            ]).strip())
+            ]).strip()
+            if pet_emotion:
+                text, mood = _pet_reply(raw)
+            else:
+                text = _two_sentence_cap(raw)
         except Exception:
             # Never echo a provider response or personal prompt into shared logs.
             return {"ok": False, "error": "companion_unavailable"}
@@ -270,9 +303,16 @@ class SpireMateCompanionEngine:
         with self._lock:
             if self._private_logs.get(key) is not log_lines:
                 return {"ok": False, "error": "dialogue_reset"}
+            if memory_enabled and message.strip().startswith(("记住：", "记住:")):
+                fact = message.strip()[3:].strip()[:120]
+                if fact:
+                    self.library.save_memory(card_id, highlight="玩家希望我记住 · " + fact)
             log_lines.extend(("玩家：" + message.strip()[:220], card.name + "：" + text))
             del log_lines[:-14]
-        return {"ok": True, "card_id": card_id, "name": card.name, "text": text}
+        result = {"ok": True, "card_id": card_id, "name": card.name, "text": text}
+        if pet_emotion:
+            result["emotion"] = mood
+        return result
 
     def chat(
         self,

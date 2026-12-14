@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using static SpireAdvisor.Ui.MateTheme;
+using static SpireAdvisor.Ui.MateChatTheme;
 
 namespace SpireAdvisor.Ui;
 
@@ -32,16 +32,19 @@ internal sealed partial class MateDock
 
     private void BuildChannels(Control stack, Control options)
     {
-        var tabs = _t.Row(stack);
-        _privateTab = _t.ActionButton(tabs, "Private", "私聊", () => Switch(_card));
-        _publicTab = _t.ActionButton(tabs, "Public", "公共", () => Switch(Team));
+        var tabs = _t.Row(stack,8);
+        _privateTab = _t.ActionButton(tabs, "Private", "我的伙伴", () => Switch(_card),true,17);
+        _publicTab = _t.ActionButton(tabs, "Public", "队伍聊天", () => Switch(Team),true,17);
         _picker = new OptionButton {
             Name = "Partner", FitToLongestItem = false, ClipText = true,
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, FocusMode = Control.FocusModeEnum.None
         };
-        _t.FontFor(_picker, 13, true);
+        _t.FontFor(_picker, 22, true);
         _t.Paint(_picker, false, Lilac);
-        tabs.AddChild(_picker);
+        _pickHere.AddChild(_picker);
+        foreach(string k in new[]{"normal","pressed","hover"})_picker.AddThemeStyleboxOverride(k,_t.Box(k=="normal"?Colors.Transparent:Sand,Colors.Transparent,9,1,1));
+        _picker.AddThemeColorOverride("font_color",Paper);
+        _picker.TooltipText="选择伙伴";
         _picker.ItemSelected += i =>
         {
             if (i < 0 || i >= _cards.Count) return;
@@ -50,11 +53,12 @@ internal sealed partial class MateDock
         _privateHelp = _t.ActionButton(stack, "PrivateHelp", "", OpenPrivateSetup, true, 12);
         _t.Paint(_privateHelp, true, Gold);
         _privateHelp.Visible = false;
-        _home = _t.ActionButton(tabs, "GoHome", "主伙伴", () => SelectChat(MainCard), false, 12);
-        var personal = _t.Row(options);
+        _home = _t.ActionButton(tabs, "GoHome", "默认伙伴", () => SelectChat(MainCard), false, 12);
+        var personal = options;
         _memory = _t.ActionButton(personal, "Memory", "", () => MemoryRequested?.Invoke(), true, 12);
+        _autoTalk = _t.ActionButton(personal,"EventBubbles","对局事件气泡",()=>ReactionsChanged?.Invoke(),true,16);
         _share = _t.ActionButton(personal, "Share", "", () => ShareRequested?.Invoke(), true, 12);
-        _t.ActionButton(personal, "Reload", "刷新伙伴", () => ReloadRequested?.Invoke(), false, 12);
+
         _presence = _t.Text(options, "", 12, Mist, wrap: true);
         SetPresence("");
         SetPreferences(true, false);
@@ -68,10 +72,12 @@ internal sealed partial class MateDock
 
     public void SetPreferences(bool memory, bool share)
     {
-        _memory.Text = memory ? "长期记忆 · 开" : "长期记忆 · 关";
-        _share.Text = share ? "公开主伙伴名" : "隐藏主伙伴名";
-        _t.Paint(_memory, memory, Lilac);
-        _t.Paint(_share, share, Gold);
+        _memory.Text="长期记忆";
+        _share.Text="向队友显示默认伙伴的名字";
+        ToggleSkin(_memory,memory);
+        _bondSwitch.Text=memory?"长期记忆 · 已开启":"长期记忆 · 暂停读写";
+        ToggleSkin(_bondSwitch,memory);
+        ToggleSkin(_share,share);
     }
 
     private void SelectChat(string id)
@@ -93,16 +99,17 @@ internal sealed partial class MateDock
 
     private void RefreshCompanion()
     {
-        _pin.Text = _card == MainCard ? "我的主伙伴" : "设为主伙伴";
+        _pin.Text = _card == MainCard ? "已默认" : "设为默认";
         _pin.Disabled = _card == MainCard || Partner.Length == 0;
         _home.Visible = Private && _card != MainCard;
         _home.TooltipText = "回到 " + MainName;
-        _pet.TooltipText = Pill.TooltipText = (MainName.Length > 0 ? MainName : "主伙伴") + " · 点击私聊";
+        _pet.TooltipText = Pill.TooltipText = (MainName.Length > 0 ? MainName : "默认伙伴") + " · 点击聊天";
         ShowCompanionArt(Private ? _card : MainCard, MainCard);
+        InviteState();
         for (int i = 0; i < _cards.Count; i++)
         {
             var c = _cards[i];
-            string label = (c.Id == MainCard ? "★ " : "") + (c.Name.Length == 0 ? "伙伴未连接" : c.Name);
+            string label = (c.Id == MainCard ? "★ " : "") + (c.Name.Length == 0 ? "伙伴未连接" : ShortName(c.Name));
             if (_picker.GetItemText(i) != label) _picker.SetItemText(i, label);
         }
     }
@@ -137,7 +144,10 @@ internal sealed partial class MateDock
 
     public void SetPublicAvailable(bool available)
     {
+        bool changed=_publicTab.Visible!=available;
+        _privateTab.GetParent<Control>().Visible = available;
         _publicTab.Visible = available;
+        if(changed)Audience();
         _share.Visible = available;
         if (!available && !Private) Switch(_card);
     }
@@ -150,12 +160,13 @@ internal sealed partial class MateDock
 
     public void ResetRoom()
     {
-        _feeds.Clear();
+        _expires=0; _line?.Clear(); _feeds.Clear();
         _card = MainCard;
         _picker.Select(_cards.FindIndex(c => c.Id == _card));
         Channel = _card;
+        if(_page!=Page.Chat)SetPage(Page.Chat);
         ClosePersonal();
-        _squad.Visible = false;
+        _squad.Visible=false;
         Clear();
         Select(-1);
         SetPresence("");
@@ -180,7 +191,7 @@ internal sealed partial class MateDock
         if (key == Team && !_publicTab.Visible) return;
         if (key != Channel)
         {
-            CloseProfile();
+            CloseEditor();CloseProfile();
             Feed(Channel).Draft = _input.Text;
             Channel = key;
             ChannelChanged?.Invoke();
@@ -194,18 +205,18 @@ internal sealed partial class MateDock
 
     private void PaintChannel()
     {
-        _t.Paint(_privateTab, Private, Lilac);
-        _t.Paint(_publicTab, !Private, Jade);
+        Tabs();
         _picker.Visible = Private;
         _privateHelp.Visible = Private && !_credentials.Visible && _privateHelp.Text.Length > 0;
         RefreshCompanion();
-        if (!Private) ClosePersonal();
-        _channels.Visible = !Private;
+        if (!Private && _page==Page.Partner)SetPage(Page.Chat);
+        _channels.Visible = !Private && _seats.Count>0;
         Select(Target);
     }
 
     public void Post(string key, int seat, string name, string target, string body)
     {
+        SnowReply(key,seat,body);
         var lines = Feed(key).Lines;
         lines.Enqueue((seat, name, target, body));
         if (lines.Count > 45) lines.Dequeue();

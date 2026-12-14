@@ -38,6 +38,7 @@ public sealed class Config
     [JsonPropertyName("voice_output_enabled")] public bool VoiceOutputEnabled { get; set; } = false;
     [JsonPropertyName("companion_port")] public int CompanionPort { get; set; } = 47813;
     [JsonPropertyName("main_card_id")] public string MainCardId { get; set; } = "builtin_echo_defect";
+    [JsonPropertyName("event_bubbles")] public bool EventBubbles { get; set; } = true;
     [JsonPropertyName("main_memory_enabled")] public bool MainMemoryEnabled { get; set; } = true;
     [JsonPropertyName("share_companion_name")] public bool ShareCompanionName { get; set; } = false;
     [JsonPropertyName("chat_panel_open")] public bool ChatPanelOpen { get; set; } = true;

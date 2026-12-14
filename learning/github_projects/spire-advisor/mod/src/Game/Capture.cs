@@ -58,6 +58,7 @@ public sealed class SelectionPrompt
 
     internal CardSelectEntry AwaitingInner;
     internal CardSelectEntry AwaitingInner2;
+    internal (int Act, int Floor)? Origin;
 
     public bool IsOpen => Task != null && !Task.IsCompleted;
 
@@ -84,17 +85,24 @@ public static class SelectionCapture
     /// <summary>The prompt currently executing synchronously on this async flow (before its outermost From* returns its Task).</summary>
     public static SelectionPrompt? Current => _current.Value;
 
-    /// <summary>The newest prompt whose Task is not complete; completed prompts are dropped.</summary>
-    public static SelectionPrompt? Top()
+    /// <summary>Selections can overlap across seats. Preserve nesting within each player's own stack.</summary>
+    public static SelectionPrompt? TopFor(Player player)
     {
+        SelectionPrompt? newest = null;
         for (int i = _open.Count - 1; i >= 0; i--)
         {
-            if (!_open[i].IsOpen)
+            SelectionPrompt prompt = _open[i];
+            if (!prompt.IsOpen || (prompt.Origin is { } origin && prompt.Player?.RunState is { } run &&
+                origin != (run.CurrentActIndex, run.ActFloor)))
             {
                 _open.RemoveAt(i);
             }
+            else if (newest == null && ReferenceEquals(prompt.Player, player))
+            {
+                newest = prompt;
+            }
         }
-        return _open.Count == 0 ? null : _open[_open.Count - 1];
+        return newest;
     }
 
     public static void Clear() => _open.Clear();
@@ -205,6 +213,8 @@ public static class SelectionCapture
             __state.Prompt.Task = __result as Task;
             if (__state.Prompt.IsOpen)
             {
+                if (__state.Prompt.Player?.RunState is { } run)
+                    __state.Prompt.Origin = (run.CurrentActIndex, run.ActFloor);
                 _open.Add(__state.Prompt);
             }
         }

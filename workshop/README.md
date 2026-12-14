@@ -1,56 +1,88 @@
-# SpireMate · 尖塔搭子 0.2.2 测试版
+# SpireMate 尖塔搭子 · Steam 订阅安装指南
 
-[0.2.2 游戏实测与托管输入框修复](TEST-0.2.2.md)
+**0.2.3 / R16 旅伴酒馆** 适配《杀戮尖塔 2》v0.115.0。Steam 工坊仅作者可见，私有下载需 GitHub 权限。Windows 本机测试使用模拟聊天模型，Mac 与跨设备联机仍需验证。
 
-[0.2.1 大厅选角、商店修复和私聊测试](TEST-0.2.1.md)
+## 从 0.2.2 升级
 
-[0.2.0 角色酒馆、陪伴档案和战斗小队使用说明](TEST-0.2.0.md)
+1. 退出游戏并停止旧服务。先备份用户主目录中的 .spiremate 文件夹，保留原目录。解压新版服务到新文件夹，之后从新目录启动。旧 0.1.0 服务缺少角色编辑和事件接口。
+2. 在游戏模组列表确认 **SpireMate 0.2.3**。订阅已更新则无需手动下载客户端。若工坊仍提供旧版，可从 [0.2.3 私有测试包](https://github.com/GHh2203/spiremate-models/releases/tag/v0.2.3) 下载 SpireMate-Client-0.2.3.zip，停用同名订阅副本，备份旧文件后解压到游戏 mods 目录。联机各端用同一版本。
+3. 已有的 0.1.0 战斗权重可继续使用。只聊天无需战斗权重。
 
-[下载 0.2.2 客户端（需要私有仓库访问权限）](https://github.com/GHh2203/spiremate-models/releases/tag/v0.2.2)
+[0.2.3 源码及测试说明](https://github.com/GHh2203/spire_ai_learning/tree/release/spiremate-0.2.3/workshop) · [四份酒馆角色卡](https://github.com/GHh2203/spire_ai_learning/tree/release/spiremate-0.2.3/learning/github_projects/spire-advisor/server/spiremate/examples)
 
-下方保留 0.1.2 基线与通用开发说明。
+## 1. 选好玩法再下载
 
-[安装与下载指南](https://github.com/GHh2203/spire_ai_learning/blob/learn/docs/SpireMate.md) · [单人与多人共用权重实验](../windows/COOP_SHARED.md)
+登录有权限的 GitHub 账号，从 [0.2.3 私有 Release](https://github.com/GHh2203/spiremate-models/releases/tag/v0.2.3) 下载服务。首次使用战斗 Bot，还需从 [0.1.0 私有 Release](https://github.com/GHh2203/spiremate-models/releases/tag/v0.1.0) 下载 Models。若显示 404，请检查登录账号与仓库权限。
 
-适配《杀戮尖塔 2》v0.115.0。客户端测试版继续配合 0.1.0 CPU 服务与 11 份权重使用。客户端源代码公开，模型、服务安装包和测试客户端通过有访问权限的私有渠道提供。工坊仅供作者账号测试。
+- **Service** — SpireMate-Service-0.2.3.zip，解压到可长期保留的目录。
+- **Models** — `SpireMate-Models-0.1.0.zip`，约 917 MB，含 11 份权重。保留原文件名和 ZIP 格式，放到解压后能看到 `Start.cmd` 的目录。启动器会校验并解压模型。
 
-## 0.1.2 改动
-
-- 聊天伙伴与战斗 Bot 分开添加。私聊有独立的角色卡导入、连接提示和模型配置。输入框发送后保持焦点，回复失败时尝试保留草稿。点击头像可切换默认立绘，F4 收起聊天后可拖动桌宠。
-- 调整 Bot 轮询和出牌等待，增加地图投票与共享事件投票重试。模型回复异常时可以退回合法动作，可能影响策略表现。游戏原有动作队列和动画保留。
-- 工坊构建排除训练宿主加载器。[静态引用检查](audit/Program.cs)用于构建自检，最终审核看官方上传工具的 status 回执。
-
-## Windows 测试结果
-
-| 范围 | 已验证 |
-| --- | --- |
-| Godot | 74 项界面与调度检查通过 |
-| 发布 DLL 回环 | 10 组补丁安装、私聊配置保存、私聊和公共频道隔离、三个 Bot 的席位上限。聊天回复由本地模拟服务提供 |
-| 四席测试宿主 | 种子 41103，进阶 10，第 4 层主动停止，140 步，各席出牌 22、18、20、22 张。请求 P95 为 109.65 毫秒，不含画面渲染与游戏动画 |
-
-四席测试宿主未经过真人联机大厅。真人房主带三名 Bot 的第一层停顿、整局稳定性、中文输入法、真实聊天 API 与 macOS 仍需实机复测。
-
-## 在另一台设备使用
-
-1. 用订阅时的 Steam 账号安装游戏，等待创意工坊下载完毕。在模组管理里启用 SpireMate，同时停用旧的 SpireAdvisor。联机各端使用相同版本。
-2. 安装 64 位 Python 3.12。解压服务包，保留整个 SpireMate 文件夹。本次订阅只含客户端。使用完整模式时，把下载的 `SpireMate-Models-0.1.0.zip` 放在启动器旁边，无需手动解压。
-3. Windows 双击 `Start.cmd`。Apple Silicon 设备使用原生 Python 3.12，在解压目录执行 `sh Start.command`。首次启动需要联网安装 CPU 依赖。Windows 已做本机测试，Mac 尚未实机验收，暂不支持 Intel Mac 自动安装。
-4. 看到两个 Ready 后保持窗口开启，再启动游戏。F4 展开或收起。Ctrl+C 关闭外部服务。若只用私人聊天，在启动命令后加 `--chat-only`，无需权重。
-5. 0.1.2 可点击「聊天伙伴」配置私聊，房主可在「设置」内单独配置公共 API。若需手动编辑，首次启动会在用户主目录下的 `.spiremate` 分别生成 `private/companion_config.json` 和 `team/companion_config.json`。如要接入真实聊天模型，停止服务后分别填写 `api_base_url`、`model`、`api_key`，保存后再启动。密钥以明文保存在本机，不要上传配置。聊天会把对应频道的内容、角色设定与允许的游戏上下文发送给所选服务商。配置和记忆不随 Steam 订阅同步。
-
-## 检查
-
-- 运行 `Start.cmd --check` 或 `sh Start.command --check` 验证 11 个权重的 SHA-256、聊天端口 47813 和单人/多人共用的 47810。检查使用临时聊天数据，成功会显示 `SERVICE_CHECK_OK` 并退出。
-- 若 Steam 安装在自定义位置，可指定 `--models "模型目录"`，目录内应有 `solo`、`coop`、`router`。校验失败时先等待下载完成，不要关闭哈希验证。
-- Python 与 PyTorch 已配置好的设备可直接执行 `python workshop/service.py`。仓库源码从项目根目录执行该命令，解压包从含 Start.cmd 的目录执行。
-
-## 开发和分发
-
-从仓库根目录使用 Windows 开发环境，先运行 `windows/dev.ps1 -Task Playtest -SmokeOnly` 和 `windows/dev.ps1 -Task Capture`，再运行以下命令。路径参数分别对应上一步的隔离测试目录、预览图和仓库外的专用上传目录。
-
-```powershell
-python workshop/build.py --qa "测试目录" --image "windows/preview/captures/scene-2.png" --out "私有上传目录"
-python workshop/package_service.py "../SpireMate-Service-0.1.0.zip"
+```text
+SpireMate/
+├── Start.cmd
+├── Start.command
+├── SpireMate-Models-0.1.0.zip
+├── workshop/
+└── … 其余解压文件请保留
 ```
 
-只打包客户端时给 build.py 增加 `--client-only` 参数，选择一个独立的空目录。请选仓库以外的专用上传目录。打包程序生成本地文件，默认私密。不要将含模型的目录、上传记录、账号 ID 或个人配置提交到公开仓库。工坊清单、服务脚本和测试源码可以独立审阅。基于 YuuLuo 的 SpireAdvisor，随包保留 MIT 许可。
+## 2. 启动服务
+
+首次使用请装 **64 位 Python 3.12**。首次启动需要联网安装 PyTorch 和 NumPy，请等待安装完成。以后每次玩之前启动服务，游玩时保持窗口开启。结束后按 `Ctrl+C` 关闭。
+
+| 设备 | 完整模式 | 仅私聊 |
+| --- | --- | --- |
+| Windows | 双击 `Start.cmd` | 在该目录的 PowerShell 运行 `.\Start.cmd --chat-only` |
+| Apple Silicon Mac | 在该目录的终端运行 `sh Start.command` | `sh Start.command --chat-only` |
+
+Windows 已做本机服务测试。Apple Silicon 需原生 arm64 Python 3.12，尚未实机验证。启动器不支持 Intel Mac。
+
+完整模式等待窗口显示以下两行的开头。仅私聊只会显示第一行。
+
+```text
+Ready 127.0.0.1:47813
+Ready 127.0.0.1:47810
+```
+
+## 3. 启用客户端
+
+1. 等 Steam 下载完成。打开游戏的模组管理，启用 **SpireMate**，停用旧版 **SpireAdvisor**。若已订阅，请避免同时加载手动安装的同名副本。
+2. 按游戏提示重启，按 **F4** 展开或收起聊天面板。点桌宠打开单行对话，联机交流选「队伍聊天」。
+3. 联机时所有玩家使用相同游戏版本、模组版本和联机模组列表。由房主启动完整服务、建房和添加战斗 Bot，队员通过游戏原有邀请加入。公共聊天经房主转发。真人联机仍在测试中。
+
+## 4. 房主添加战斗 Bot
+
+1. 创建多人房间，进入选人大厅。点击上方的「＋ 添加 Bot」，再选一个职业或「随机职业」。聊天面板收起时也能使用。
+2. 点击已有 Bot 可换职业或移除。真人与 Bot 合计最多四席。准备后如需修改，请先取消准备。
+3. 快速加入默认只战斗。要让 Bot 参与公共聊天，打开「AI 队友」，选择席位并绑定公共角色。私聊角色不占战斗席位。
+
+## 5. 配置聊天模型
+
+只使用战斗推理时可以跳过本节。
+
+在「酒馆 → 聊天设置」填写兼容 OpenAI Chat Completions 的地址、模型和密钥，保存后点「测试连接」。测试会发送问候，可能产生费用。公共模型由房主单独配置。
+
+在酒馆选择艾可，打开「改名与性格」，保存名字艾力，再点「套用示例」或填写可信角色卡的本机 JSON / PNG 路径并点「应用人设」。保留原有外观和档案。「新建伙伴」会单独创建档案。设为默认后，收起面板与输入条可看事件气泡。开关在「设置 → 显示与记忆」。
+
+在「陪伴档案」保存偏好。长期记忆开启后还可发送「记住：……」，模型成功回复后保留最近两条心愿，近期经历与心愿合计最多六条。关闭后暂停自动记录与对话注入，清空需连续确认两次。切换人设或改名重置模型短期上下文。
+
+**手动配置** 首次正常启动服务后先按 `Ctrl+C` 停止，再编辑窗口显示的配置文件。配置位于用户主目录的 `.spiremate` 下。
+
+| 用途 | 相对路径 |
+| --- | --- |
+| 本人私聊 | `private/companion_config.json` |
+| 房主的公共频道 | `team/companion_config.json` |
+
+保留其余设置，填写兼容 OpenAI Chat Completions 的服务地址 `api_base_url`、模型名 `model` 及服务商所需的 `api_key`。保存并重启服务。密钥以明文存放在本机，请勿上传配置或连同聊天记录分享。使用外部模型时，聊天内容、角色设定和启用的游戏上下文会发给所选服务商。
+
+## 遇到问题
+
+- **私聊未连接** — 确认自己的设备上 47813 服务已就绪，点击「重新连接」。模型调用失败时检查服务地址、模型名、密钥和额度。测试通过后再次发送保留的草稿。
+- **工坊仍是旧版** — 在游戏模组列表确认版本。需要提前测试时可以使用上方私有客户端包，并停用旧版副本。
+
+- **找不到模型** — 检查 Models 压缩包是否与 `Start.cmd` 同级，有没有被浏览器改名。校验失败时请重新下载。
+- **服务未就绪** — 确认窗口仍开着，完整模式要有两行 Ready。若端口已占用，先关闭重复启动的服务。
+- **想单独测试推理** — 关闭服务，在启动器目录运行 `.\Start.cmd --check`，Mac 使用 `sh Start.command --check`。出现 `SERVICE_CHECK_OK` 后检查程序会退出，游玩前需再次正常启动。这项检查不覆盖游戏加载、聊天 API 或真人联机。
+- **换电脑** — 在新设备重新安装服务和模型，重新配置私人聊天。无需重复安装已由 Steam 下载的客户端。
+
+[查看 0.2.3 服务源码和测试记录](https://github.com/GHh2203/spire_ai_learning/blob/release/spiremate-0.2.3/workshop/TEST-0.2.3.md)

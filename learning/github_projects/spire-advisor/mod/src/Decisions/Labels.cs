@@ -147,6 +147,7 @@ public static class Labels
                 return o.OptionId switch
                 {
                     "HEAL" => T("休息", "Rest"),
+                    "MEND" => T($"愈合 → {a.Aux + 1} 号队友", $"Mend → player {a.Aux + 1}"),
                     "SMITH" => T("锻造 (升级)", "Smith"),
                     _ => Text(o.Title),
                 };

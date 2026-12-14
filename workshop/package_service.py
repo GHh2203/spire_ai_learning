@@ -11,6 +11,7 @@ paths = [
     "windows/h100.py", "windows/h100.sha256", "windows/probe.py", "windows/probe_h100.py",
     "training_project/coop_trainer/coop_router_moe.py",
     "training_project/v2_trainer/v23_macro_shaped_adapter.py",
+    *[SERVER + "/spiremate/examples/" + name + ".json" for name in ("aili", "feixia", "qingyou", "yuebai")],
     "workshop/service.py", "workshop/start.py", AD + "/LICENSE",
     *[AD + "/vocab/" + name + ".json" for name in
       ("vocab", "catalog", "removal-ratings", "fair-localization-eng")],

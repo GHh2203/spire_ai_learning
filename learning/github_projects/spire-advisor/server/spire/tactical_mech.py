@@ -171,8 +171,8 @@ def load_localization_tables(extra_path: str | Path | None = None) -> dict[str, 
         Path("/workspace/sts2/host/game-v01131/fair-localization-eng.json"),
         Path("/workspace/sts2/host/game/fair-localization-eng.json"),
         alt_dir / "advisor-mod" / "hostbuild" / "game" / "fair-localization-eng.json",
-        Path(r"C:\Users\yl\cc\sts2\alt\advisor-mod\hostbuild\game\fair-localization-eng.json"),
-        Path(r"C:\Users\yl\cc\sts2\runtime\fair-localization-eng.json"),
+        Path.home() / "cc/sts2/alt/advisor-mod/hostbuild/game/fair-localization-eng.json",
+        Path.home() / "cc/sts2/runtime/fair-localization-eng.json",
     ])
     for p in candidates:
         key = str(p)

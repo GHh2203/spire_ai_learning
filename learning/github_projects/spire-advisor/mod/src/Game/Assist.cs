@@ -8,6 +8,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Merchant;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Entities.RestSite;
 using MegaCrit.Sts2.Core.Events;
 using MegaCrit.Sts2.Core.Events.Custom.CrystalSphereEvent;
 using MegaCrit.Sts2.Core.GameActions;
@@ -440,7 +441,7 @@ public static class Assist
             case DecisionKind.Event:
                 return Event(a);
             case DecisionKind.Rest:
-                return Rest(a);
+                return await Rest(a);
             case DecisionKind.Shop:
                 return await Shop(a);
             case DecisionKind.Treasure:
@@ -812,7 +813,7 @@ public static class Assist
         return true;
     }
 
-    private static bool Rest(LegalAction a)
+    private static async Task<bool> Rest(LegalAction a)
     {
         NRestSiteRoom? rest = NRun.Instance?.RestSiteRoom;
         if (rest == null || !GodotObject.IsInstanceValid(rest))
@@ -831,6 +832,39 @@ public static class Assist
         NRestSiteButton? b = FindAll<NRestSiteButton>(rest).FirstOrDefault(x => Clickable(x) && ReferenceEquals(x.Option, a.Source.RestOption));
         if (b == null)
         {
+            return false;
+        }
+        if (b.Option is MendRestSiteOption mend)
+        {
+            var players = mend.Owner.RunState.Players;
+            Player? target = RoomDecisions.MendTarget(players, mend.Owner, a.Aux);
+            NTargetManager? manager = NTargetManager.Instance;
+            if (target == null || manager == null || manager.IsInSelection) return false;
+            NRestSiteCharacter? node = rest.GetCharacterForPlayer(target);
+            if (node == null || !GodotObject.IsInstanceValid(node)) return false;
+
+            b.ForceClick();
+            // The button starts the game's normal synchronized choice. Finish only this button's
+            // targeting session and let the game submit the player ID to the other clients.
+            for (int i = 0; i < 60; i++)
+            {
+                await Frames(1);
+                if (!GodotObject.IsInstanceValid(rest) || rest != NRun.Instance?.RestSiteRoom ||
+                    !GodotObject.IsInstanceValid(b) || !b._executingOption || !ReferenceEquals(b.Option, mend) ||
+                    !GodotObject.IsInstanceValid(manager) || manager != NTargetManager.Instance) return false;
+                if (!manager.IsInSelection) continue;
+                if (!GodotObject.IsInstanceValid(node) || !ReferenceEquals(node.Player, target) ||
+                    RoomDecisions.MendTarget(players, mend.Owner, a.Aux) != target ||
+                    !manager.AllowedToTargetNode(node))
+                {
+                    manager.CancelTargeting();
+                    return false;
+                }
+                manager.OnNodeHovered(node);
+                if (manager.HoveredNode != node) return false;
+                manager.FinishTargeting(false);
+                return true;
+            }
             return false;
         }
         b.ForceClick();

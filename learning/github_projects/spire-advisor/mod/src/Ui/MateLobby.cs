@@ -1,6 +1,6 @@
 using System;
 using Godot;
-using static SpireAdvisor.Ui.MateTheme;
+using static SpireAdvisor.Ui.MateChatTheme;
 
 namespace SpireAdvisor.Ui;
 
@@ -20,17 +20,17 @@ internal sealed partial class MateDock
     private void BuildLobby(Node layer)
     {
         _lobby = new PanelContainer { Name = "LobbyBots", Visible = false,
-            CustomMinimumSize = _t.Size(350, 0), MouseFilter = Control.MouseFilterEnum.Stop };
-        _lobby.AddThemeStyleboxOverride("panel", _t.Box(new Color("201f35fa"), new Color("766388"), 15, 12, 10));
+            CustomMinimumSize = _t.Size(402, 0), MouseFilter = Control.MouseFilterEnum.Stop };
+        _lobby.AddThemeStyleboxOverride("panel", _t.Box(Ink, Rim, 15, 12, 10));
         _lobby.MinimumSizeChanged += _lobby.ResetSize;
         layer.AddChild(_lobby);
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", _t.Px(7));
         _lobby.AddChild(box);
         var top = _t.Row(box);
-        _t.Text(top, "战斗小队", 15, Paper, true);
+        _t.Text(top, "队伍", 15, Paper, true);
         _capacity = _t.Text(top, "", 13, Lilac, true, true);
-        _invite = _t.ActionButton(top, "LobbyAdd", "＋ 添加 Bot", () => PickLobbySeat(0), false, 14);
+        _invite = _t.ActionButton(top, "LobbyAdd", "＋ 添加 AI 队友", () => PickLobbySeat(0), false, 14);
         _t.Paint(_invite, true, Jade);
         var seats = _t.Row(box);
         for (int i = 0; i < _lobbySeats.Length; i++)
@@ -81,7 +81,7 @@ internal sealed partial class MateDock
         LobbyError("");
         _choices.Visible = !_choices.Visible || _change != id;
         _change = id;
-        _pickTitle.Text = id == 0 ? "选择职业，立即加入" : "选择新职业";
+        _pickTitle.Text = id == 0 ? "选职业即加入，默认不发言" : "选择新职业";
         ((Button)_choices.FindChild("LobbyRemove", true, false)).Visible = id != 0;
     }
 
@@ -96,6 +96,8 @@ internal sealed partial class MateDock
         if (_lobby.Visible == hostLobby && locked == _lobbyLocked) return;
         _lobby.Visible = hostLobby;
         _lobbyLocked = locked;
+        InviteState();
+        if(_page==Page.Squad)ExplainSeat();
         _choices.Visible = false;
         LobbyError("");
         RefreshLobby();
@@ -105,7 +107,7 @@ internal sealed partial class MateDock
     {
         _capacity.Text = $"{_humans + _members.Count} / 4";
         _invite.Disabled = _lobbyLocked || !_canAdd;
-        _invite.Text = _lobbyLocked ? "已准备" : _canAdd ? "＋ 添加 Bot" : "队伍已满";
+        _invite.Text = _lobbyLocked ? "已准备" : _canAdd ? "＋ 添加 AI 队友" : "队伍已满";
         if (_lobbyLocked || (_change == 0 ? !_canAdd : !_members.Exists(x => x.Id == _change)))
             _choices.Visible = false;
         for (int i = 0; i < _lobbySeats.Length; i++)
@@ -116,8 +118,10 @@ internal sealed partial class MateDock
             b.Disabled = _lobbyLocked;
             var seat = _members[i];
             int h = Array.IndexOf(Heroes, seat.Hero);
-            b.Text = h < 0 ? seat.Name : HeroNames[h];
-            b.TooltipText = seat.Name + " · 换职业或移除";
+            b.Text = _members.Count==1?SeatName(seat):
+                seat.Card.Length>0?ShortName(seat.Name):h < 0 ? seat.Name : HeroNames[h];
+            b.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+            b.TooltipText = SeatName(seat) + " · 换职业或移除";
         }
     }
 

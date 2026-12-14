@@ -489,7 +489,7 @@ public static class RoomDecisions
                 {
                     for (int t = 0; t < run.Players.Count; t++)
                     {
-                        if (t != seat)
+                        if (MendTarget(run.Players, player, t) != null)
                         {
                             d.Add(Verb.ChooseOption, seat, GameRef.OfRestOption(options[i], i), aux: t);
                         }
@@ -504,6 +504,14 @@ public static class RoomDecisions
             d.Add(Verb.Proceed, seat);
         }
         return d.Actions.Count > 0;
+    }
+
+    internal static Player? MendTarget(IReadOnlyList<Player> players, Player owner, int seat)
+    {
+        if ((uint)seat >= (uint)players.Count) return null;
+        Player target = players[seat];
+        Creature body = target.Creature;
+        return !ReferenceEquals(target, owner) && !body.IsDead && body.CurrentHp < body.MaxHp ? target : null;
     }
 
     /// <summary>SpireHost.Driver.Events/EventRoomHandler.cs Step (multi-seat aware).</summary>

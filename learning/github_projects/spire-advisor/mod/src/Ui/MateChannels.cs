@@ -21,6 +21,9 @@ internal sealed partial class MateDock
     private OptionButton _picker = null!;
     private Label _presence = null!;
     private string _card = DefaultCard;
+    public string MainCard { get; private set; } = DefaultCard;
+    public string MainName => _cards.Find(x => x.Id == MainCard).Name ?? "";
+    private Button _pin = null!, _home = null!;
     public string Channel { get; private set; } = DefaultCard;
     public bool Private => Channel != Team;
     public string Partner => _cards.Find(x => x.Id == _card).Name ?? "";
@@ -42,10 +45,12 @@ internal sealed partial class MateDock
         _picker.ItemSelected += i =>
         {
             if (i < 0 || i >= _cards.Count) return;
-            _card = _cards[(int)i].Id;
-            Switch(_card);
-            CardRequested?.Invoke(_card);
+            SelectChat(_cards[(int)i].Id);
         };
+        _privateHelp = _t.ActionButton(stack, "PrivateHelp", "", OpenPrivateSetup, true, 12);
+        _t.Paint(_privateHelp, true, Gold);
+        _privateHelp.Visible = false;
+        _home = _t.ActionButton(tabs, "GoHome", "主伙伴", () => SelectChat(MainCard), false, 12);
         var personal = _t.Row(options);
         _memory = _t.ActionButton(personal, "Memory", "", () => MemoryRequested?.Invoke(), true, 12);
         _share = _t.ActionButton(personal, "Share", "", () => ShareRequested?.Invoke(), true, 12);
@@ -64,14 +69,49 @@ internal sealed partial class MateDock
     public void SetPreferences(bool memory, bool share)
     {
         _memory.Text = memory ? "长期记忆 · 开" : "长期记忆 · 关";
-        _share.Text = share ? "公开伙伴名" : "隐藏伙伴名";
+        _share.Text = share ? "公开主伙伴名" : "隐藏主伙伴名";
         _t.Paint(_memory, memory, Lilac);
         _t.Paint(_share, share, Gold);
     }
 
-    public void SetCards(string id, IEnumerable<(string Id, string Name)> cards)
+    private void SelectChat(string id)
+    {
+        int index = _cards.FindIndex(c => c.Id == id);
+        if (index < 0) return;
+        _card = id;
+        _picker.Select(index);
+        Switch(id);
+    }
+
+    private void SetMain()
+    {
+        if (Partner.Length == 0 || !Private || _card == MainCard) return;
+        MainCard = _card;
+        CardRequested?.Invoke(MainCard);
+        RefreshCompanion();
+    }
+
+    private void RefreshCompanion()
+    {
+        _pin.Text = _card == MainCard ? "我的主伙伴" : "设为主伙伴";
+        _pin.Disabled = _card == MainCard || Partner.Length == 0;
+        _home.Visible = Private && _card != MainCard;
+        _home.TooltipText = "回到 " + MainName;
+        _pet.TooltipText = Pill.TooltipText = (MainName.Length > 0 ? MainName : "主伙伴") + " · 点击私聊";
+        ShowCompanionArt(Private ? _card : MainCard, MainCard);
+        for (int i = 0; i < _cards.Count; i++)
+        {
+            var c = _cards[i];
+            string label = (c.Id == MainCard ? "★ " : "") + (c.Name.Length == 0 ? "伙伴未连接" : c.Name);
+            if (_picker.GetItemText(i) != label) _picker.SetItemText(i, label);
+        }
+    }
+
+    public void SetCards(string id, IEnumerable<(string Id, string Name)> cards, string? open = null)
     {
         if (string.IsNullOrWhiteSpace(id)) id = DefaultCard;
+        string active = open ?? (id == MainCard ? _card : id);
+        MainCard = id;
         _cards.Clear();
         _picker.Clear();
         foreach (var card in cards)
@@ -87,9 +127,12 @@ internal sealed partial class MateDock
             _cards.Add((id, ""));
             _picker.AddItem("伙伴未连接");
         }
+        int activeIndex = _cards.FindIndex(c => c.Id == active);
+        if (activeIndex >= 0) index = activeIndex;
         _picker.Select(index);
-        _card = id;
+        _card = _cards[index].Id;
         if (Private) Switch(_card);
+        else RefreshCompanion();
     }
 
     public void SetPublicAvailable(bool available)
@@ -108,12 +151,23 @@ internal sealed partial class MateDock
     public void ResetRoom()
     {
         _feeds.Clear();
+        _card = MainCard;
+        _picker.Select(_cards.FindIndex(c => c.Id == _card));
         Channel = _card;
+        ClosePersonal();
+        _squad.Visible = false;
         Clear();
         Select(-1);
         SetPresence("");
         ChannelChanged?.Invoke();
         PaintChannel();
+    }
+
+    public void RestorePrivateDraft(string key, string text)
+    {
+        if (key == Team) return;
+        if (key == Channel) RestoreDraft(text);
+        else if (Feed(key).Draft.Length == 0) Feed(key).Draft = text;
     }
 
     public void RestoreDraft(string text)
@@ -126,6 +180,7 @@ internal sealed partial class MateDock
         if (key == Team && !_publicTab.Visible) return;
         if (key != Channel)
         {
+            CloseProfile();
             Feed(Channel).Draft = _input.Text;
             Channel = key;
             ChannelChanged?.Invoke();
@@ -142,6 +197,8 @@ internal sealed partial class MateDock
         _t.Paint(_privateTab, Private, Lilac);
         _t.Paint(_publicTab, !Private, Jade);
         _picker.Visible = Private;
+        _privateHelp.Visible = Private && !_credentials.Visible && _privateHelp.Text.Length > 0;
+        RefreshCompanion();
         if (!Private) ClosePersonal();
         _channels.Visible = !Private;
         Select(Target);

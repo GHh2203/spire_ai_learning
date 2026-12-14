@@ -225,14 +225,40 @@ public static class VirtualBotRegistry
                 DisplayName = string.IsNullOrWhiteSpace(displayName) ? defaultName : displayName!.Trim(),
                 CharacterEntry = string.IsNullOrWhiteSpace(characterEntry) ? defaultChar : characterEntry.Trim().ToUpperInvariant(),
                 InteractionMode = mode,
-                TavernCardId = string.IsNullOrWhiteSpace(tavernCardId) ? defaultCard : tavernCardId,
-                VoiceId = string.IsNullOrWhiteSpace(voiceId) ? defaultVoice : voiceId,
+                TavernCardId = mode == BotInteractionMode.Silent ? "" : string.IsNullOrWhiteSpace(tavernCardId) ? defaultCard : tavernCardId,
+                VoiceId = mode == BotInteractionMode.Silent ? "" : string.IsNullOrWhiteSpace(voiceId) ? defaultVoice : voiceId,
                 AvatarPngB64 = avatarB64 ?? "",
             };
             s_bots.Add(created);
         }
         RosterChanged?.Invoke();
         return created;
+    }
+
+    public static bool InUse(string cardId, ulong except) =>
+        cardId.Length > 0 && System.Linq.Enumerable.Any(GetBotsSnapshot(), b => b.BotNetId != except
+            && b.InteractionMode == BotInteractionMode.TavernPersona && b.TavernCardId == cardId);
+
+    public static VirtualBotSlot? Configure(ulong id, string hero, string card, string name)
+    {
+        if (!VirtualLobbyInjector.CanEditBots() || Array.IndexOf(SupportedCharacterEntries, hero) < 0 ||
+            InUse(card, id) || (card != "" && string.IsNullOrWhiteSpace(name))) return null;
+        var mode = card == "" ? BotInteractionMode.Silent : BotInteractionMode.TavernPersona;
+        string display = card == "" ? GetCharacterChineseName(hero) + " Bot" : name;
+        if (id == 0)
+        {
+            if (!VirtualLobbyInjector.CanAddBot()) return null;
+            return AddOrCreateNextBot(display, hero, mode, card, "");
+        }
+        var slot = GetByNetId(id);
+        if (slot == null) return null;
+        slot.CharacterEntry = hero;
+        slot.DisplayName = display;
+        slot.InteractionMode = mode;
+        if (slot.TavernCardId != card) { slot.AvatarPngB64 = ""; slot.VoiceId = ""; }
+        slot.TavernCardId = card;
+        NotifyRosterUpdated();
+        return slot;
     }
 
     public static bool RemoveBot(ulong botNetId)

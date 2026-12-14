@@ -400,7 +400,7 @@ public static class RoomDecisions
         }
     }
 
-    /// <summary>SpireHost.Driver.Rooms/Shop.cs ShopHandler.Step. Null = not askable now (LordsParasol running, purchase in flight).</summary>
+    /// <summary>SpireHost.Driver.Rooms/Shop.cs ShopHandler.Step. Null means ready. A wait reason indicates a pending purchase or LordsParasol.</summary>
     public static string? Shop(Player player, RunState run, MerchantInventory inventory, ShopContext context, Decision d, int seat = 0)
     {
         IReadOnlyList<RelicModel> relics = player.Relics;

@@ -34,9 +34,8 @@ namespace SpireAdvisor.Multiplayer;
 /// Key invariants:
 /// 1. Virtual Bot NetIds (0x53504D41_54450001..0004) are resolved locally in PlatformUtil.GetPlayerName* and
 ///    swallowed in NetHostGameService.SendMessageToClientInternal so they NEVER reach steam_api64.dll or ENet sockets.
-/// 2. Real Steam / ENet human teammates connected to the same StartRunLobby receive normal PlayerJoinedMessage /
-///    LobbyPlayerChangedCharacterMessage / LobbyPlayerSetReadyMessage broadcasts from the Host, so all human players
-///    see the virtual AI teammates in both the lobby and the entire run!
+/// 2. The host sends the final ready seat in PlayerJoinedMessage. Later changes
+///    to a virtual seat travel in the host's SpireMate roster.
 /// 3. Handles lockstep CombatStateSynchronizer (SyncPlayerDataMessage), remote hook enqueues, action resumes,
 ///    and room-exit reward skips automatically for virtual Bot seats.
 /// </summary>
@@ -49,13 +48,20 @@ public static class VirtualLobbyInjector
         GodotObject.IsInstanceValid(ActiveCharSelectScreen) && ActiveCharSelectScreen!.IsInsideTree()
             && ActiveCharSelectScreen.IsVisibleInTree() ? ActiveLobby : null;
 
-    public static bool CanAddBot()
+    public static int HumansInLobby =>
+        CurrentLobby?.Players.Count(player => !VirtualBotRegistry.IsVirtualBotNetId(player.id)) ?? 1;
+
+    public static bool CanEditBots()
     {
-        int humans = CurrentLobby?.Players.Count(player => !VirtualBotRegistry.IsVirtualBotNetId(player.id)) ?? 1;
         var run = MegaCrit.Sts2.Core.Runs.RunManager.Instance;
-        if (run?.DebugOnlyGetState() != null && !run.HasRunEnded) return false;
-        return Ui.MatePolicy.CanAdd(SpmtNetRelay.IsHostOrSolo, humans, VirtualBotRegistry.Count);
+        var lobby = CurrentLobby;
+        if (lobby != null && (lobby._isBeginningRun || lobby.Players.Exists(p => p.id == lobby.NetService.NetId && p.isReady)))
+            return false;
+        return SpmtNetRelay.IsHostOrSolo && (run?.DebugOnlyGetState() == null || run.HasRunEnded);
     }
+
+    public static bool CanAddBot() =>
+        CanEditBots() && Ui.MatePolicy.CanAdd(true, HumansInLobby, VirtualBotRegistry.Count);
 
     private static readonly Random s_rng = new Random();
 
@@ -89,11 +95,16 @@ public static class VirtualLobbyInjector
         PatchRequired(h,
             AccessTools.Method(typeof(NCharacterSelectScreen), nameof(NCharacterSelectScreen.InitializeSingleplayer)),
             "NCharacterSelectScreen.InitializeSingleplayer",
-            postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(OnCharSelectSinglePostfix)));
+            postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(OnCharSelectNonHostPostfix)));
         PatchRequired(h,
             AccessTools.Method(typeof(NMultiplayerLoadGameScreen), nameof(NMultiplayerLoadGameScreen.InitializeAsHost)),
             "NMultiplayerLoadGameScreen.InitializeAsHost",
             postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(OnLoadGameHostReadyPostfix)));
+
+        PatchRequired(h,
+            AccessTools.Method(typeof(NCharacterSelectScreen), nameof(NCharacterSelectScreen.InitializeMultiplayerAsClient)),
+            "NCharacterSelectScreen.InitializeMultiplayerAsClient",
+            postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(OnCharSelectNonHostPostfix)));
 
         // 3. Intercept concrete NetHost implementations (SteamHost & ENetHost) so virtual Bot IDs never hit Steamworks/ENet sockets!
         string[] concreteHosts =
@@ -153,6 +164,10 @@ public static class VirtualLobbyInjector
             "RestSiteSynchronizer.BeforeLocalRestSiteExited",
             postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(BeforeLocalRestSiteExitedPostfix)));
         PatchRequired(h,
+            AccessTools.Method(typeof(MerchantSynchronizer), nameof(MerchantSynchronizer.BeforeLocalMerchantExited)),
+            "MerchantSynchronizer.BeforeLocalMerchantExited",
+            postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(BeforeLocalMerchantExitedPostfix)));
+        PatchRequired(h,
             AccessTools.Method(typeof(ActChangeSynchronizer), nameof(ActChangeSynchronizer.SetLocalPlayerReady)),
             "ActChangeSynchronizer.SetLocalPlayerReady",
             postfix: new HarmonyMethod(typeof(VirtualLobbyInjector), nameof(OnLocalActReadyPostfix)));
@@ -188,7 +203,7 @@ public static class VirtualLobbyInjector
         if (!_upgradingSolo && VirtualBotRegistry.Count > 0) SyncBotsIntoActiveLobby();
     }
 
-    private static void OnCharSelectSinglePostfix(NCharacterSelectScreen __instance)
+    private static void OnCharSelectNonHostPostfix(NCharacterSelectScreen __instance)
     {
         ActiveCharSelectScreen = __instance;
         ActiveLobby = __instance.Lobby;
@@ -231,7 +246,7 @@ public static class VirtualLobbyInjector
     public static bool EnsureMultiplayerHostLobby(out string error)
     {
         error = "";
-        if (ActiveCharSelectScreen != null && GodotObject.IsInstanceValid(ActiveCharSelectScreen))
+        if (CurrentLobby != null && ActiveCharSelectScreen != null && CanEditBots())
         {
             if (ActiveCharSelectScreen.Lobby != null && ActiveCharSelectScreen.Lobby.NetService is NetHostGameService)
             {
@@ -270,6 +285,21 @@ public static class VirtualLobbyInjector
         return false;
     }
 
+    internal static void ApplyGuestHeroes(IEnumerable<VirtualBotSlot> roster)
+    {
+        var lobby = CurrentLobby;
+        if (lobby?.NetService is not NetClientGameService || lobby._isBeginningRun) return;
+        foreach (var bot in roster)
+        {
+            // Never create seats on guests or re-roll a host choice.
+            if (!VirtualBotRegistry.IsVirtualBotNetId(bot.BotNetId) || bot.CharacterEntry == "RANDOM" ||
+                Array.IndexOf(VirtualBotRegistry.SupportedCharacterEntries, bot.CharacterEntry) < 0) continue;
+            int index = lobby.Players.FindIndex(p => p.id == bot.BotNetId);
+            if (index >= 0 && lobby.Players[index].character.Id.Entry != bot.CharacterEntry)
+                lobby.ChangeCharacter(bot.BotNetId, ResolveCharacterModel(bot.CharacterEntry), false);
+        }
+    }
+
     public static CharacterModel ResolveCharacterModel(string entry)
     {
         IReadOnlyList<CharacterModel> allChars = ModelDb.AllCharacters.ToList();
@@ -292,7 +322,8 @@ public static class VirtualLobbyInjector
     public static bool SyncBotsIntoActiveLobby()
     {
         StartRunLobby? lobby = ActiveLobby;
-        if (lobby == null || lobby.NetService is not NetHostGameService) return false;
+        if (lobby == null || lobby._isBeginningRun) return false;
+        if (lobby.NetService is not NetHostGameService) return false;
 
         try
         {
@@ -319,19 +350,26 @@ public static class VirtualLobbyInjector
                 bool alreadyIn = lobby.Players.Exists(p => p.id == bot.BotNetId);
                 if (!alreadyIn)
                 {
-                    if (lobby.Players.Count >= 4) break;
+                    if (lobby.Players.Count >= 4) return false;
                     var added = lobby.TryAddPlayerInFirstAvailableSlot(serUnlocks, maxAsc, maxAsc, true, bot.BotNetId);
-                    if (!added.HasValue) continue;
+                    if (!added.HasValue) return false;
 
-                    // Notify local UI + broadcast PlayerJoinedMessage to all real human clients!
-                    StartRunLobbyPlayer joinedPlayer = added.Value;
-                    ActiveCharSelectScreen?.PlayerConnected(joinedPlayer);
-                    BroadcastLobbyStruct("MegaCrit.Sts2.Core.Multiplayer.Messages.Lobby.PlayerJoinedMessage", ("lobbyPlayer", joinedPlayer));
+                    ActiveCharSelectScreen?.PlayerConnected(added.Value);
                 }
 
-                CharacterModel charModel = ResolveCharacterModel(bot.CharacterEntry);
+                var current = lobby.Players.Find(p => p.id == bot.BotNetId);
+                if (alreadyIn && current.isReady && (bot.CharacterEntry == "RANDOM" ||
+                    string.Equals(current.character.Id.Entry, bot.CharacterEntry, StringComparison.OrdinalIgnoreCase))) continue;
+                var charModel = ResolveCharacterModel(bot.CharacterEntry);
+                if (bot.CharacterEntry == "RANDOM") bot.CharacterEntry = charModel.Id.Entry;
                 lobby.ChangeCharacter(bot.BotNetId, charModel, false);
-                lobby.HandlePlayerReadyMessage(new LobbyPlayerSetReadyMessage { ready = true }, bot.BotNetId);
+                if (!current.isReady) lobby.HandlePlayerReadyMessage(new LobbyPlayerSetReadyMessage { ready = true }, bot.BotNetId);
+                if (!alreadyIn)
+                {
+                    // Publish the selected character and ready state, not the temporary default.
+                    var joined = lobby.Players.Find(p => p.id == bot.BotNetId);
+                    BroadcastLobbyStruct("MegaCrit.Sts2.Core.Multiplayer.Messages.Lobby.PlayerJoinedMessage", ("lobbyPlayer", joined));
+                }
             }
 
             SpmtNetRelay.BroadcastBotRosterFromHost();
@@ -508,6 +546,21 @@ public static class VirtualLobbyInjector
         {
             Log.Warn("BeforeLeavingRoomRewardsPostfix virtual bot cleanup skipped: " + e.Message);
         }
+    }
+
+    // MerchantRoom.BeforeExit runs locally on each peer after travel is committed.
+    // Only the virtual seats lack an ExitingMerchantRoomMessage. The game's own
+    // MarkPlayerLeaving is idempotent and keeps the barrier intact for humans.
+    private static void BeforeLocalMerchantExitedPostfix(MerchantSynchronizer __instance)
+    {
+        int count = 0;
+        foreach (var player in __instance._runState.Players)
+        {
+            if (!VirtualBotRegistry.IsVirtualBotNetId(player.NetId)) continue;
+            __instance.MarkPlayerLeaving(player.NetId);
+            count++;
+        }
+        if (count != 0) Log.Info($"Merchant exit acknowledged for {count} virtual seats");
     }
 
     private static void BeforeLocalRestSiteExitedPostfix(RestSiteSynchronizer __instance)

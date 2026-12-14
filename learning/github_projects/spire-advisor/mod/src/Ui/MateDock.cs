@@ -29,7 +29,7 @@ internal sealed partial class MateDock
     public PanelContainer Panel { get; }
     public Button Pill { get; }
     public event Action<bool>? OpenRequested;
-    public event Action? AddRequested, TavernRequested, MicRequested, SpeechRequested;
+    public event Action? TavernRequested, MicRequested, SpeechRequested;
     public event Action<int>? ModeRequested;
     public event Action<string>? SendRequested, PromptRequested;
 
@@ -38,7 +38,7 @@ internal sealed partial class MateDock
         _t = new MateTheme(scale);
         Pill = new Button { Name = "Open", Text = "", TooltipText = "打开聊天 · F4", Flat = true, FocusMode = Control.FocusModeEnum.None };
         _t.FontFor(Pill, 14, true);
-        Pill.Pressed += () => { if (!_petMoved) OpenRequested?.Invoke(true); };
+        Pill.Pressed += () => { if (!_petMoved) { SelectChat(MainCard); OpenRequested?.Invoke(true); } };
         layer.AddChild(Pill);
         // Root buttons live on a canvas, not inside a layout container.
         Pill.CustomMinimumSize = _t.Size(106, 106);
@@ -64,7 +64,7 @@ internal sealed partial class MateDock
         stack.AddThemeConstantOverride("separation", _t.Px(7));
         Panel.AddChild(stack);
         var head = _t.Row(stack, 8);
-        var avatar = Art(head, "snow", 44, 44);
+        var avatar = _avatar = Art(head, "snow", 44, 44);
         avatar.MouseFilter = Control.MouseFilterEnum.Stop;
         avatar.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
         avatar.TooltipText = "显示或隐藏立绘";
@@ -78,16 +78,18 @@ internal sealed partial class MateDock
         head.MouseDefaultCursorShape = Control.CursorShape.Drag;
         head.GuiInput += Drag;
         var actionsRow = _t.Row(stack);
-        var chat = _t.ActionButton(actionsRow, "ChatPartner", "＋ 聊天伙伴", TogglePersonal, true);
+        var chat = _t.ActionButton(actionsRow, "ChatPartner", "角色酒馆", TogglePersonal, true);
         _t.Paint(chat, true, Lilac);
         chat.TooltipText = "选角色、导入角色卡或配置私聊，不占战斗席位";
         _host = _t.Row(actionsRow, 5);
         _host.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        _battle = _t.ActionButton(_host, "Add", "＋ 战斗 Bot", () => AddRequested?.Invoke(), true);
+        _battle = _t.ActionButton(_host, "Squad", "战斗小队", ToggleSquad, true);
         _battle.TooltipText = "房主在开局前添加，占 1 个队伍席位";
         _t.Paint(_battle, true, Jade);
         _options = options;
         BuildPersonal(stack);
+        BuildSquad(stack);
+        BuildLobby(layer);
         stack.AddChild(options);
         var link = _t.Row(options);
         _status = _t.Text(link, "", 12, Mist, true, true);
@@ -208,6 +210,7 @@ internal sealed partial class MateDock
             _editing = false;
             if (_input.HasFocus()) _input.ReleaseFocus();
             ClosePersonal();
+            _squad.Visible = false;
         }
         _portrait.Visible = open && _showPortrait;
         _dragging = false;
@@ -224,6 +227,7 @@ internal sealed partial class MateDock
         string caption = host ? (solo ? "单人" : "房主") : "队员";
         if (_role.Text == caption) return;
         _host.Visible = host;
+        if (!host) _squad.Visible = false;
         _teamSettings.Visible = host;
         _role.Text = caption;
     }
@@ -305,7 +309,7 @@ internal sealed partial class MateDock
     {
         var row = _t.Row(_messages, 9);
         Color tint = seat < 0 ? Lilac : Seat(seat);
-        if (seat < 0) Art(row, "snow", 36, 36);
+        if (seat < 0) Art(row, ArtName(_card), 36, 36);
         else
         {
             var badge = new PanelContainer { CustomMinimumSize = _t.Size(32, 32), SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
@@ -359,6 +363,7 @@ internal sealed partial class MateDock
     public void Place(Vector2 viewport, bool playing, Rect2 hud, Vector2? demoPosition = null)
     {
         if (viewport.X < 1 || viewport.Y < 1) return;
+        PlaceLobby(viewport, demoPosition.HasValue);
         Control c = Panel.Visible ? Panel : Pill;
         Vector2 size = c.Size;
         Vector2 corner = viewport - _t.Size(14, 14);

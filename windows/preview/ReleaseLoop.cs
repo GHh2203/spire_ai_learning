@@ -10,6 +10,54 @@ using Godot;
 // Isolated native Godot smoke test: no Steam, live save, network peers or real provider.
 public partial class Main
 {
+    // Exercise the real game barrier and slot lookup, with no Steam connection or save.
+    private static void CheckMerchantExit(Type injector)
+    {
+        var ack = injector.GetMethod("BeforeLocalMerchantExitedPostfix", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var merchant = ack.GetParameters()[0].ParameterType;
+        var game = merchant.Assembly;
+        var runType = game.GetType("MegaCrit.Sts2.Core.Runs.RunState", true)!;
+        var playerType = game.GetType("MegaCrit.Sts2.Core.Entities.Players.Player", true)!;
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        object Blank(Type t) => System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(t);
+        object ListFor(Type t) => Activator.CreateInstance(typeof(System.Collections.Generic.List<>).MakeGenericType(t))!;
+        for (int humans = 1; humans <= 4; humans++)
+        {
+            var run = Blank(runType);
+            var sync = Blank(merchant);
+            var players = (System.Collections.IList)ListFor(playerType);
+            var leaving = merchant.GetField("_playersLeaving", flags)!;
+            var gate = leaving.FieldType.GetGenericArguments()[0];
+            var gates = (System.Collections.IList)ListFor(gate);
+            for (int i = 0; i < 4; i++)
+            {
+                var player = Blank(playerType);
+                ulong net = i < humans ? 20UL + (ulong)i : 0x53504d4154450000UL + (ulong)i;
+                playerType.GetField("<NetId>k__BackingField", flags)!.SetValue(player, net);
+                players.Add(player);
+                gates.Add(Activator.CreateInstance(gate));
+            }
+            runType.GetField("_players", flags)!.SetValue(run, players);
+            merchant.GetField("_runState", flags)!.SetValue(sync, run);
+            leaving.SetValue(sync, gates);
+            void Human(int i) => merchant.GetMethod("MarkPlayerLeaving", flags)!.Invoke(sync, new object[]{20UL + (ulong)i});
+            Human(0);
+            var all = (Task)merchant.GetMethod("WaitForAllPlayersLeaving", flags)!.Invoke(sync, null)!;
+            if (all.IsCompleted) throw new Exception("Barrier exited prematurely");
+            ack.Invoke(null, new[] { sync });
+            ack.Invoke(null, new[] { sync });
+            for (int i = 1; i < 4; i++)
+            {
+                bool ready = ((Task)gate.GetProperty("Task")!.GetValue(gates[i])!).IsCompletedSuccessfully;
+                if (ready != (i >= humans)) throw new Exception("Merchant acknowledgement on wrong seat");
+            }
+            if (humans > 1 && all.IsCompleted) throw new Exception("Skipped real player");
+            for (int i = 1; i < humans; i++) Human(i);
+            if (!all.IsCompletedSuccessfully) throw new Exception("Merchant barrier stuck");
+            GD.Print($"MERCHANT_EXIT_OK humans={humans} bots={4-humans}");
+        }
+    }
+
     private async Task CheckReleaseLoop()
     {
         string Env(string key) => System.Environment.GetEnvironmentVariable(key) ?? throw new Exception(key);
@@ -44,6 +92,7 @@ public partial class Main
             if (dll.GetName().Name == "SpireMate" &&
                 dll.GetType("SpireHost.Boot.GameAssemblies")?.GetMethod("Install") != null)
                 throw new Exception("Workshop client must not contain the training host assembly loader");
+            CheckMerchantExit(Mod("Multiplayer.VirtualLobbyInjector"));
             CheckOfflineChoice(dll);
             ProbeCardLookup(Mod("Ui.TeammateHandAndPointerOverlay"), Mod("Game.Assist"));
             var cfg = Activator.CreateInstance(Mod("Config"))!;
@@ -91,12 +140,35 @@ public partial class Main
                 throw new Exception("FrameSource incompatible with H100 service");
             GD.Print("LOOP_CONNECTED_OK");
             var privateOptions = (Button)panel.FindChild("ChatPartner", true, false);
-            privateOptions.EmitSignal(Button.SignalName.Pressed);
+            var setup = (Button)panel.FindChild("PrivateHelp", true, false);
+            await WaitFor(() => setup.Visible && setup.Text.Contains("未配置"));
+            input.Text = "QA_PRIVATE";
+            send.EmitSignal(Button.SignalName.Pressed);
+            await WaitFor(() => input.Text == "QA_PRIVATE" && setup.Text.Contains("未送达"));
+            setup.EmitSignal(Button.SignalName.Pressed);
             var modelName = (LineEdit)panel.FindChild("PrivateModel", true, false);
             await WaitFor(() => modelName.Text.Length > 0);
+            ((LineEdit)panel.FindChild("PrivateUrl", true, false)).Text = Env("SPIREMATE_QA_HTTP");
             modelName.Text = "qa-local-private";
             ((Button)panel.FindChild("SavePrivate", true, false)).EmitSignal(Button.SignalName.Pressed);
             await WaitFor(() => panel.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.Contains("已保存私聊")));
+            ((Button)panel.FindChild("TestPrivate", true, false)).EmitSignal(Button.SignalName.Pressed);
+            await WaitFor(() => panel.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.Contains("测试成功")));
+            if (setup.Visible || input.Text != "QA_PRIVATE") throw new Exception("Private draft lost during setup");
+            GD.Print("LOOP_PRIVATE_SETUP_OK");
+            var profile = (Button)panel.FindChild("Profile",true,false);
+            profile.EmitSignal(Button.SignalName.Pressed);
+            var note = (LineEdit)panel.FindChild("BondNote",true,false);
+            var saveNote = (Button)panel.FindChild("SaveNote",true,false);
+            await WaitFor(() => !saveNote.Disabled && note.Editable);
+            note.Text = "PRIVATE_ROLE_FACT";
+            saveNote.EmitSignal(Button.SignalName.Pressed);
+            await WaitFor(() => !saveNote.Disabled && note.Editable);
+            profile.EmitSignal(Button.SignalName.Pressed);
+            profile.EmitSignal(Button.SignalName.Pressed);
+            note = (LineEdit)panel.FindChild("BondNote",true,false);
+            await WaitFor(() => note.Text == "PRIVATE_ROLE_FACT");
+            GD.Print("LOOP_PRIVATE_MEMORY_OK");
             privateOptions.EmitSignal(Button.SignalName.Pressed);
             GD.Print("LOOP_SETTINGS_OK");
             input.Text = "QA_PRIVATE";
@@ -107,8 +179,24 @@ public partial class Main
             if (((Button)panel.FindChild("Public", true, false)).IsVisibleInTree())
                 throw new Exception("public channel visible in solo");
             GD.Print("LOOP_PRIVATE_OK");
-            var add = Mod("Multiplayer.VirtualBotRegistry").GetMethod("AddOrCreateNextBot")!;
-            add.Invoke(null, add.GetParameters().Select(p => p.DefaultValue).ToArray());
+            var registry = Mod("Multiplayer.VirtualBotRegistry");
+            void Press(string button) => ((Button)panel.FindChild(button,true,false)).EmitSignal(Button.SignalName.Pressed);
+            int BotCount() => (int)registry.GetProperty("Count")!.GetValue(null)!;
+            JsonArray Speakers() => (JsonArray)sidebar.GetType().GetMethod("BuildActiveBotsJson",
+                BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, new object?[] { null })!;
+            if (BotCount() != 0) throw new Exception("private chat created a battle seat");
+            Press("Squad");
+            var persona = (OptionButton)panel.FindChild("Persona",true,false);
+            await WaitFor(() => persona.ItemCount == 6);
+            Press("ApplySeat");
+            if (BotCount()!=1 || Speakers().Count != 0) throw new Exception("silent bot spoke");
+            persona.Select(1); persona.EmitSignal(OptionButton.SignalName.ItemSelected,1L);
+            Press("ApplySeat");
+            if (BotCount()!=1 || Speakers().Count!=1) throw new Exception("bind created an extra seat");
+            var first = Speakers()[0]!["card_id"]!.GetValue<string>();
+            if (registry.GetMethod("Configure")!.Invoke(null, new object[] { 0UL, "DEFECT", first, "duplicate" }) != null)
+                throw new Exception("duplicate persona accepted");
+            GD.Print("LOOP_BIND_OK");
             var tick = sidebar.GetType().GetMethod("Tick", BindingFlags.Instance | BindingFlags.NonPublic)!;
             var link = Activator.CreateInstance(tick.GetParameters()[2].ParameterType);
             void Advance() => tick.Invoke(sidebar, new object?[] { 0.016, new Rect2(), link });
@@ -128,13 +216,21 @@ public partial class Main
                 || history.Contains("QA_PRIVATE") || history.Contains("QA_REPLY"))
                 throw new Exception("public history mix-up");
             GD.Print("LOOP_PUBLIC_OK");
-            for (int i = 0; i < 2; ++i)
-                add.Invoke(null, add.GetParameters().Select(p => p.DefaultValue).ToArray());
+            for (int i = 0; i < 2; ++i) { Press("Add"); Press("ApplySeat"); }
+            if (Speakers().Count != 1 || registry.GetMethod("Configure")!.Invoke(null,
+                    new object[] { 0UL, "DEFECT", "", "" }) != null) throw new Exception("seat cap");
             for (int i = 0; i < 20; ++i) Advance();
             if ((int)Mod("Multiplayer.VirtualBotRegistry").GetProperty("Count")!.GetValue(null)! != 3 ||
                 !((Button)panel.FindChild("Add", true, false)).Disabled)
                 throw new Exception("three bot limit");
             GD.Print("LOOP_THREE_BOTS_OK");
+            Press("Slot0");
+            persona.Select(0); persona.EmitSignal(OptionButton.SignalName.ItemSelected,0L);
+            Press("ApplySeat");
+            if (Speakers().Count != 0 || BotCount()!=3) throw new Exception("unbind");
+            Press("RemoveSeat");
+            if (BotCount()!=2) throw new Exception("remove");
+            GD.Print("LOOP_UNBIND_OK");
         }
         finally { loader.Resolving -= Resolve; }
     }

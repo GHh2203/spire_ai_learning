@@ -88,15 +88,35 @@ public partial class Main : Node2D
             _ => "在呢！下一步你来决定。"
         });
         _dock.TavernRequested += () => Feedback("角色工坊连接游戏内的队友和角色卡服务。预览不读取本地角色卡或密钥。");
-        _dock.AddRequested += () =>
+        var notes = new Dictionary<string, string>();
+        _dock.NoteRequested += (id, seq, text) =>
         {
-            if (_roster.Count >= 3) { Feedback("本次演示队伍已满。"); return; }
-            int seat = _roster.Count + 1;
-            _roster.Add((seat, new[] { "", "艾可", "卡恩", "星弦" }[seat]));
-            _dock.SetTargets(_roster);
-            _dock.SetPublicAvailable(true);
-            _dock.Post(MateDock.Team, seat, _roster[^1].Item2, "", "准备好了，一起出发吧。");
+            if (text != null) notes[id] = text;
+            _dock.ShowNote(id, seq, notes.GetValueOrDefault(id, ""), text != null);
         };
+        _dock.TeamCardsRequested += () => _dock.SetTeamCards(new[] {
+            (MateDock.DefaultCard, "艾可"), ("kahn","卡恩"), ("vale","薇尔") }, true);
+        _dock.SeatRequested += (id, hero, card) =>
+        {
+            if (id == 0 && _demoSeats.Count == 3) return;
+            string display = card switch { "kahn" => "卡恩", "vale" => "薇尔", MateDock.DefaultCard => "艾可",
+                _ => MateDock.HeroNames[Array.IndexOf(MateDock.Heroes, hero)] + " Bot" };
+            ulong key = id == 0 ? ++_demoKey : id;
+            var entry = new MateDock.SeatInfo(key, hero, card, display);
+            if (id == 0) _demoSeats.Add(entry);
+            else _demoSeats[_demoSeats.FindIndex(x => x.Id == id)] = entry;
+            SyncDemo();
+            _dock.FocusSeat(key);
+        };
+        _dock.LobbyPickRequested += (id, hero) =>
+        {
+            var old = _demoSeats.Find(x => x.Id == id);
+            var seat = new MateDock.SeatInfo(id == 0 ? ++_demoKey : id, hero, old.Card ?? "", hero);
+            if (id == 0) _demoSeats.Add(seat);
+            else _demoSeats[_demoSeats.FindIndex(x => x.Id == id)] = seat;
+            SyncDemo();
+        };
+        _dock.RemoveRequested += id => { _demoSeats.RemoveAll(x => x.Id == id); SyncDemo(); };
         _feedback = _theme.Text(this, "", 15, Paper);
         _feedback.Position = new Vector2(110, 819);
         _feedback.Size = new Vector2(1220, 30);
@@ -104,6 +124,18 @@ public partial class Main : Node2D
         LoadScene(1);
         QueueRedraw();
     }
+    private readonly List<MateDock.SeatInfo> _demoSeats = new();
+    private ulong _demoKey;
+    private void SyncDemo()
+    {
+        _roster.Clear();
+        for (int i = 0; i < _demoSeats.Count; i++)
+            if (_demoSeats[i].Card != "") _roster.Add((i+1, _demoSeats[i].Name));
+        _dock.SetSquad(1, false, _demoSeats.Count < 3, _demoSeats);
+        _dock.SetTargets(_roster);
+        _dock.SetPublicAvailable(_demoSeats.Count > 0);
+    }
+
     private void Feedback(string text) => _feedback.Text = text;
     private void Reply(string text)
     {
@@ -129,6 +161,14 @@ public partial class Main : Node2D
         _roster.Clear();
         if (id == 2) _roster.Add((3, "星弦"));
         else if (id != 0) _roster.AddRange(new[] { (1, "艾可"), (2, "卡恩") });
+        _demoSeats.Clear();
+        foreach (var item in _roster)
+        {
+            int seat = item.Item1;
+            _demoSeats.Add(new(++_demoKey, MateDock.Heroes[seat-1],
+                seat == 1 ? MateDock.DefaultCard : seat == 2 ? "kahn" : "vale", item.Item2));
+        }
+        _dock.SetSquad(id == 2 ? 3 : 1, false, id != 2, _demoSeats);
         _dock.SetTargets(_roster);
         _dock.SetLink(MateLink.Resolve(id == 2, id != 4, "demo.pt", "DEFECT", id == 3 ? "IRONCLAD" : "DEFECT", "auto", null));
         _dock.Post(MateDock.DefaultCard, -1, "艾可", "", "来啦！今天也一起爬塔吧。");
@@ -235,9 +275,9 @@ public partial class Main : Node2D
         Check(!ButtonNamed("Mode2").IsVisibleInTree(), "settings closed");
         LoadScene(2);
         Click("More");
-        Check(!ButtonNamed("Add").IsVisibleInTree() && !ButtonNamed("Tavern").IsVisibleInTree(), "peer visibility");
+        Check(!ButtonNamed("Squad").IsVisibleInTree() && !ButtonNamed("Tavern").IsVisibleInTree(), "peer visibility");
         LoadScene(1);
-        Check(ButtonNamed("Add").IsVisibleInTree(), "host visibility");
+        Check(ButtonNamed("Squad").IsVisibleInTree(), "host visibility");
         var editor = (LineEdit)_dock.Panel.FindChild("Message", true, false);
         var lines = _dock.Panel.FindChild("Feed", true, false).GetChild(0);
         var pacing = new SpireAdvisor.Multiplayer.BotPacing();
@@ -283,7 +323,26 @@ public partial class Main : Node2D
         input.Text = "   测试   "; Click("Send"); Check(input.Text == "", "send");
         Click("Mic"); Check(_microphone, "mock voice");
         Click("Mic"); Click("Speech"); Check(!_speech, "mock narration"); Click("Speech");
-        LoadScene(0); Click("Add"); Check(_roster.Count == 1, "add buddy");
+        LoadScene(0);
+        Click("Squad");
+        Check(ButtonNamed("Add").IsVisibleInTree(), "host opens squad");
+        Click("ApplySeat");
+        Check(_demoSeats.Count == 1 && _roster.Count == 0, "silent bot not mentionable");
+        var persona = (OptionButton)_dock.Panel.FindChild("Persona", true, false);
+        persona.Select(1); persona.EmitSignal(OptionButton.SignalName.ItemSelected, 1L);
+        Click("ApplySeat");
+        Check(_demoSeats.Count == 1 && _roster.Count == 1, "binding reuses seat");
+        Click("Add");
+        Check(persona.IsItemDisabled(1), "duplicate role blocked");
+        Click("ApplySeat"); Click("Add"); Click("ApplySeat");
+        Check(_demoSeats.Count == 3 && ButtonNamed("Add").Disabled, "three bots");
+        Click("Slot0");
+        persona.Select(0); persona.EmitSignal(OptionButton.SignalName.ItemSelected, 0L);
+        Click("ApplySeat");
+        Check(_demoSeats.Count == 3 && _roster.Count == 0, "unbind keeps seat");
+        Click("RemoveSeat");
+        Check(_demoSeats.Count == 2 && !ButtonNamed("Add").Disabled, "slot reclaimed");
+        Click("Squad");
         Click("Public");
         Click("Quick1");
         for (int i = 0; i < 70; i++) _dock.Add(1, "艾可", "", new string('长', 120));
@@ -317,6 +376,26 @@ public partial class Main : Node2D
         Check(_dock.Target == 2, "tab outside input");
         Click("ChatPartner");
         Check(_dock.Private && _dock.Panel.FindChild("PrivateSettings",true,false) is Control { Visible:true }, "personal editor");
+        picker.Select(1); picker.EmitSignal(OptionButton.SignalName.ItemSelected, 1L);
+        Check(_dock.MainCard == MateDock.DefaultCard && _dock.Partner == "卡恩", "guest chat keeps main");
+        Click("Profile");
+        var note = (LineEdit)_dock.Panel.FindChild("BondNote", true, false);
+        note.Text = "only for Kahn";
+        Click("SaveNote");
+        Click("GoHome");
+        Check(!note.IsVisibleInTree() && note.Text == "", "hide role notes on switch");
+        Click("Profile");
+        var nextNote = (LineEdit)_dock.Panel.FindChild("BondNote", true, false);
+        Check(nextNote != note && nextNote.Text == "", "separate private memories");
+        picker.Select(1); picker.EmitSignal(OptionButton.SignalName.ItemSelected, 1L);
+        Click("Profile");
+        Check(((LineEdit)_dock.Panel.FindChild("BondNote", true, false)).Text == "only for Kahn", "note restored");
+        Click("Pin");
+        Check(_dock.MainName == "卡恩", "explicit pin");
+        picker.Select(0); picker.EmitSignal(OptionButton.SignalName.ItemSelected, 0L);
+        Click("GoHome");
+        Check(_dock.Channel == "kahn" && _dock.MainName == "卡恩", "return to main");
+        Click("PrivatePrefs");
         var token = (LineEdit)_dock.Panel.FindChild("PrivateKey",true,false);
         Check(token.Secret, "masked key");
         _dock.PersonalStatus("https://example.org/v1", "test", true, true);
@@ -334,7 +413,36 @@ public partial class Main : Node2D
         _dock.Show(false);
         await Layout();
         Check(!_dock.IsTyping && _dock.Pill.Visible, "release when collapsed");
+        LoadScene(0);
+        _dock.Show(false);
+        var lobby = _dock.Panel.GetParent().GetNode<PanelContainer>("LobbyBots");
+        Button Quick(string name) => (Button)lobby.FindChild(name, true, false);
+        void Hit(string name) => Quick(name).EmitSignal(Button.SignalName.Pressed);
+        Check(!lobby.Visible, "outside lobby hidden");
+        _dock.SetLobby(true);
+        Check(Quick("LobbyAdd").IsVisibleInTree() && !_dock.Panel.Visible, "host can recruit with chat hidden");
+        Hit("LobbyAdd");
+        await Layout();
+        Check(Quick("LobbyHero4").IsVisibleInTree(), "all classes exposed");
+        Hit("LobbyHero4");
+        Check(_demoSeats.Count == 1 && _demoSeats[0].Hero == "REGENT", "pick with two clicks");
+        Hit("LobbySeat0"); Hit("LobbyHero2");
+        Check(_demoSeats.Count == 1 && _demoSeats[0].Hero == "SILENT", "change in place");
+        Hit("LobbyAdd"); Hit("LobbyHero1");
+        Hit("LobbyAdd"); Hit("LobbyHero3");
+        Check(_demoSeats.Count == 3 && Quick("LobbyAdd").Disabled, "quick roster full");
+        Hit("LobbySeat1"); Hit("LobbyRemove");
+        Check(_demoSeats.Count == 2 && !Quick("LobbyAdd").Disabled, "quick removal");
+        Hit("LobbyAdd"); _dock.SetLobby(true, true); Hit("LobbyHero0");
+        Check(_demoSeats.Count == 2 && Quick("LobbyAdd").Disabled, "host ready locks picks");
+        _dock.SetLobby(false);
+        Check(!lobby.Visible, "guest or game hides controls");
         _dock.Show(true);
+        _dock.PrivateIssue("私聊未配置");
+        Click("PrivateHelp");
+        Check(ButtonNamed("TestPrivate").IsVisibleInTree(), "single-click private setup");
+        _dock.PrivateIssue("");
+        Click("ChatPartner");
         CheckReleaseAssembly();
         GD.Print($"UI_CHECKS_OK {n}");
     }
@@ -382,14 +490,39 @@ public partial class Main : Node2D
                 if (img.SavePng(path + "/scene-" + i + ".png") != Error.Ok) throw new Exception("PNG export failed");
             }
             LoadScene(0);
-            foreach (string view in new[] { "personal", "pet" })
+            foreach (string view in new[] { "personal", "pet", "squad", "lobby", "private" })
             {
                 if (view == "personal")
                 {
                     ((Button)_dock.Panel.FindChild("ChatPartner", true, false)).EmitSignal(Button.SignalName.Pressed);
+                    _dock.PersonalStatus("https://example.com/v1", "demo", true, true);
+                    ((Button)_dock.Panel.FindChild("Profile",true,false)).EmitSignal(Button.SignalName.Pressed);
+                    ((LineEdit)_dock.Panel.FindChild("BondNote",true,false)).Text = "叫我队长，路线尽量稳一点。";
+                }
+                else if (view == "pet") _dock.Show(false);
+                else if (view == "lobby")
+                {
+                    LoadScene(1);
+                    _dock.Show(false);
+                    _dockPos = new Vector2(1100, 162);
+                    _dock.SetLobby(true);
+                    ((Button)_dock.Panel.GetParent().FindChild("LobbyAdd", true, false)).EmitSignal(Button.SignalName.Pressed);
+                }
+                else if (view == "private")
+                {
+                    _dock.SetLobby(false);
+                    _dockPos = new Vector2(837, 140);
+                    LoadScene(0);
+                    _dock.PrivateIssue("私聊未配置 · 点此设置私聊模型");
+                    ((Button)_dock.Panel.FindChild("PrivateHelp", true, false)).EmitSignal(Button.SignalName.Pressed);
                     _dock.PersonalStatus("https://example.com/v1", "demo", false, false);
                 }
-                else _dock.Show(false);
+                else
+                {
+                    LoadScene(1);
+                    ((Button)_dock.Panel.FindChild("Squad", true, false)).EmitSignal(Button.SignalName.Pressed);
+                    ((Button)_dock.Panel.FindChild("Slot0", true, false)).EmitSignal(Button.SignalName.Pressed);
+                }
                 for (int j = 0; j < 7; j++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                 using Image img = GetViewport().GetTexture().GetImage();
                 if (img.SavePng(path + "/" + view + ".png") != Error.Ok) throw new Exception("PNG export failed");

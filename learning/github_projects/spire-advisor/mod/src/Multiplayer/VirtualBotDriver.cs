@@ -645,8 +645,12 @@ public sealed class VirtualBotDriver
             case MerchantRoom when rt.FinishedShopFloor != run.TotalFloor:
             {
                 MerchantInventory inv = rm.MerchantSynchronizer.GetInventoryFor(botPlayer);
-                if (RoomDecisions.Shop(botPlayer, run, inv, rt.ShopCtx, rt.Decision, seat) == null) return true;
-                break;
+                string? wait = RoomDecisions.Shop(botPlayer, run, inv, rt.ShopCtx, rt.Decision, seat);
+                if (wait == null) return true;
+                // A purchase may open a card choice. Wait for completion before
+                // voting, even when a human already has the map open.
+                rt.Waiting = "shop-" + wait;
+                return false;
             }
             case TreasureRoom troom:
             {

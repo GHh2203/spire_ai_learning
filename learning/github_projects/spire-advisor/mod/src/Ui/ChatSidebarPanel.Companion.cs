@@ -19,6 +19,23 @@ public sealed partial class ChatSidebarPanel
 
     private void BindCompanion()
     {
+        _view.NoteRequested += (id, sequence, note) =>
+        {
+            var request = new JsonObject {
+                ["op"] = "spmt_memory", ["id"] = ++_rpcIdCounter, ["card_id"] = id,
+                ["action"] = note == null ? "get" : "save"
+            };
+            if (note != null) request["bond_summary"] = note;
+            _client.PostSpireMateRpc(request, null, reply =>
+            {
+                if (_disposed) return;
+                var record = reply["memory"] as JsonObject;
+                string? summary = reply["ok"]?.GetValue<bool>() == true && record?["card_id"]?.GetValue<string>() == id
+                    ? record["bond_summary"]?.GetValue<string>() : null;
+                _view.ShowNote(id, sequence, summary, note != null);
+            }, _cfg.CompanionPort);
+        };
+        _view.PrivateTestRequested += TestPrivate;
         _view.PrivateStatusRequested += () => { PersonalRequest(null); LoadCards(true); };
         _view.PrivateSaveRequested += (url, model, key) =>
         {
@@ -35,11 +52,8 @@ public sealed partial class ChatSidebarPanel
                 if (_disposed) return;
                 if (reply["card"]?["card_id"]?.GetValue<string>() is not string id)
                 { _view.PrivateHint("导入失败，请检查文件与本机服务"); return; }
-                _cfg.MainCardId = id;
-                _cfg.ShareCompanionName = false;
-                SavePreferences();
-                LoadCards(true);
-                _view.PrivateHint("已导入并选为私聊伙伴");
+                LoadCards(true, id);
+                _view.PrivateHint("已导入 · 可选为主伙伴");
             }, _cfg.CompanionPort);
         };
         _view.ChannelChanged += () =>
@@ -69,6 +83,7 @@ public sealed partial class ChatSidebarPanel
         _view.SetPreferences(_cfg.MainMemoryEnabled, _cfg.ShareCompanionName);
         _view.SetCards(_cfg.MainCardId, new[] { (MateDock.DefaultCard, "艾可") });
         LoadCards(false);
+        PersonalRequest(null);
     }
 
     private int _settingsRequest;
@@ -82,14 +97,17 @@ public sealed partial class ChatSidebarPanel
             if (_disposed || generation != _settingsRequest) return;
             if (reply["companion"] is not JsonObject settings)
             {
-                _view.PrivateHint($"私聊未连接 · 请启动本机服务 {_cfg.CompanionPort}");
+                _view.PrivateIssue($"私聊未连接 · 启动本机服务 {_cfg.CompanionPort} 后点此重试");
+                _view.PrivateHint($"请启动本机服务 {_cfg.CompanionPort}，再重新连接");
                 return;
             }
+            bool ready = settings["llm_enabled"]?.GetValue<bool>() == true;
+            _view.PrivateIssue(ready ? "" : "私聊未配置 · 点此设置私聊模型");
             _view.PersonalStatus(settings["api_base_url"]?.GetValue<string>() ?? "",
                 settings["model"]?.GetValue<string>() ?? "", settings["has_api_key"]?.GetValue<bool>() == true,
                 settings["llm_enabled"]?.GetValue<bool>() == true);
-            if (patch != null && settings["llm_enabled"]?.GetValue<bool>() == true)
-                _view.PrivateHint("已保存私聊设置 · 可返回聊天");
+            if (patch != null)
+                _view.PrivateHint(ready ? "已保存私聊设置 · 可测试私聊" : "已保存地址和模型 · 还需填写私聊密钥");
         }, _cfg.CompanionPort);
     }
 
@@ -100,22 +118,52 @@ public sealed partial class ChatSidebarPanel
         _presenceTimer = 0;
     }
 
-    private void LoadCards(bool notify)
+    private int _cardSequence;
+    private void LoadCards(bool notify, string? open = null)
     {
+        int sequence = ++_cardSequence;
         var request = new JsonObject {
             ["op"] = "spmt_list_cards", ["id"] = ++_rpcIdCounter, ["names_only"] = true,
             ["include_avatar"] = false
         };
         _client.PostSpireMateRpc(request, null, reply =>
         {
-            if (_disposed) return;
+            if (_disposed || sequence != _cardSequence) return;
             if (reply["cards"] is not JsonArray cards)
             {
                 if (notify) AppendSystemNotice("请先启动本机伙伴服务。");
                 return;
             }
             _view.SetCards(_cfg.MainCardId, cards.OfType<JsonObject>().Select(c =>
-                (c["card_id"]?.GetValue<string>() ?? "", c["name"]?.GetValue<string>() ?? "")));
+                (c["card_id"]?.GetValue<string>() ?? "", c["name"]?.GetValue<string>() ?? "")), open);
+        }, _cfg.CompanionPort);
+    }
+
+    private string ChatError(JsonObject reply) => reply["error"]?.GetValue<string>() switch
+    {
+        "companion_not_configured" => "请配置私聊模型，公共 API 不会自动用于私聊。",
+        "unknown_card" => "此角色在本机不存在，请刷新或重新选择角色。",
+        "companion_unavailable" => "模型调用失败，请检查 API 地址、密钥和模型名。",
+        "empty_reply" => "模型返回了空消息，请确认模型支持聊天。",
+        "dialogue_reset" => "会话已更新，请重发。",
+        _ => $"私聊请求失败，请检查本机服务 {_cfg.CompanionPort}。"
+    };
+
+    private void TestPrivate()
+    {
+        _view.PrivateTestResult("正在测试已保存的私聊模型…", true);
+        var req = new JsonObject {
+            ["op"] = "spmt_private_chat", ["id"] = ++_rpcIdCounter,
+            ["game"] = "check-" + Guid.NewGuid().ToString("N"),
+            ["card_id"] = MateDock.DefaultCard, ["memory_enabled"] = false,
+            ["message"] = "你好，请只回复一句简短问候。"
+        };
+        _client.PostSpireMateRpc(req, null, reply =>
+        {
+            if (_disposed) return;
+            bool success = reply["ok"]?.GetValue<bool>() == true && !string.IsNullOrWhiteSpace(reply["text"]?.GetValue<string>());
+            _view.PrivateTestResult(success ? "测试成功 · 私聊模型已回复" : ChatError(reply), false);
+            _view.PrivateIssue(success ? "" : "私聊测试失败 · 点此检查设置");
         }, _cfg.CompanionPort);
     }
 
@@ -144,18 +192,14 @@ public sealed partial class ChatSidebarPanel
             _waiting.Remove(key);
             if (reply["ok"]?.GetValue<bool>() == true && reply["card_id"]?.GetValue<string>() == key)
             {
+                _view.PrivateIssue("");
                 _view.Post(key, -1, reply["name"]?.GetValue<string>() ?? "伙伴", "",
                     reply["text"]?.GetValue<string>() ?? "");
                 return;
             }
-            string tip = reply["error"]?.GetValue<string>() switch
-            {
-                "companion_not_configured" => "点击「聊天伙伴」，填写私聊 API 和模型名后保存。",
-                "unknown_card" => "找不到这位伙伴，请在设置里刷新伙伴。",
-                "companion_unavailable" or "empty_reply" => "聊天模型暂时没有回应。",
-                _ => "私聊服务未连接。请启动本机服务并检查 47813 端口。"
-            };
-            if (_view.Channel == key) _view.RestoreDraft(text);
+            string tip = ChatError(reply);
+            _view.PrivateIssue("私聊未送达 · 点此检查设置");
+            _view.RestorePrivateDraft(key, text);
             _view.Post(key, -1, "私聊提示", "", tip);
         }, _cfg.CompanionPort);
     }
@@ -167,6 +211,9 @@ public sealed partial class ChatSidebarPanel
         if (ReferenceEquals(next, _room)) return;
         _room = next;
         _roomVersion++;
+        _teamSequence++;
+        _teamCards.Clear();
+        _view.SetTeamCards(Array.Empty<(string,string)>(), false);
         _presenceTimer = 0;
         _presence.Clear();
         _staggerQueue.Clear();
@@ -189,7 +236,7 @@ public sealed partial class ChatSidebarPanel
         bool bound = SpmtNetRelay.IsHostOrSolo && VirtualBotRegistry.GetBotsSnapshot()
             .Any(b => b.TavernCardId == _cfg.MainCardId && (int)b.InteractionMode == 3);
         var status = new JsonObject { ["spmt"] = "mate_status_req", ["mode"] = _cfg.HumanTakeoverMode };
-        string name = MatePolicy.VisibleName(_cfg.ShareCompanionName, bound, _view.Partner);
+        string name = MatePolicy.VisibleName(_cfg.ShareCompanionName, bound, _view.MainName);
         if (name != "") status["name"] = name;
         if (SpmtNetRelay.IsHostOrSolo) ReceivePresence(seat, status, true);
         else SpmtNetRelay.SendToHostFromClient(status);

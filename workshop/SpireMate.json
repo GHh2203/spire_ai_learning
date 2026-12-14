@@ -3,7 +3,7 @@
   "name": "SpireMate · 尖塔搭子",
   "author": "GHh2203 · based on SpireAdvisor by YuuLuo",
   "description": "私人聊天、队伍频道和 AI 陪玩。需单独启动 SpireMate 本机服务。请勿与 SpireAdvisor 同时启用。",
-  "version": "0.1.2",
+  "version": "0.2.2",
   "has_pck": false,
   "has_dll": true,
   "dependencies": [],

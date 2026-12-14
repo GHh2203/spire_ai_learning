@@ -1,8 +1,8 @@
 {
   "title": "SpireMate · 尖塔搭子",
-  "description": "SpireMate · 0.1.2 测试版。聊天伙伴与战斗 Bot 分开管理，私聊使用本机设置。F4 收起聊天，点击桌宠重新打开。需要另行启动服务，战斗推理需准备模型。适配游戏 v0.115.0，勿与 SpireAdvisor 同时启用。",
+  "description": "SpireMate · 0.2.2 测试版。聊天伙伴与战斗 Bot 分开管理，私聊使用本机设置。F4 收起聊天，点击桌宠重新打开。需要另行启动服务，战斗推理需准备模型。适配游戏 v0.115.0，勿与 SpireAdvisor 同时启用。",
   "visibility": "private",
-  "changeNote": "0.1.2 · 调整战斗 Bot 轮询、超时与投票重试，增加私聊设置、立绘与桌宠。",
+  "changeNote": "0.2.2 · 修复托管清理悬浮提示时导致文本框失焦的问题。",
   "tags": [],
   "dependencies": [],
   "contentDescriptors": []

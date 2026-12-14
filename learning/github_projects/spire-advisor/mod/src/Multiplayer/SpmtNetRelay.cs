@@ -276,6 +276,7 @@ public static class SpmtNetRelay
                         }
                     }
                     VirtualBotRegistry.ReplaceRoster(synced);
+                    VirtualLobbyInjector.ApplyGuestHeroes(synced);
                 }
                 break;
             }

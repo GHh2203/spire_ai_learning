@@ -110,7 +110,9 @@ public static class Assist
             Viewport? vp = NGame.Instance?.GetViewport();
             if (vp != null)
             {
-                if (releaseFocus && vp.GuiGetFocusOwner() != null)
+                // Auto-play also runs while a player types. Drop stale game-button
+                // focus only, never interrupt an editor or its IME composition.
+                if (releaseFocus && vp.GuiGetFocusOwner() is not (null or LineEdit or TextEdit))
                 {
                     vp.GuiReleaseFocus();
                 }

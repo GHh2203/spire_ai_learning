@@ -1,4 +1,14 @@
-# SpireMate · 尖塔搭子 0.1.2
+# SpireMate · 尖塔搭子 0.2.2 测试版
+
+[0.2.2 游戏实测与托管输入框修复](TEST-0.2.2.md)
+
+[0.2.1 大厅选角、商店修复和私聊测试](TEST-0.2.1.md)
+
+[0.2.0 角色酒馆、陪伴档案和战斗小队使用说明](TEST-0.2.0.md)
+
+[下载 0.2.2 客户端（需要私有仓库访问权限）](https://github.com/GHh2203/spiremate-models/releases/tag/v0.2.2)
+
+下方保留 0.1.2 基线与通用开发说明。
 
 [安装与下载指南](https://github.com/GHh2203/spire_ai_learning/blob/learn/docs/SpireMate.md) · [单人与多人共用权重实验](../windows/COOP_SHARED.md)
 

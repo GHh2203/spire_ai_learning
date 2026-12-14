@@ -386,12 +386,7 @@ public sealed class TeammateHandAndPointerOverlay
             NRun? nrun = NRun.Instance;
             if (nrun != null && GodotObject.IsInstanceValid(nrun))
             {
-                // Check if any NCardPlay node is active in the combat room / global UI
-                List<NCardPlay> activePlays = Assist.FindAll<NCardPlay>(nrun);
-                if (activePlays.Exists(cp => GodotObject.IsInstanceValid(cp) && cp.Card != null))
-                {
-                    return true;
-                }
+                if (CurrentCardPlay(hand) != null) return true;
                 NTargetManager? tm = nrun.GlobalUi?.TargetManager;
                 if (tm != null && GodotObject.IsInstanceValid(tm) && tm.Visible)
                 {
@@ -443,13 +438,21 @@ public sealed class TeammateHandAndPointerOverlay
         return -1;
     }
 
+    // The hand owns the active drag. Walking the entire NRun tree every frame
+    // used to allocate a list and visit every child even when no card was held.
+    private static NCardPlay? CurrentCardPlay(NPlayerHand? hand)
+    {
+        if (!GodotObject.IsInstanceValid(hand)) return null;
+        NCardPlay? play = hand!._currentCardPlay;
+        return GodotObject.IsInstanceValid(play) && play!.IsInsideTree() && play.Card != null ? play : null;
+    }
+
     private bool DetectAndBroadcastLocalCardDrag(RunState run, int localSeat)
     {
         NRun? nrun = NRun.Instance;
         if (nrun == null || !GodotObject.IsInstanceValid(nrun)) return false;
 
-        NCardPlay? activePlay = Assist.FindAll<NCardPlay>(nrun)
-            .FirstOrDefault(cp => GodotObject.IsInstanceValid(cp) && cp.Card != null);
+        NCardPlay? activePlay = CurrentCardPlay(NPlayerHand.Instance);
 
         double nowSec = Time.GetTicksMsec() / 1000.0;
         if (activePlay?.Card == null)

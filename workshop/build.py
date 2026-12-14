@@ -31,7 +31,7 @@ def weight_files():
     return files
 
 
-def build(qa, image, out):
+def build(qa, image, out, client_only=False):
     if out == ROOT or ROOT in out.parents:
         raise ValueError("Place the private workspace outside the source repository")
     metadata = json.loads((HERE / "workshop.json").read_bytes())
@@ -52,7 +52,8 @@ def build(qa, image, out):
     files.update({"SpireMate.json": HERE / "SpireMate.json", "LICENSE.txt": AD / "LICENSE"})
     if (out / "description.txt").exists() or (out / "previews").exists():
         raise ValueError("Remove extra uploader metadata from workspace first")
-    files.update(weight_files())
+    if not client_only:
+        files.update(weight_files())
     for file in dest.rglob("*"):
         if file.is_symlink() or (file.is_file() and file.relative_to(dest).as_posix() not in {*files, "SpireMate.dll"}):
             raise ValueError(f"Unexpected file in Workshop content: {file}")
@@ -76,10 +77,16 @@ def build(qa, image, out):
                         f"-p:Sts2RefsDir={LAB / 'refs'}", f"-p:WorkshopPreview={preview}",
                         f"-p:ArtifactsPath={tmp / 'artifacts'}", "-o", tmp / "bin", "-v:q"], check=True)
         files["SpireMate.dll"] = tmp / "bin/SpireMate.dll"
+        dotnet = LAB / "dotnet/dotnet.exe"
+        subprocess.run([dotnet, "build", HERE / "audit/Audit.csproj", "-o", tmp / "audit",
+                        f"-p:ArtifactsPath={tmp / 'audit-build'}", "-p:NuGetAudit=false", "-v:q"], check=True)
+        subprocess.run([dotnet, tmp / "audit/Audit.dll", files["SpireMate.dll"]], check=True)
         for name, source in files.items():
             (dest / name).parent.mkdir(exist_ok=True, parents=True)
             shutil.copyfile(source, dest / name)
-    shutil.copyfile(HERE / "workshop.json", out / "workshop.json")
+    if client_only:
+        metadata["description"] = "SpireMate · 个人测试版。安装游戏客户端，不含模型。AI 和私聊需要在游戏外启动本机服务。请勿与 SpireAdvisor 同时启用。"
+    (out / "workshop.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf8")
     shutil.copyfile(image, out / "image.png")
     manifest = {k: hashlib.sha256((dest / k).read_bytes()).hexdigest() for k in sorted(files)}
     (out / "checksums.json").write_text(json.dumps(manifest, indent=2), encoding="utf8")
@@ -90,5 +97,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     for key in ("qa", "image", "out"):
         parser.add_argument("--" + key, type=Path, required=True)
+    parser.add_argument("--client-only", action="store_true")
     args = parser.parse_args()
-    build(args.qa.resolve(), args.image.resolve(), args.out.resolve())
+    build(args.qa.resolve(), args.image.resolve(), args.out.resolve(), args.client_only)

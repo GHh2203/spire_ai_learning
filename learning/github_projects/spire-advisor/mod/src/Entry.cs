@@ -27,7 +27,7 @@ namespace SpireAdvisor;
 public static class Entry
 {
 #if WORKSHOP
-    public const string Version = "0.1.0";
+    public const string Version = "0.1.1";
 #else
     public const string Version = "1.8.0";
 #endif

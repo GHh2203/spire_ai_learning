@@ -142,6 +142,7 @@ internal sealed partial class MateDock
         _t.Paint(_privateTab, Private, Lilac);
         _t.Paint(_publicTab, !Private, Jade);
         _picker.Visible = Private;
+        if (!Private) ClosePersonal();
         _channels.Visible = !Private;
         Select(Target);
     }

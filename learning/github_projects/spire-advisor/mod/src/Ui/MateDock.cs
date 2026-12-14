@@ -25,7 +25,7 @@ internal sealed partial class MateDock
     private int _mode = -1;
     private bool _wasAtEnd = true;
     public int Target { get; private set; } = -1;
-    public bool IsTyping => Panel.Visible && _input.HasFocus();
+    public bool IsTyping => Panel.Visible && (Panel.GetViewport().GuiGetFocusOwner() is LineEdit edit && Panel.IsAncestorOf(edit));
     public PanelContainer Panel { get; }
     public Button Pill { get; }
     public event Action<bool>? OpenRequested;
@@ -36,13 +36,17 @@ internal sealed partial class MateDock
     public MateDock(Node layer, float scale)
     {
         _t = new MateTheme(scale);
-        Pill = new Button { Name = "Open", Text = "SpireMate    F4", FocusMode = Control.FocusModeEnum.None };
+        Pill = new Button { Name = "Open", Text = "", TooltipText = "打开聊天 · F4", Flat = true, FocusMode = Control.FocusModeEnum.None };
         _t.FontFor(Pill, 14, true);
-        Pill.Pressed += () => OpenRequested?.Invoke(true);
+        Pill.Pressed += () => { if (!_petMoved) OpenRequested?.Invoke(true); };
         layer.AddChild(Pill);
         // Root buttons live on a canvas, not inside a layout container.
-        Pill.CustomMinimumSize = _t.Size(150, 36);
-        _t.Paint(Pill, true, Jade);
+        Pill.CustomMinimumSize = _t.Size(106, 106);
+        Pill.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
+        Pill.GuiInput += MovePet;
+        _pet = Art(Pill, "snow", 106, 106);
+        _pet.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        if (_pet.Texture == null) Pill.Text = "聊天 · F4";
         Panel = new PanelContainer
         {
             Name = "MateDock",
@@ -57,25 +61,39 @@ internal sealed partial class MateDock
         Panel.MinimumSizeChanged += Panel.ResetSize;
         layer.AddChild(Panel);
         var stack = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        stack.AddThemeConstantOverride("separation", _t.Px(9));
+        stack.AddThemeConstantOverride("separation", _t.Px(7));
         Panel.AddChild(stack);
         var head = _t.Row(stack, 8);
-        _t.Kitten(head, 37);
+        var avatar = Art(head, "snow", 44, 44);
+        avatar.MouseFilter = Control.MouseFilterEnum.Stop;
+        avatar.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
+        avatar.TooltipText = "显示或隐藏立绘";
+        avatar.GuiInput += ev => { if (ev is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) TogglePortrait(); };
         _t.Text(head, "SpireMate", 19, new Color("ffccdf"), true);
         _role = _t.Text(head, "", 12, Mist, false, true);
         var options = new VBoxContainer { Name = "Options", Visible = false };
-        _t.ActionButton(head, "More", "设置", () => options.Visible = !options.Visible, false, 12);
+        _t.ActionButton(head, "More", "设置", () => ToggleOptions(), false, 12);
         _t.ActionButton(head, "Collapse", "收起   F4", () => OpenRequested?.Invoke(false), false, 12);
         head.MouseFilter = Control.MouseFilterEnum.Stop;
         head.MouseDefaultCursorShape = Control.CursorShape.Drag;
         head.GuiInput += Drag;
+        var actionsRow = _t.Row(stack);
+        var chat = _t.ActionButton(actionsRow, "ChatPartner", "＋ 聊天伙伴", TogglePersonal, true);
+        _t.Paint(chat, true, Lilac);
+        chat.TooltipText = "选角色、导入角色卡或配置私聊，不占战斗席位";
+        _host = _t.Row(actionsRow, 5);
+        _host.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _battle = _t.ActionButton(_host, "Add", "＋ 战斗 Bot", () => AddRequested?.Invoke(), true);
+        _battle.TooltipText = "房主在开局前添加，占 1 个队伍席位";
+        _t.Paint(_battle, true, Jade);
+        _options = options;
+        BuildPersonal(stack);
         stack.AddChild(options);
         var link = _t.Row(options);
         _status = _t.Text(link, "", 12, Mist, true, true);
         _status.MouseFilter = Control.MouseFilterEnum.Pass;
-        _host = _t.Row(link, 5);
-        _t.ActionButton(_host, "Add", "+  队友", () => AddRequested?.Invoke(), false, 12);
-        _t.ActionButton(_host, "Tavern", "角色工坊", () => TavernRequested?.Invoke(), false, 12);
+        _teamSettings = _t.ActionButton(link, "Tavern", "队伍与公共 API", () => TavernRequested?.Invoke(), false, 12);
+        _t.ActionButton(link, "Portrait", "立绘", TogglePortrait, false, 12);
         _t.Rule(options);
         var modes = _t.Row(options);
         _t.Text(modes, "托管", 13, Mist, true);
@@ -130,6 +148,7 @@ internal sealed partial class MateDock
             Name = "Message",
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             CustomMinimumSize = _t.Size(0, 38),
+            KeepEditingOnTextSubmit = true,
             MaxLength = 500,
             ClearButtonEnabled = true
         };
@@ -139,6 +158,21 @@ internal sealed partial class MateDock
         _input.AddThemeColorOverride("font_color", Paper);
         _t.FontFor(_input, 14);
         _input.TextSubmitted += _ => Submit();
+        _input.FocusEntered += () => _editing = true;
+        _input.FocusExited += () =>
+        {
+            if (!_editing || !Panel.Visible || Input.IsMouseButtonPressed(MouseButton.Left)
+                || Input.IsKeyPressed(Key.Escape)) { _editing = false; return; }
+            // Restore a dropped keyboard focus, but never steal it from another editor or dialog.
+            Callable.From(() =>
+            {
+                if (!_editing || !GodotObject.IsInstanceValid(_input) || !_input.IsVisibleInTree()) return;
+                var owner = _input.GetViewport().GuiGetFocusOwner();
+                if (owner == null && !Input.IsMouseButtonPressed(MouseButton.Left) && _input.GetWindow().HasFocus())
+                    _input.GrabFocus();
+                else if (owner != _input) _editing = false;
+            }).CallDeferred();
+        };
         _input.GuiInput += e =>
         {
             if (e is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Tab })
@@ -169,7 +203,13 @@ internal sealed partial class MateDock
     public void Show(bool open)
     {
         Panel.Visible = open; Pill.Visible = !open;
-        if (!open && _input.HasFocus()) _input.ReleaseFocus();
+        if (!open)
+        {
+            _editing = false;
+            if (_input.HasFocus()) _input.ReleaseFocus();
+            ClosePersonal();
+        }
+        _portrait.Visible = open && _showPortrait;
         _dragging = false;
     }
     public void SetMode(int mode)
@@ -184,6 +224,7 @@ internal sealed partial class MateDock
         string caption = host ? (solo ? "单人" : "房主") : "队员";
         if (_role.Text == caption) return;
         _host.Visible = host;
+        _teamSettings.Visible = host;
         _role.Text = caption;
     }
     public void SetLink(MateLink link)
@@ -249,9 +290,10 @@ internal sealed partial class MateDock
     private void Submit()
     {
         string text = _input.Text.Trim();
+        if (text.Length == 0) return;
         _input.Text = "";
-        _input.ReleaseFocus();
-        if (text.Length > 0) SendRequested?.Invoke(text);
+        SendRequested?.Invoke(text);
+        if (_input.IsVisibleInTree()) _input.GrabFocus();
     }
 
     public void Notice(string text)
@@ -263,7 +305,7 @@ internal sealed partial class MateDock
     {
         var row = _t.Row(_messages, 9);
         Color tint = seat < 0 ? Lilac : Seat(seat);
-        if (seat < 0) _t.Kitten(row, 34);
+        if (seat < 0) Art(row, "snow", 36, 36);
         else
         {
             var badge = new PanelContainer { CustomMinimumSize = _t.Size(32, 32), SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
@@ -349,6 +391,8 @@ internal sealed partial class MateDock
         }
         if (demoPosition.HasValue) pos = demoPosition.Value;
         if (Panel.Visible && _custom.HasValue) pos = _custom.Value;
+        if (!Panel.Visible && _petPosition.HasValue) pos = _petPosition.Value;
         c.Position = pos.Clamp(new Vector2(6, 6), (corner - size).Max(new Vector2(6, 6))).Round();
+        PlacePortrait(c, size, viewport, hud, fit);
     }
 }

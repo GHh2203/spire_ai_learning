@@ -44,7 +44,7 @@ namespace SpireAdvisor.Multiplayer;
 ///
 /// Features:
 /// - Independent per-seat RL state encoding (`FrameSource.EncodeForSeat`) & `AdvisorClient.PostSeat` inference;
-/// - Reuses vanilla `Config.AutoplayDelay*` sliders (`650ms` card play, `800ms` end turn, `1500ms` map/macro);
+/// - Uses a shorter, bounded pace for virtual seats, separate from player autoplay;
 /// - Publishes live pre-play colored Bezier aiming pointers (`LiveAimPointer`) during the pre-play window so all
 ///   teammates see which card the Bot is holding and which enemy/ally it is aiming at before the card lands;
 /// - Respects `TeamPriorityMode.RespectHumanFirst` (waits for human map/shared-event votes and treasure relic picks);
@@ -82,7 +82,11 @@ public sealed class VirtualBotDriver
         public JsonObject? LastReply;
         public double ReadyToActAtMs;
         public bool AimPublished;
-        public int VotedMapGen = -1;
+        public int VotedMapGen = -1, VoteFloor = -1, FrameGeneration = -1;
+        public double VoteRetryAt, EventRetryAt, RequestAt, NextWarning, NextActionAt;
+        public string Waiting = "initial";
+        public DecisionKind? PendingKind;
+        public readonly BotPacing Timing = new();
         public int VotedEventRoomFloor = -1;
         public uint VotedEventPage = uint.MaxValue;
         public int OpenedChestFloor = -1;
@@ -114,6 +118,9 @@ public sealed class VirtualBotDriver
         new BotSeatRuntime(),
     };
     private double _nextPollMs;
+    private int _firstBot;
+    private long _nextRequest;
+    private double _lastProgress, _nextTrace;
     private int _lastSavedFloor = -1;
     private RunState? _activeRun;
 
@@ -239,6 +246,8 @@ public sealed class VirtualBotDriver
         if (run.TotalFloor != _lastSavedFloor)
         {
             _lastSavedFloor = run.TotalFloor;
+            _lastProgress = _clock.Elapsed.TotalMilliseconds;
+            Log.Info($"Bots floor={run.TotalFloor} room={run.CurrentRoom?.GetType().Name} players={run.Players.Count} connected={_client.Connected}");
             CompanionSaveStore.SaveForActiveRun(run);
             SpmtNetRelay.BroadcastBotRosterFromHost();
         }
@@ -259,18 +268,39 @@ public sealed class VirtualBotDriver
 
         double nowMs = _clock.Elapsed.TotalMilliseconds;
         if (nowMs < _nextPollMs) return;
-        _nextPollMs = nowMs + 85.0;
+        _nextPollMs = nowMs + 65.0;
+        if (nowMs - _lastProgress > 9000 && nowMs >= _nextTrace && VirtualBotRegistry.Count > 0)
+        {
+            _nextTrace = nowMs + 15000;
+            Log.Info($"Bots waiting floor={run.TotalFloor} room={run.CurrentRoom?.GetType().Name} changing={rm.IsChangingRooms} paused={rm.IsPaused} combat={CombatManager.Instance.IsInProgress} pending={s_pendingChoices.Count} connected={_client.Connected}");
+            for (int i = 1; i < Math.Min(4, run.Players.Count); ++i)
+            {
+                var state = _seats[i];
+                Log.Info($"Bot {i} waiting={state.Waiting} pending={state.PendingKind} step={state.StepId} reply={state.LastReply != null} vote={state.VotedMapGen} floor={state.VoteFloor} rewardsDismissed={state.DismissedTerminalRewardSetId}");
+            }
+        }
 
         if (rm.IsChangingRooms || rm.IsPaused) return;
         RunContext? ctx = _scanner.EnsureRunContext();
         if (ctx == null) return;
         WinHistory.Fill(run, _scanner.Counters);
 
-        for (int s = 1; s < run.Players.Count && s < 4; s++)
+        int count = Math.Min(3, run.Players.Count - 1);
+        int start = _firstBot++ % count;
+        for (int i = 0; i < count; i++)
         {
+            if (rm.IsChangingRooms || rm.HasRunEnded) break;
+            int s = 1 + (start + i) % count;
             Player botPlayer = run.Players[s];
             if (!VirtualBotRegistry.IsVirtualBotNetId(botPlayer.NetId)) continue;
-            StepSingleVirtualSeat(rm, run, ctx, botPlayer, s, nowMs);
+            try { StepSingleVirtualSeat(rm, run, ctx, botPlayer, s, nowMs); }
+            catch (Exception ex)
+            {
+                var state = _seats[s];
+                if (nowMs < state.NextWarning) continue;
+                state.NextWarning = nowMs + 5000;
+                Log.Warn($"Bot {s} failed floor={run.TotalFloor} kind={state.Decision.Kind}: {ex}");
+            }
         }
     }
 
@@ -281,23 +311,28 @@ public sealed class VirtualBotDriver
         // 1. Handle immediate remote choice waits (card reward pick / combat card select prompt)
         if (s_pendingChoices.TryGetValue(botPlayer.NetId, out PendingRemoteChoice? choice))
         {
+            rt.Waiting = "choice";
             s_pendingChoices.Remove(botPlayer.NetId);
             ResolveRemoteChoice(botPlayer, choice);
             return;
         }
 
+        if (nowMs < rt.NextActionAt) return;
         // Wait until engine action queue is quiescent before enumerating next seat decision
         if (rm.ActionExecutor.IsRunning || rm.ActionExecutor.CurrentlyRunningAction != null || !rm.ActionQueueSet.IsEmpty)
         {
+            rt.Waiting = "action-queue";
             return;
         }
 
+        rt.Waiting = "room";
         if (!TryBuildSeatDecision(rm, run, botPlayer, seat, rt, out bool shouldWaitHumanFirst))
         {
             return;
         }
         if (shouldWaitHumanFirst)
         {
+            rt.Waiting = "human";
             return;
         }
 
@@ -310,14 +345,19 @@ public sealed class VirtualBotDriver
         d.Seal(allowAbandon: false);
         if (d.Actions.Count == 0) return;
 
+        // A human map vote is already the final decision in follow mode.
+        if (d.Kind == DecisionKind.Map && _cfg.TeamPriorityMode == (int)TeamPriorityMode.RespectHumanFirst
+            && _cfg.HumanTakeoverMode != (int)HumanTakeoverMode.FullAuto
+            && AnyHumanVotedMap(run, rm.MapSelectionSynchronizer, out var human) && human.HasValue)
+        {
+            int follow = d.Actions.FindIndex(a => a.Verb == Verb.Travel && a.Source.MapPoint.coord == human.Value);
+            if (follow >= 0) { ExecuteBotAction(rm, run, botPlayer, seat, rt, d, follow); return; }
+        }
+
         // Auto single / Auto gold fast-path
         if (d.Actions.Count == 1)
         {
-            if (nowMs >= rt.ReadyToActAtMs)
-            {
-                rt.ReadyToActAtMs = nowMs + Math.Max(250, _cfg.AutoplayDelayAutoProceedMs);
-                ExecuteBotAction(rm, run, botPlayer, seat, rt, d, 0);
-            }
+            ExecuteBotAction(rm, run, botPlayer, seat, rt, d, 0);
             return;
         }
         for (int i = 0; i < d.Actions.Count; i++)
@@ -329,16 +369,34 @@ public sealed class VirtualBotDriver
             }
         }
 
+        rt.Waiting = "inference";
+        // Wait for an in-flight result before encoding again. Validate it against
+        // the current frame below before actually applying anything.
+        if (rt.PendingKind == d.Kind && rt.LastReply == null && _client.Connected
+            && rt.FrameGeneration == _client.ConnectGeneration && !rt.Timing.Expired(nowMs, rt.RequestAt))
+            return;
         // Encode seat perspective OBS frame & request RL inference if state changed
         byte[] frameBytes = _frames.EncodeForSeat(d, seat, run.Players.Count, _scanner.Episode, rt.StepId + 1, 0);
         ulong hash = FrameSource.ContentHash(frameBytes);
-        if (hash != rt.LastFrameHash)
+        int generation = _client.Connected ? _client.ConnectGeneration : -1;
+        if (rt.PendingKind == d.Kind && rt.FrameGeneration == generation && rt.Timing.Starved(nowMs))
+        {
+            // Never apply a stale reply to a different action list.
+            int safe = PickActionIndex(d, null, false);
+            ClearBotAimPointer(seat);
+            ExecuteBotAction(rm, run, botPlayer, seat, rt, d, safe);
+            return;
+        }
+        if (hash != rt.LastFrameHash || rt.PendingKind != d.Kind || rt.FrameGeneration != generation)
         {
             rt.LastFrameHash = hash;
             rt.StepId++;
             rt.LastReply = null;
             rt.AimPublished = false;
-            rt.ReadyToActAtMs = nowMs + DelayForDecisionMs(d.Kind, Verb.PlayCard);
+            rt.FrameGeneration = generation;
+            rt.RequestAt = nowMs;
+            rt.ReadyToActAtMs = rt.Timing.Begin(nowMs, rt.PendingKind == d.Kind, DelayForDecisionMs(d.Kind, Verb.PlayCard));
+            rt.PendingKind = d.Kind;
 
             rt.Labels.Clear();
             JsonArray lblArr = new JsonArray();
@@ -351,7 +409,7 @@ public sealed class VirtualBotDriver
 
             if (_client.Connected)
             {
-                long ser = ++rt.ReqSerial;
+                long ser = rt.ReqSerial = ++_nextRequest;
                 JsonObject hdr = new JsonObject
                 {
                     ["op"] = "infer",
@@ -372,7 +430,13 @@ public sealed class VirtualBotDriver
         }
 
         // Pick top action from RL reply (or safe heuristic fallback if Python server isn't connected yet)
-        int chosenIdx = PickActionIndex(d, rt.LastReply, _client.Connected);
+        bool waiting = _client.Connected && rt.LastReply == null && !rt.Timing.Expired(nowMs, rt.RequestAt);
+        int chosenIdx = PickActionIndex(d, rt.LastReply, waiting);
+        if (!waiting && _client.Connected && (rt.LastReply?["ok"]?.GetValue<bool>() != true) && nowMs >= rt.NextWarning)
+        {
+            rt.NextWarning = nowMs + 5000;
+            Log.Warn($"Bot {seat} {d.Kind} missing or failed reply, using legal fallback at floor={run.TotalFloor}");
+        }
         if (chosenIdx < 0 || chosenIdx >= d.Actions.Count) return;
 
         LegalAction chosen = d.Actions[chosenIdx];
@@ -397,18 +461,17 @@ public sealed class VirtualBotDriver
         ClearBotAimPointer(seat);
         rt.PrevAction = chosenIdx;
         rt.PrevStepId = rt.StepId;
-        rt.ReadyToActAtMs = nowMs + DelayForDecisionMs(d.Kind, chosen.Verb);
+
         MaybeEmitMode2TacticalSignal(run, seat, botSlot, rt, chosenIdx);
         ExecuteBotAction(rm, run, botPlayer, seat, rt, d, chosenIdx);
     }
 
     private int DelayForDecisionMs(DecisionKind kind, Verb verb) => kind switch
     {
-        DecisionKind.Combat => verb == Verb.EndTurn
-            ? Math.Max(250, _cfg.AutoplayDelayCombatEndTurnMs)
-            : Math.Max(250, _cfg.AutoplayDelayCombatCardMs),
-        DecisionKind.Map => Math.Max(350, _cfg.AutoplayDelayMapMs),
-        _ => Math.Max(350, _cfg.AutoplayDelayMacroMs),
+        DecisionKind.Combat => Math.Clamp((verb == Verb.EndTurn
+            ? _cfg.AutoplayDelayCombatEndTurnMs : _cfg.AutoplayDelayCombatCardMs) / 5, 65, 240),
+        DecisionKind.Map => Math.Clamp(_cfg.AutoplayDelayMapMs / 5, 100, 350),
+        _ => Math.Clamp(_cfg.AutoplayDelayMacroMs / 5, 100, 350),
     };
 
     private static int PickActionIndex(Decision d, JsonObject? reply, bool clientConnected)
@@ -535,6 +598,7 @@ public sealed class VirtualBotDriver
             NotReady why = CombatDecision.Enumerate(
                 cm, rm, run, seat, rt.CombatCtx,
                 rt.Decision.Reset(DecisionKind.Combat, null, actingSeat: seat, context: rt.CombatCtx));
+            if (why != NotReady.Ready) rt.Waiting = why.ToString();
             return why == NotReady.Ready;
         }
 
@@ -621,7 +685,7 @@ public sealed class VirtualBotDriver
                 if (ev.IsShared)
                 {
                     if (rm.EventSynchronizer.GetPlayerVote(botPlayer).HasValue
-                        || (rt.VotedEventRoomFloor == run.TotalFloor && rt.VotedEventPage == rm.EventSynchronizer._pageIndex))
+                        || (rt.VotedEventRoomFloor == run.TotalFloor && rt.VotedEventPage == rm.EventSynchronizer._pageIndex && _clock.Elapsed.TotalMilliseconds < rt.EventRetryAt))
                     {
                         return false;
                     }
@@ -640,7 +704,9 @@ public sealed class VirtualBotDriver
         MapSelectionSynchronizer mapSync = rm.MapSelectionSynchronizer;
         MapVote? existingBotVote = mapSync.GetVote(botPlayer);
         bool botAlreadyVoted = existingBotVote.HasValue && existingBotVote.Value.mapGenerationCount == mapSync.MapGenerationCount;
-        if (!botAlreadyVoted && rt.VotedMapGen != mapSync.MapGenerationCount && Hook.ShouldProceedToNextMapPoint(run))
+        if (!botAlreadyVoted && BotPacing.CanVote(rt.VotedMapGen, rt.VoteFloor, rt.VoteRetryAt,
+                mapSync.MapGenerationCount, run.TotalFloor, _clock.Elapsed.TotalMilliseconds)
+            && Hook.ShouldProceedToNextMapPoint(run))
         {
             bool humanVoted = AnyHumanVotedMap(run, mapSync, out _);
             NMapScreen? mapScreen = NMapScreen.Instance;
@@ -708,6 +774,12 @@ public sealed class VirtualBotDriver
 
     private void ExecuteBotAction(RunManager rm, RunState run, Player botPlayer, int seat, BotSeatRuntime rt, Decision d, int actionIndex)
     {
+        _lastProgress = _clock.Elapsed.TotalMilliseconds;
+        rt.Waiting = "action-sent";
+        rt.NextActionAt = _lastProgress + (d.Kind == DecisionKind.Combat ? 95 : 160);
+        rt.PendingKind = null;
+        rt.LastReply = null;
+        rt.ReqSerial = -1;
         LegalAction a = d.Actions[actionIndex];
         ulong botId = botPlayer.NetId;
         RunLocation loc = rm.RunLocationTargetedBuffer.CurrentLocation;
@@ -770,6 +842,9 @@ public sealed class VirtualBotDriver
                         targetCoord = humanCoord.Value;
                     }
                     rt.VotedMapGen = sync.MapGenerationCount;
+                    rt.VoteFloor = run.TotalFloor;
+                    rt.VoteRetryAt = _clock.Elapsed.TotalMilliseconds + 1800;
+                    Log.Info($"Bot {seat} map vote floor={run.TotalFloor} gen={rt.VotedMapGen}");
                     MapLocation source = new MapLocation(run.CurrentMapCoord, run.CurrentActIndex);
                     MapVote vote = default;
                     vote.coord = targetCoord;
@@ -901,6 +976,7 @@ public sealed class VirtualBotDriver
                         }
                         rt.VotedEventRoomFloor = run.TotalFloor;
                         rt.VotedEventPage = rm.EventSynchronizer._pageIndex;
+                        rt.EventRetryAt = _clock.Elapsed.TotalMilliseconds + 1800;
                         VotedForSharedEventOptionMessage vmsg = default;
                         vmsg.optionIndex = (uint)optIdx;
                         vmsg.pageIndex = rm.EventSynchronizer._pageIndex;

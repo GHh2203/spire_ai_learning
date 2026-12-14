@@ -240,6 +240,14 @@ public partial class Main : Node2D
         Check(ButtonNamed("Add").IsVisibleInTree(), "host visibility");
         var editor = (LineEdit)_dock.Panel.FindChild("Message", true, false);
         var lines = _dock.Panel.FindChild("Feed", true, false).GetChild(0);
+        var pacing = new SpireAdvisor.Multiplayer.BotPacing();
+        Check(pacing.Begin(0, false, 130) == 130 && pacing.Begin(90, true, 130) == 130, "stable deadline");
+        Check(!pacing.Expired(1399, 0) && pacing.Expired(1400, 0) && pacing.Starved(2400), "bounded wait");
+        Check(!SpireAdvisor.Multiplayer.BotPacing.CanVote(7,1,1800,7,1,1000) &&
+            SpireAdvisor.Multiplayer.BotPacing.CanVote(7,1,1800,7,2,1000) &&
+            SpireAdvisor.Multiplayer.BotPacing.CanVote(7,1,1800,7,1,1801), "map vote dedup, floor and retry");
+        Check(((TextureRect)_dock.Pill.GetChild(0)).Texture != null, "pet art embedded");
+        Check(((TextureRect)_dock.Panel.GetParent().FindChild("portrait", true, false)).Texture != null, "portrait embedded");
         int publicCount = lines.GetChildCount();
         editor.Text = "public draft";
         Click("Private");
@@ -307,6 +315,26 @@ public partial class Main : Node2D
         input.ReleaseFocus();
         _UnhandledKeyInput(new InputEventKey { Keycode = Key.Tab, Pressed = true });
         Check(_dock.Target == 2, "tab outside input");
+        Click("ChatPartner");
+        Check(_dock.Private && _dock.Panel.FindChild("PrivateSettings",true,false) is Control { Visible:true }, "personal editor");
+        var token = (LineEdit)_dock.Panel.FindChild("PrivateKey",true,false);
+        Check(token.Secret, "masked key");
+        _dock.PersonalStatus("https://example.org/v1", "test", true, true);
+        string? sent = null;
+        _dock.PrivateSaveRequested += (_, _, key) => sent = key;
+        ((LineEdit)_dock.Panel.FindChild("PrivateUrl",true,false)).Text = "https://example.com/v1";
+        Click("SavePrivate");
+        Check(sent == "", "do not forward saved key to a different provider");
+        Click("ChatPartner");
+        input.GrabFocus();
+        input.Text = "继续输入";
+        input.EmitSignal(LineEdit.SignalName.TextSubmitted, input.Text);
+        await Layout();
+        Check(input.HasFocus() && input.Text == "", "typing after submit");
+        _dock.Show(false);
+        await Layout();
+        Check(!_dock.IsTyping && _dock.Pill.Visible, "release when collapsed");
+        _dock.Show(true);
         CheckReleaseAssembly();
         GD.Print($"UI_CHECKS_OK {n}");
     }
@@ -352,6 +380,19 @@ public partial class Main : Node2D
                 GD.Print($"scene={i} hud={_hud.Bounds} dock={_dock.Panel.GetGlobalRect()} feed={feed.Size}");
                 using Image img = GetViewport().GetTexture().GetImage();
                 if (img.SavePng(path + "/scene-" + i + ".png") != Error.Ok) throw new Exception("PNG export failed");
+            }
+            LoadScene(0);
+            foreach (string view in new[] { "personal", "pet" })
+            {
+                if (view == "personal")
+                {
+                    ((Button)_dock.Panel.FindChild("ChatPartner", true, false)).EmitSignal(Button.SignalName.Pressed);
+                    _dock.PersonalStatus("https://example.com/v1", "demo", false, false);
+                }
+                else _dock.Show(false);
+                for (int j = 0; j < 7; j++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                using Image img = GetViewport().GetTexture().GetImage();
+                if (img.SavePng(path + "/" + view + ".png") != Error.Ok) throw new Exception("PNG export failed");
             }
             GD.Print("CAPTURES_OK");
             GetTree().Quit();

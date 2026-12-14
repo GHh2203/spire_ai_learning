@@ -58,6 +58,8 @@ def check(lab, godot):
         if proc.returncode or "LOOP_PUBLIC_OK" not in log or log.count("PATCH_INSTALL_OK ") != 10 or "ERROR:" in log:
             print(log[:3600])
             raise SystemExit("Release Godot loop failed")
+        if "LOOP_SETTINGS_OK" not in log or "LOOP_THREE_BOTS_OK" not in log or chat.config.model != "qa-local-private":
+            raise SystemExit("private configuration or virtual roster failed")
         if len(seen) != 1 or "QA_PRIVATE" not in seen[0]:
             raise SystemExit("private message leakage or delivery failure")
         if len(prompts) != 1 or "QA_PUBLIC" not in prompts[0] or "QA_PRIVATE" in prompts[0] or "QA_REPLY" in prompts[0]:

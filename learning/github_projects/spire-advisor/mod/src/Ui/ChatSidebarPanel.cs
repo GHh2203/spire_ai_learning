@@ -243,6 +243,7 @@ public sealed partial class ChatSidebarPanel : IDisposable
 
         _view.SetPublicAvailable(run != null ? run.Players.Count > 1 :
             VirtualLobbyInjector.CurrentLobby?.Players.Count > 1 || roster.Count > 0);
+        _view.BattleAvailability(VirtualLobbyInjector.CanAddBot(), run != null && RunManager.Instance?.HasRunEnded == false, targets.Count);
         string sig = string.Join(",", targets.Select(t => $"{t.Seat}:{t.Label}"));
         if (!force && sig == _targetBarSig) return;
         _targetBarSig = sig;
@@ -373,7 +374,7 @@ public sealed partial class ChatSidebarPanel : IDisposable
         {
             if (triggerKind != "user_chat")
             {
-                AppendSystemNotice("当前还没有添加 AI 队友，点击上方「+ 队友」即可召唤搭子互动！");
+                AppendSystemNotice("尚无战斗 Bot。开局前房主可添加，私聊请选择「聊天伙伴」。");
             }
             return;
         }

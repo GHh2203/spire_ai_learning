@@ -178,12 +178,14 @@ public static class VirtualLobbyInjector
     private static bool NetHostDisconnectClientPrefix(ulong peerId) =>
         !VirtualBotRegistry.IsVirtualBotNetId(peerId);
 
+    private static bool _upgradingSolo;
+
     private static void OnCharSelectHostReadyPostfix(NCharacterSelectScreen __instance)
     {
         ActiveCharSelectScreen = __instance;
         ActiveLobby = __instance.Lobby;
-        // Re-inject any configured virtual bots if room has space
-        SyncBotsIntoActiveLobby();
+        // The solo-upgrade caller syncs the roster once after initialization.
+        if (!_upgradingSolo && VirtualBotRegistry.Count > 0) SyncBotsIntoActiveLobby();
     }
 
     private static void OnCharSelectSinglePostfix(NCharacterSelectScreen __instance)
@@ -248,7 +250,9 @@ public static class VirtualLobbyInjector
                 }
                 if (!err.HasValue)
                 {
-                    ActiveCharSelectScreen.InitializeMultiplayerAsHost(localHost, 4);
+                    _upgradingSolo = true;
+                    try { ActiveCharSelectScreen.InitializeMultiplayerAsHost(localHost, 4); }
+                    finally { _upgradingSolo = false; }
                     ActiveLobby = ActiveCharSelectScreen.Lobby;
                     Log.Info("SpireMate upgraded character select screen to local multiplayer Host lobby for AI teammates");
                     return ActiveLobby != null;

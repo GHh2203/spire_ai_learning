@@ -19,6 +19,29 @@ public sealed partial class ChatSidebarPanel
 
     private void BindCompanion()
     {
+        _view.PrivateStatusRequested += () => { PersonalRequest(null); LoadCards(true); };
+        _view.PrivateSaveRequested += (url, model, key) =>
+        {
+            var settings = new JsonObject { ["api_base_url"] = url, ["model"] = model };
+            if (key != null) settings["api_key"] = key;
+            PersonalRequest(settings);
+        };
+        _view.ImportRequested += path =>
+        {
+            if (string.IsNullOrWhiteSpace(path)) { _view.PrivateHint("请输入角色卡文件路径"); return; }
+            _client.PostSpireMateRpc(new JsonObject { ["op"] = "spmt_import_card", ["id"] = ++_rpcIdCounter,
+                ["path"] = path }, null, reply =>
+            {
+                if (_disposed) return;
+                if (reply["card"]?["card_id"]?.GetValue<string>() is not string id)
+                { _view.PrivateHint("导入失败，请检查文件与本机服务"); return; }
+                _cfg.MainCardId = id;
+                _cfg.ShareCompanionName = false;
+                SavePreferences();
+                LoadCards(true);
+                _view.PrivateHint("已导入并选为私聊伙伴");
+            }, _cfg.CompanionPort);
+        };
         _view.ChannelChanged += () =>
         {
             _channelVersion++;
@@ -46,6 +69,28 @@ public sealed partial class ChatSidebarPanel
         _view.SetPreferences(_cfg.MainMemoryEnabled, _cfg.ShareCompanionName);
         _view.SetCards(_cfg.MainCardId, new[] { (MateDock.DefaultCard, "艾可") });
         LoadCards(false);
+    }
+
+    private int _settingsRequest;
+    private void PersonalRequest(JsonObject? patch)
+    {
+        int generation = ++_settingsRequest;
+        var request = new JsonObject { ["op"] = patch == null ? "spmt_status" : "spmt_config",
+            ["id"] = ++_rpcIdCounter, ["companion"] = patch };
+        _client.PostSpireMateRpc(request, null, reply =>
+        {
+            if (_disposed || generation != _settingsRequest) return;
+            if (reply["companion"] is not JsonObject settings)
+            {
+                _view.PrivateHint($"私聊未连接 · 请启动本机服务 {_cfg.CompanionPort}");
+                return;
+            }
+            _view.PersonalStatus(settings["api_base_url"]?.GetValue<string>() ?? "",
+                settings["model"]?.GetValue<string>() ?? "", settings["has_api_key"]?.GetValue<bool>() == true,
+                settings["llm_enabled"]?.GetValue<bool>() == true);
+            if (patch != null && settings["llm_enabled"]?.GetValue<bool>() == true)
+                _view.PrivateHint("已保存私聊设置 · 可返回聊天");
+        }, _cfg.CompanionPort);
     }
 
     private void SavePreferences()
@@ -105,11 +150,12 @@ public sealed partial class ChatSidebarPanel
             }
             string tip = reply["error"]?.GetValue<string>() switch
             {
-                "companion_not_configured" => "请先在本机伙伴服务中配置聊天模型。",
+                "companion_not_configured" => "点击「聊天伙伴」，填写私聊 API 和模型名后保存。",
                 "unknown_card" => "找不到这位伙伴，请在设置里刷新伙伴。",
                 "companion_unavailable" or "empty_reply" => "聊天模型暂时没有回应。",
-                _ => "本机伙伴服务未就绪，请检查连接。"
+                _ => "私聊服务未连接。请启动本机服务并检查 47813 端口。"
             };
+            if (_view.Channel == key) _view.RestoreDraft(text);
             _view.Post(key, -1, "私聊提示", "", tip);
         }, _cfg.CompanionPort);
     }

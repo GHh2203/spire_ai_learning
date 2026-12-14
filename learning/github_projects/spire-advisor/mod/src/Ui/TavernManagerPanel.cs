@@ -155,7 +155,7 @@ public sealed class TavernManagerPanel
         addRow.AddThemeConstantOverride("separation", (int)(8 * scale));
         s1v.AddChild(addRow);
 
-        addRow.AddChild(MakeButton("➕ 添加 1 名虚拟 AI 队友", () =>
+        addRow.AddChild(MakeButton("＋ 战斗 Bot（占 1 席）", () =>
         {
             if (!VirtualLobbyInjector.CanAddBot())
             {
@@ -212,7 +212,7 @@ public sealed class TavernManagerPanel
         // =========================================================================
         // SECTION 3: Optional LLM & Voice API Settings
         // =========================================================================
-        PanelContainer sec3 = MakeSectionCard(body, "三、可选 LLM API 设置（不填 Key 也可完整使用多人 RL 辅助、虚拟队友与本地战术信号）");
+        PanelContainer sec3 = MakeSectionCard(body, "公共频道 API · 私聊请在「聊天伙伴」中设置");
         VBoxContainer s3v = (VBoxContainer)sec3.GetChild(0);
 
         _apiBaseEdit = MakeLineEdit("https://api.deepseek.com/v1", 310);
@@ -342,7 +342,7 @@ public sealed class TavernManagerPanel
         IReadOnlyList<VirtualBotSlot> bots = VirtualBotRegistry.GetBotsSnapshot();
         if (bots.Count == 0)
         {
-            _botRowsBox.AddChild(MakeLabel("当前暂未添加虚拟 AI 队友。点击上方「➕ 添加 1 名虚拟 AI 队友」即可组队爬塔！", 12, Hud.Muted, bold: false));
+            _botRowsBox.AddChild(MakeLabel("当前暂未添加虚拟 AI 队友。点击上方「＋ 战斗 Bot（占 1 席）」即可组队爬塔！", 12, Hud.Muted, bold: false));
             return;
         }
         if (_bindingTargetBotId == 0 && bots.Count > 0)

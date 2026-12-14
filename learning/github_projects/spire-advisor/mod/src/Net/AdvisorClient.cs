@@ -40,6 +40,7 @@ public sealed class AdvisorClient : IDisposable
     private readonly JsonObject?[] _seatReplies = new JsonObject?[4];
     private readonly long[] _seatReplySerials = new long[4];
     private int _rrSeatCursor;
+    private bool _preferSeat;
     private readonly Queue<(JsonObject Reply, Action<JsonObject> Callback)> _rpcCallbacks = new Queue<(JsonObject, Action<JsonObject>)>();
     private readonly Queue<Request> _controlQueue = new Queue<Request>();
     private readonly Queue<(long Serial, JsonObject Reply)> _controlReplies = new Queue<(long, JsonObject)>();
@@ -276,8 +277,9 @@ public sealed class AdvisorClient : IDisposable
                                 r = _controlQueue.Dequeue();
                                 isControl = true;
                             }
-                            else if (_pending != null)
+                            else if (_pending != null && (!_preferSeat || !Array.Exists(_seatPending, seat => seat != null)))
                             {
+                                _preferSeat = true;
                                 r = _pending;
                                 _pending = null;
                             }
@@ -291,6 +293,7 @@ public sealed class AdvisorClient : IDisposable
                                         r = _seatPending[sIdx];
                                         _seatPending[sIdx] = null;
                                         targetSeatSlot = sIdx;
+                                        _preferSeat = false;
                                         _rrSeatCursor = (sIdx + 1) & 3;
                                         break;
                                     }

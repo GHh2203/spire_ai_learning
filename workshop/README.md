@@ -1,20 +1,32 @@
-# SpireMate · 尖塔搭子
+# SpireMate · 尖塔搭子 0.1.2
 
-私人测试版 0.1.0，适配《杀戮尖塔 2》v0.115.0。聊天面板和联机逻辑在游戏内运行。推理与私聊通过本机回环端口提供。[工坊规则](https://megacrit.com/sts2-mod-rules/)要求外部服务由玩家自行启动。
+[安装与下载指南](https://github.com/GHh2203/spire_ai_learning/blob/learn/docs/SpireMate.md) · [单人与多人共用权重实验](../windows/COOP_SHARED.md)
 
-## 订阅版安装
+适配《杀戮尖塔 2》v0.115.0。客户端测试版继续配合 0.1.0 CPU 服务与 11 份权重使用。客户端源代码公开，模型、服务安装包和测试客户端通过有访问权限的私有渠道提供。工坊仅供作者账号测试。
 
-[查看安装指南和私有下载入口](https://github.com/GHh2203/spire_ai_learning/blob/learn/docs/SpireMate.md)
+## 0.1.2 改动
 
-本版订阅只含客户端。单人使用战斗 Bot 或房主开房需另装 Service 和 Models。仅私聊可以使用 Service 的 `--chat-only` 模式。工坊和私有模型下载分别需要访问权限。
+- 聊天伙伴与战斗 Bot 分开添加。私聊有独立的角色卡导入、连接提示和模型配置。输入框发送后保持焦点，回复失败时尝试保留草稿。点击头像可切换默认立绘，F4 收起聊天后可拖动桌宠。
+- 调整 Bot 轮询和出牌等待，增加地图投票与共享事件投票重试。模型回复异常时可以退回合法动作，可能影响策略表现。游戏原有动作队列和动画保留。
+- 工坊构建排除训练宿主加载器。[静态引用检查](audit/Program.cs)用于构建自检，最终审核看官方上传工具的 status 回执。
+
+## Windows 测试结果
+
+| 范围 | 已验证 |
+| --- | --- |
+| Godot | 74 项界面与调度检查通过 |
+| 发布 DLL 回环 | 10 组补丁安装、私聊配置保存、私聊和公共频道隔离、三个 Bot 的席位上限。聊天回复由本地模拟服务提供 |
+| 四席测试宿主 | 种子 41103，进阶 10，第 4 层主动停止，140 步，各席出牌 22、18、20、22 张。请求 P95 为 109.65 毫秒，不含画面渲染与游戏动画 |
+
+四席测试宿主未经过真人联机大厅。真人房主带三名 Bot 的第一层停顿、整局稳定性、中文输入法、真实聊天 API 与 macOS 仍需实机复测。
 
 ## 在另一台设备使用
 
 1. 用订阅时的 Steam 账号安装游戏，等待创意工坊下载完毕。在模组管理里启用 SpireMate，同时停用旧的 SpireAdvisor。联机各端使用相同版本。
-2. 安装 64 位 Python 3.12。解压服务包，保留整个 SpireMate 文件夹。本版订阅只含客户端。完整模式请把下载的 `SpireMate-Models-0.1.0.zip` 放在启动器旁边，无需手动解压。
+2. 安装 64 位 Python 3.12。解压服务包，保留整个 SpireMate 文件夹。本次订阅只含客户端。使用完整模式时，把下载的 `SpireMate-Models-0.1.0.zip` 放在启动器旁边，无需手动解压。
 3. Windows 双击 `Start.cmd`。Apple Silicon 设备使用原生 Python 3.12，在解压目录执行 `sh Start.command`。首次启动需要联网安装 CPU 依赖。Windows 已做本机测试，Mac 尚未实机验收，暂不支持 Intel Mac 自动安装。
 4. 看到两个 Ready 后保持窗口开启，再启动游戏。F4 展开或收起。Ctrl+C 关闭外部服务。若只用私人聊天，在启动命令后加 `--chat-only`，无需权重。
-5. 首次启动会在用户主目录下的 `.spiremate` 分别生成 `private/companion_config.json` 和 `team/companion_config.json`。如要接入真实聊天模型，停止服务后分别填写 `api_base_url`、`model`、`api_key`，保存后再启动。密钥以明文保存在本机，不要上传配置。聊天会把对应频道的内容、角色设定与允许的游戏上下文发送给所选服务商。配置和记忆不随 Steam 订阅同步。
+5. 0.1.2 可点击「聊天伙伴」配置私聊，房主可在「设置」内单独配置公共 API。若需手动编辑，首次启动会在用户主目录下的 `.spiremate` 分别生成 `private/companion_config.json` 和 `team/companion_config.json`。如要接入真实聊天模型，停止服务后分别填写 `api_base_url`、`model`、`api_key`，保存后再启动。密钥以明文保存在本机，不要上传配置。聊天会把对应频道的内容、角色设定与允许的游戏上下文发送给所选服务商。配置和记忆不随 Steam 订阅同步。
 
 ## 检查
 
@@ -31,4 +43,4 @@ python workshop/build.py --qa "测试目录" --image "windows/preview/captures/s
 python workshop/package_service.py "../SpireMate-Service-0.1.0.zip"
 ```
 
-请选仓库以外的专用上传目录。打包程序生成本地文件，默认私密。不要将含模型的目录、上传记录、账号 ID 或个人配置提交到公开仓库。工坊清单、服务脚本和测试源码可以独立审阅。基于 YuuLuo 的 SpireAdvisor，随包保留 MIT 许可。
+只打包客户端时给 build.py 增加 `--client-only` 参数，选择一个独立的空目录。请选仓库以外的专用上传目录。打包程序生成本地文件，默认私密。不要将含模型的目录、上传记录、账号 ID 或个人配置提交到公开仓库。工坊清单、服务脚本和测试源码可以独立审阅。基于 YuuLuo 的 SpireAdvisor，随包保留 MIT 许可。

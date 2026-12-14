@@ -41,6 +41,11 @@ public partial class Main
             }
             if (!(bool)Mod("Game.DrawKnowledgeTracker").GetProperty("IsFullyInstalled")!.GetValue(null)!)
                 throw new Exception("Draw tracker incomplete");
+            if (dll.GetName().Name == "SpireMate" &&
+                dll.GetType("SpireHost.Boot.GameAssemblies")?.GetMethod("Install") != null)
+                throw new Exception("Workshop client must not contain the training host assembly loader");
+            CheckOfflineChoice(dll);
+            ProbeCardLookup(Mod("Ui.TeammateHandAndPointerOverlay"), Mod("Game.Assist"));
             var cfg = Activator.CreateInstance(Mod("Config"))!;
             void Set(string name, object value) => cfg.GetType().GetProperty(name)!.SetValue(cfg, value);
             Set("AutoManageServer", false);
@@ -85,6 +90,15 @@ public partial class Main
                 || flags != hello["reset_flags"]!.GetValue<int>())
                 throw new Exception("FrameSource incompatible with H100 service");
             GD.Print("LOOP_CONNECTED_OK");
+            var privateOptions = (Button)panel.FindChild("ChatPartner", true, false);
+            privateOptions.EmitSignal(Button.SignalName.Pressed);
+            var modelName = (LineEdit)panel.FindChild("PrivateModel", true, false);
+            await WaitFor(() => modelName.Text.Length > 0);
+            modelName.Text = "qa-local-private";
+            ((Button)panel.FindChild("SavePrivate", true, false)).EmitSignal(Button.SignalName.Pressed);
+            await WaitFor(() => panel.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.Contains("已保存私聊")));
+            privateOptions.EmitSignal(Button.SignalName.Pressed);
+            GD.Print("LOOP_SETTINGS_OK");
             input.Text = "QA_PRIVATE";
             send.EmitSignal(Button.SignalName.Pressed);
             await WaitFor(() => feed.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == "QA_REPLY"));
@@ -114,7 +128,72 @@ public partial class Main
                 || history.Contains("QA_PRIVATE") || history.Contains("QA_REPLY"))
                 throw new Exception("public history mix-up");
             GD.Print("LOOP_PUBLIC_OK");
+            for (int i = 0; i < 2; ++i)
+                add.Invoke(null, add.GetParameters().Select(p => p.DefaultValue).ToArray());
+            for (int i = 0; i < 20; ++i) Advance();
+            if ((int)Mod("Multiplayer.VirtualBotRegistry").GetProperty("Count")!.GetValue(null)! != 3 ||
+                !((Button)panel.FindChild("Add", true, false)).Disabled)
+                throw new Exception("three bot limit");
+            GD.Print("LOOP_THREE_BOTS_OK");
         }
         finally { loader.Resolving -= Resolve; }
+    }
+
+    private static void CheckOfflineChoice(Assembly dll)
+    {
+        var decision = Activator.CreateInstance(dll.GetType("SpireHost.Driver.Decision", true)!)!;
+        var actions = (System.Collections.IList)decision.GetType().GetField("Actions")!.GetValue(decision)!;
+        var actionType = dll.GetType("SpireHost.Driver.LegalAction", true)!;
+        var verb = actionType.GetField("Verb")!;
+        foreach (string name in new[] { "DiscardPotion", "PlayCard", "EndTurn" })
+        {
+            var row = Activator.CreateInstance(actionType)!;
+            verb.SetValue(row, Enum.Parse(verb.FieldType, name));
+            actions.Add(row);
+        }
+        var pick = dll.GetType("SpireAdvisor.Multiplayer.VirtualBotDriver", true)!
+            .GetMethod("PickActionIndex", BindingFlags.NonPublic | BindingFlags.Static)!;
+        int Pick(bool connected) => (int)pick.Invoke(null, new object?[] { decision, null, connected })!;
+        if (Pick(false) != 1 || Pick(true) != -1)
+            throw new Exception("Unexpected offline fallback or premature action while waiting");
+        GD.Print("FALLBACK_OK offline=first_non_discard online=wait");
+    }
+
+    // Isolate the old full-tree search and the new hand lookup on a synthetic idle scene.
+    // No live NRun, network, rendering or inference time is included.
+    private static void ProbeCardLookup(Type overlay, Type assist)
+    {
+        var current = overlay.GetMethod("CurrentCardPlay", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var walk = assist.GetMethod("FindAll")!.MakeGenericMethod(current.ReturnType);
+        var hand = (Node)Activator.CreateInstance(current.GetParameters()[0].ParameterType)!;
+        var root = new Node();
+        try
+        {
+            root.AddChild(hand);
+            for (int i = 0; i < 40; i++)
+            {
+                var group = new Node();
+                root.AddChild(group);
+                for (int j = 0; j < 49; j++) group.AddChild(new Node());
+            }
+            object[] handArg = { hand }, rootArg = { root };
+            if (current.Invoke(null, handArg) != null || ((System.Collections.IList)walk.Invoke(null, rootArg)!).Count != 0)
+                throw new Exception("Unexpected play in idle scene");
+            void Measure(string name, MethodInfo method, object[] args, int repeats)
+            {
+                var samples = new double[60];
+                for (int n = 0; n < 65; n++)
+                {
+                    var start = System.Diagnostics.Stopwatch.GetTimestamp();
+                    for (int j = 0; j < repeats; j++) method.Invoke(null, args);
+                    if (n >= 5) samples[n - 5] = System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMicroseconds / repeats;
+                }
+                Array.Sort(samples);
+                GD.Print($"DRAG_LOOKUP {name} nodes=2002 median_us={samples[29]:F3} p95_us={samples[56]:F3}");
+            }
+            Measure("tree", walk, rootArg, 1);
+            Measure("hand", current, handArg, 1000);
+        }
+        finally { root.Free(); }
     }
 }

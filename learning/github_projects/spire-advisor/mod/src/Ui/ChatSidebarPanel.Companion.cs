@@ -34,8 +34,7 @@ public sealed partial class ChatSidebarPanel
                 string? summary = reply["ok"]?.GetValue<bool>() == true && record?["card_id"]?.GetValue<string>() == id
                     ? record["bond_summary"]?.GetValue<string>() : null;
                 var recent = record?["recent_highlights"] as JsonArray;
-                _view.ShowNote(id, sequence, summary, note != null,recent==null?"":string.Join("\n",
-                    recent.TakeLast(4).Reverse().Select(x=>x?.GetValue<string>()??"")));
+                _view.ShowNote(id, sequence, summary, note != null,recent);
             }, _cfg.CompanionPort);
         };
         _view.PrivateTestRequested += TestPrivate;

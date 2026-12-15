@@ -49,7 +49,7 @@ internal sealed partial class MateDock
     private void InviteState()
     {
         if(_join==null)return;
-        bool present=_members.Exists(s=>s.Card==_card);
+        bool present=_members.Exists(s=>s.Card==_card || s.Card.Length>0 && s.Card==_bindings.GetValueOrDefault(_card));
         _join.Visible=_host.Visible;
         _join.Disabled=!_host.Visible||_inRun||_lobbyLocked||present||!_canAdd||Partner.Length==0;
         _join.Text=present?"已在队伍中":_inRun?"已开局":!_canAdd&&_members.Count+_humans>=4?"队伍已满":"邀请一起爬塔";
@@ -66,6 +66,12 @@ internal sealed partial class MateDock
         if(_join.Disabled)return;
         _fromPartner=true;
         _inviting=_card;
+        _publishing=false;
+        _previewService=false;
+        _inviteGeneration++;
+        _publicName.Text=ShortName(Partner);
+        _bio.Text="活泼、贴心，喜欢用短句鼓励队友";
+        _face.Select(Math.Max(0,Array.IndexOf(Portraits,ArtName(_card))));
         SetPage(Page.Squad);
     }
     private void PrepareInvite(bool loaded)
@@ -77,24 +83,48 @@ internal sealed partial class MateDock
                 "builtin_morgan_necro","builtin_aurelia_regent"},_inviting);
             if(preferred>=0)_hero.Select(preferred);
         }
-        string name=_cards.Find(c=>c.Id==_inviting).Name??"";
-        int index=_publicCards.FindIndex(c=>c.Id==_inviting&&c.Name==name);
-        if(loaded&&index>=0&&!_persona.IsItemDisabled(index+1)&&_editingBot==0)
-        {
-            _persona.Disabled=_inRun||!_canAdd||_lobbyLocked;
-            _persona.Select(index+1);
-            _inviting="";
-            ExplainSeat();
-            return;
-        }
-        _persona.Disabled=true;
-        _apply.Disabled=true;
-        _preview.Text="邀请 "+ShortName(name);
-        _explanation.Text=!loaded?"正在查找队伍角色…":
-            !_loadedTeam?"队伍服务未连接。连接后请返回伙伴页重试。" :
-            index<0?"队伍角色库中没有匹配的角色。请单独导入同一张角色卡，或返回后在「AI 队友」中手动选择。":
-            "这位伙伴已在队伍中。";
+        _hero.Disabled=_inRun||!_canAdd||_lobbyLocked||_publishing;
+        ShowInvite();
     }
+
+    internal static readonly string[] Portraits={"snow","xing","lily","moon","mini0","mini1","mini2"};
+    private readonly Dictionary<string,string> _bindings=new();
+    private LineEdit _publicName=null!,_bio=null!;
+    private OptionButton _face=null!;
+    private TextureRect _headshot=null!;
+    private VBoxContainer _publicEditor=null!;
+    private Label _personaTitle=null!;
+    private bool _publishing,_previewService;
+    private int _inviteGeneration;
+    internal event Action<int,string,string,string,string>? PublishRequested;
+    internal bool CurrentInvite(int ticket) => ticket==_inviteGeneration && _inviting.Length>0
+        && _page==Page.Squad && _publishing && !_inRun && !_lobbyLocked && _canAdd && _editingBot==0;
+    internal void InviteResult(int ticket,string id)
+    {
+        if(ticket!=_inviteGeneration)return;
+        _publishing=false;
+        if(id.Length>0){_bindings[_inviting]=id;_inviting="";_fromPartner=false;}
+        else if(_inviting.Length>0){ShowInvite();_explanation.Text="未能入队，请检查连接、重复角色和空余席位。";}
+    }
+    private void ShowInvite()
+    {
+        bool invite=_inviting.Length>0;
+        _publicEditor.Visible=invite;
+        _persona.Visible=_personaTitle.Visible=!invite;
+        if(!invite)return;
+        _add.Visible=false;
+        _headshot.Texture=Texture(Portraits[Math.Max(0,_face.Selected)]);
+        _preview.Text=TeamName(Heroes[Math.Max(0,_hero.Selected)],_publicName.Text.Trim(),true);
+        _preview.TooltipText=_bio.Text.Trim();
+        _apply.Text=_publishing?"正在入队…":"确认公开并入队";
+        _apply.Disabled=_publishing||!_previewService||_inRun||_lobbyLocked||!_canAdd||
+            _publicName.Text.Trim().Length==0||_bio.Text.Trim().Length==0;
+        _face.Disabled=_hero.Disabled=_publishing||_inRun||_lobbyLocked||!_canAdd;
+        _publicName.Editable=_bio.Editable=!_publishing;
+        _explanation.Text=!_previewService?(_loadedTeam?"请使用支持入队预览的新版队伍服务。":"正在连接队伍服务…"):
+            "队友可见名字、头像和这段性格。私人对话、原始角色卡与记忆留在本机。";
+    }
+
     private void BuildSquad(Control parent)
     {
         _squad = new VBoxContainer { Name = "SquadPanel", Visible = false };
@@ -126,7 +156,27 @@ internal sealed partial class MateDock
         }
         _hero = Picker("Hero", "战斗职业");
         foreach (var caption in HeroNames) _hero.AddItem(caption);
-        Heading(_squad,"在队伍里聊天");
+        _publicEditor=new VBoxContainer{Name="PublicPreview"};
+        _squad.AddChild(_publicEditor);
+        _publicEditor.AddThemeConstantOverride("separation",_t.Px(9));
+        Heading(_publicEditor,"队友会看到");
+        var previewRow=_t.Row(_publicEditor);
+        _headshot=Art(previewRow,"snow",56,56);
+        LineEdit Entry(Control parent,string id,string hint,int limit){
+            var line=new LineEdit{Name=id,PlaceholderText=hint,MaxLength=limit,
+                SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,CustomMinimumSize=_t.Size(0,48)};
+            _t.FieldSkin(line);
+            parent.AddChild(line);
+            line.TextChanged+=_=>{if(_inviting.Length>0)ShowInvite();};
+            return line;
+        }
+        _publicName=Entry(previewRow,"PublicName","公开名字",16);
+        _face=Picker("PublicArt","队伍头像");
+        _face.Reparent(_publicEditor,false);
+        foreach(var art in new[]{"艾可","星焰","莉莉","月影","绯夏","青柚","月白"})_face.AddItem("头像   "+art);
+        _face.ItemSelected+=_=>ShowInvite();
+        _bio=Entry(_publicEditor,"PublicBio","一句话介绍性格",60);
+        _personaTitle=Heading(_squad,"在队伍里聊天");
         _persona = Picker("Persona", "选择发言角色，不读取个人记忆");
         _persona.ItemSelected += _ => ExplainSeat();
         _hero.ItemSelected += _ => ExplainSeat();
@@ -140,7 +190,15 @@ internal sealed partial class MateDock
         }, false);
         _apply = _t.ActionButton(row, "ApplySeat", "加入小队", () =>
         {
-            if (_apply.Disabled || _inviting.Length>0 || _lobbyLocked || _inRun || (_editingBot == 0 && !_canAdd) || _hero.Selected < 0 || _persona.Selected < 0) return;
+            if(_inviting.Length>0){
+                if(_apply.Disabled||_publishing||_hero.Selected<0||_face.Selected<0)return;
+                _publishing=true;
+                ShowInvite();
+                PublishRequested?.Invoke(++_inviteGeneration,Heroes[_hero.Selected],_publicName.Text.Trim(),
+                    Portraits[_face.Selected],_bio.Text.Trim());
+                return;
+            }
+            if (_apply.Disabled || _lobbyLocked || _inRun || (_editingBot == 0 && !_canAdd) || _hero.Selected < 0 || _persona.Selected < 0) return;
             int card = _persona.Selected - 1;
             if (card >= _publicCards.Count) return;
             SeatRequested?.Invoke(_editingBot, Heroes[_hero.Selected], card < 0 ? "" : _publicCards[card].Id);
@@ -180,10 +238,11 @@ internal sealed partial class MateDock
             _canAdd || _members.Count == 0 ? 0 : _members[0].Id);
     }
 
-    public void SetTeamCards(IEnumerable<(string Id, string Name)> cards, bool online)
+    public void SetTeamCards(IEnumerable<(string Id, string Name)> cards, bool online, bool preview=false)
     {
         _publicCards.Clear();
         _loadedTeam = online;
+        _previewService=preview;
         foreach (var item in cards)
             if (item.Id != "" && item.Name != "" && !_publicCards.Exists(c => c.Id == item.Id))
                 _publicCards.Add(item);
@@ -231,7 +290,8 @@ internal sealed partial class MateDock
     private void ExplainSeat()
     {
         int selected = _persona.Selected;
-        if(_inviting.Length>0){_apply.Disabled=true;_persona.Disabled=true;return;}
+        ShowInvite();
+        if(_inviting.Length>0){_apply.Visible=!_inRun;return;}
         _apply.Disabled = _hero.Disabled || _lobbyLocked || selected < 0 || selected > _publicCards.Count;
         _apply.Visible=!_inRun;
         _apply.Text = _editingBot == 0 ? "加入队伍" : "保存更改";

@@ -127,6 +127,7 @@ class AutoProfile:
     def __init__(self, root):
         self.solo = load_profile(root, "solo")
         self.coop = load_profile(root, "coop")
+        self._party_models = dict(self.coop.char_ckpts)
         if (self.solo.model.reset_flags, self.solo.model.vocab.hash) != (
                 self.coop.model.reset_flags, self.coop.model.vocab.hash):
             raise ValueError("Incompatible solo/coop handshake")
@@ -135,8 +136,43 @@ class AutoProfile:
         for attr in ("spiremate_brief", "spiremate_companion", "spiremate_voice"):
             setattr(self.coop, attr, getattr(self.solo, attr))
 
+    def _prepare_party(self, party):
+        """Warm verified co-op specialists only. Do not touch active model or advance a seat."""
+        if (not isinstance(party, list) or not 2 <= len(party) <= 4
+                or any(not isinstance(c, str) or c not in self._party_models for c in party)):
+            return {"ok": False, "error": "Expected 2-4 known characters"}
+        engine = self.coop
+        for char in dict.fromkeys(party):
+            path = self._party_models[char].resolve()
+            with engine.lock:
+                if any(m.ckpt_path.resolve() == path for m in engine._hot_models.values()):
+                    continue
+                model = engine._load_model_with_auto_fallback(
+                    path, weights=engine.model.weights, rules_mode=engine.model.requested_rules_mode)
+                engine._cache_hot_model(model)
+        return {"ok": True}
+
     def handle_request(self, header, frame_bytes):
         op = header.get("op")
+        if op == "spmt_team_profile":
+            companion = self.solo.spiremate_companion
+            if frame_bytes:
+                return {"ok": False, "error": "Unexpected profile attachment"}
+            with companion._lock:
+                cid = companion.library.save_team_profile(header.get("profile"))
+            return {"ok": True, "card_id": cid}
+        if op == "spmt_list_cards" and header.get("names_only") is True and header.get("team_previews") is True:
+            companion = self.solo.spiremate_companion
+            with companion._lock:
+                lib = companion.library
+                rows = lib.identities()
+                for row in rows:
+                    c = lib.get(row["card_id"])
+                    if c.public_avatar:
+                        row.update(avatar=c.public_avatar, style=c.public_style())
+            return {"ok": True, "cards": rows, "team_previews": True}
+        if op == "prepare_party":
+            return self._prepare_party(header.get("party"))
         if op == "infer":
             count = parse_frame(frame_bytes).n_seats
             if not 1 <= count <= 4:
@@ -152,7 +188,7 @@ class AutoProfile:
             return {"ok": False, "error": "H100 Auto requires automatic character selection"}
         result = self.solo.handle_request(header, frame_bytes)
         if op in ("hello", "list_models", "select_model"):
-            return dict(result, h100_profile="auto", coop_router_available=True,
+            return dict(result, h100_profile="auto", coop_router_available=True, prepare_party=True,
                         available_models=[], available_character_models={})
         return result
 

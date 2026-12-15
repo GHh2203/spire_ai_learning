@@ -26,6 +26,15 @@ internal sealed partial class MateDock
     private bool _wasAtEnd = true;
     public int Target { get; private set; } = -1;
     public bool IsTyping => (_active && _line.HasFocus()) || Panel.Visible && (Panel.GetViewport().GuiGetFocusOwner() is LineEdit edit && Panel.IsAncestorOf(edit));
+    internal Rect2 HandExclusion {
+        get {
+            var area=Panel.Visible?Panel.GetGlobalRect():_strip.Visible?_strip.GetGlobalRect():Pill.Visible?Pill.GetGlobalRect():default;
+            if(_portrait.Visible)area=area.Merge(_portrait.GetGlobalRect());
+            if(_tip.Visible)area=area.Merge(_tip.GetGlobalRect());
+            if(Pill.Visible && area.HasArea())area=area.Merge(Pill.GetGlobalRect());
+            return area;
+        }
+    }
     public PanelContainer Panel { get; }
     public Button Pill { get; }
     public event Action<bool>? OpenRequested;

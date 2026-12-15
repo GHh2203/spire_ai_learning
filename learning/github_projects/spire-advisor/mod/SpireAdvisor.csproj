@@ -28,7 +28,7 @@
   <PropertyGroup Condition="'$(Workshop)' == 'true'">
     <DefineConstants>$(DefineConstants);WORKSHOP</DefineConstants>
     <AssemblyName>SpireMate</AssemblyName>
-    <Version>0.2.3</Version>
+    <Version>0.2.5</Version>
   </PropertyGroup>
   <ItemGroup Condition="'$(Workshop)' == 'true'">
     <Compile Remove="src/Net/ManagedServer.cs;HostSrc/SpireHost.Core/Boot/GameAssemblies.cs;HostSrc/SpireHost.Core/Engine/HostProfile.cs;HostSrc/SpireHost.Driver/HookCache.Previews.cs" />

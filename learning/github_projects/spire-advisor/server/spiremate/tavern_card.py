@@ -56,6 +56,7 @@ class TavernCard:
     is_builtin: bool = False
     source_path: str = ""
     avatar_png_b64: str = ""
+    public_avatar: str = ""
     reactions: dict[str, str] = field(default_factory=dict)
 
     def to_summary_dict(self, *, include_avatar: bool = True) -> dict[str, Any]:
@@ -79,7 +80,9 @@ class TavernCard:
         return out
 
     def public_style(self) -> str:
-        # Only bundled cards have developer-reviewed public dialogue styles.
+        # Imported prompts are never used here. Explicit team profiles have a short approved style.
+        if self.public_avatar:
+            return self.personality[:60]
         return self.personality[:240] if self.is_builtin else "自然、简洁的队友口吻"
 
     def build_static_persona_prefix(
@@ -240,7 +243,7 @@ def parse_tavern_card_dict(
         reactions = {}
     return TavernCard(
         reactions={k:" ".join(v.split())[:64] for k,v in reactions.items()
-                   if k in ("Rare","Victory","Worry","Low","Heal") and isinstance(v,str)},        card_id=cid,
+                   if k in ("Rare","Victory","Worry","Low","Heal","Down") and isinstance(v,str)},        card_id=cid,
         name=name,
         description=description,
         personality=personality,
@@ -406,11 +409,45 @@ class TavernCardLibrary:
                     loaded[c.card_id] = c
             except Exception as e:
                 log.warning("skipping invalid character card %s: %s", p.name, e)
+        for path in (self.storage_dir / "team_profiles").glob("team_*.json"):
+            try:
+                card = self._team_card(json.loads(path.read_text("utf-8")))
+                if path.stem == card.card_id:
+                    loaded[card.card_id] = card
+            except (ValueError, TypeError, OSError):
+                log.warning("Invalid team profile %s", path.name)
         self._cards = loaded
+
+    @staticmethod
+    def _team_card(fields):
+        if not isinstance(fields, dict) or set(fields) != {"name", "avatar", "style"}:
+            raise ValueError("Expected public name, avatar and style only")
+        if any(not isinstance(v, str) or not v.strip() or not v.isprintable() for v in fields.values()):
+            raise ValueError("Invalid profile text")
+        if len(fields["name"]) > 16 or len(fields["style"]) > 60:
+            raise ValueError("Public text too long")
+        if fields["avatar"] not in ("snow", "xing", "lily", "moon", "mini0", "mini1", "mini2"):
+            raise ValueError("Invalid team portrait")
+        key = hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()[:24]
+        return TavernCard(card_id="team_" + key, name=fields["name"], personality=fields["style"],
+                          public_avatar=fields["avatar"])
+
+    def save_team_profile(self, fields):
+        card = self._team_card(fields)
+        directory = self.storage_dir / "team_profiles"
+        directory.mkdir(exist_ok=True)
+        path = directory / (card.card_id + ".json")
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(fields, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(path)
+        self._cards[card.card_id] = card
+        return card.card_id
 
     def get(self, card_id: str | None) -> TavernCard:
         if card_id and card_id in self._cards:
             return self._cards[card_id]
+        if card_id and card_id.startswith("team_"):
+            return TavernCard(card_id=card_id, name="队友")
         # Default fallback to first builtin card
         return next(iter(self._cards.values()))
 
@@ -528,8 +565,13 @@ class TavernCardLibrary:
         add_run: bool = False,
         won_run: bool = False,
         highlight: str = "",
+        forget: str = "",
     ) -> CardMemoryRecord:
         rec = self.load_memory(card_id)
+        if forget:
+            if forget not in rec.recent_highlights:
+                raise ValueError("memory changed")
+            rec.recent_highlights.remove(forget)
         if add_run:
             rec.runs_together += 1
             if won_run:

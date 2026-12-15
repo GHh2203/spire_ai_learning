@@ -126,3 +126,38 @@ def test_private_greetings_follow_alias(tmp_path):
     echo=next(c for c in cards if c["card_id"]==ECHO)
     assert "铃铛" in echo["greeting"] and echo["name"]=="艾力"
     assert "bond_summary" not in echo
+
+
+def test_public_invite_is_a_separate_allowlist(tmp_path):
+    from spiremate.tavern_card import TavernCardLibrary
+    fields = dict(name="艾力", avatar="mini0", style="嘴硬心软")
+    lib = TavernCardLibrary(tmp_path/"team")
+    key = lib.save_team_profile(fields)
+    assert key == lib.save_team_profile(fields)
+    assert json.loads((tmp_path/"team"/"team_profiles"/(key+".json")).read_text("utf-8")) == fields
+    loaded = TavernCardLibrary(tmp_path/"team").get(key)
+    assert (loaded.name, loaded.public_avatar, loaded.public_style()) == ("艾力","mini0","嘴硬心软")
+    assert not loaded.system_prompt and not loaded.lorebook_entries and not loaded.first_mes
+    for bad in [dict(memory="私密"),dict(name="  "),dict(avatar="../photo"),dict(style="x"*61),dict(system_prompt="secret")]:
+        try:
+            lib.save_team_profile(dict(fields, **bad))
+        except ValueError:
+            continue
+        raise AssertionError("unexpected public field accepted")
+    assert lib.get(ECHO).name != "艾力"
+
+
+def test_forget_only_selected_highlight_and_death_event(tmp_path):
+    e = CompanionOnlyEngine(tmp_path)
+    entry = call(e, "event", event="Down", floor=2, memory_enabled=True)
+    assert entry["ok"] and "血量告急" not in entry["text"]
+    op = "spmt_memory"
+    state = call(e, "save", op=op, bond_summary="队长", highlight="玩家希望我记住 · 喜欢格挡")["memory"]
+    down, wish = state["recent_highlights"]
+    assert "倒下" in down
+    assert not call(e, "forget", op=op, card=OTHER, highlight=wish)["ok"]
+    assert call(e, "forget", op=op, highlight=down)["ok"]
+    assert not call(e, "forget", op=op, highlight=down)["ok"]
+    reloaded = CompanionOnlyEngine(tmp_path)
+    record = call(reloaded, "get", op=op)["memory"]
+    assert record["bond_summary"] == "队长" and record["recent_highlights"] == [wish]

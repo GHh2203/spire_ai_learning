@@ -17,6 +17,7 @@ EVENTS = {
     "Victory": ("战斗胜利", "这回配合得还不错嘛。"),
     "Rare": ("获得稀有牌", "稀有牌！快让我看看。"),
     "Worry": ("在战斗中受伤", "被打到了？小心一点啦。"),
+    "Down": ("战斗中倒下", "先歇一下吧，我陪你看队友打。"),
     "Low": ("战斗中生命告急", "血量告急，先保护好自己！"),
     "Heal": ("恢复生命", "好些了吧？我才没担心呢。"),
 }
@@ -178,6 +179,12 @@ class PrivateProfiles:
             action = header.get("action", "get")
             if action == "clear":
                 rec = self.library.clear_memory(cid)
+                self.forget_context(cid)
+            elif action == "forget":
+                item = header.get("highlight")
+                if not isinstance(item, str) or not item:
+                    return dict(ok=False, error="invalid_highlight")
+                rec = self.library.save_memory(cid, forget=item)
                 self.forget_context(cid)
             elif action == "save":
                 rec = self.library.save_memory(cid, bond_summary=header.get("bond_summary"),

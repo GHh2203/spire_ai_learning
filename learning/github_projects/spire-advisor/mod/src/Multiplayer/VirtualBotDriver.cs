@@ -45,7 +45,7 @@ namespace SpireAdvisor.Multiplayer;
 /// Features:
 /// - Independent per-seat RL state encoding (`FrameSource.EncodeForSeat`) & `AdvisorClient.PostSeat` inference;
 /// - Uses a shorter, bounded pace for virtual seats, separate from player autoplay;
-/// - Publishes live pre-play colored Bezier aiming pointers (`LiveAimPointer`) during the pre-play window so all
+/// - Publishes short-lived card target hints (`LiveAimPointer`) during the pre-play window so all
 ///   teammates see which card the Bot is holding and which enemy/ally it is aiming at before the card lands;
 /// - Respects `TeamPriorityMode.RespectHumanFirst` (waits for human map/shared-event votes and treasure relic picks);
 /// - Handles remote `PlayerChoiceSynchronizer.WaitForRemoteChoice` prompts (card reward picks & in-combat card selects);
@@ -120,6 +120,19 @@ public sealed class VirtualBotDriver
     private double _nextPollMs;
     private int _firstBot;
     private int _combatCursor;
+    private int _preparedGeneration = -1;
+    private void PrepareParty(RunState run)
+    {
+        if (!_client.Connected || _preparedGeneration == _client.ConnectGeneration) return;
+        _preparedGeneration = _client.ConnectGeneration;
+        if (_client.Hello?["prepare_party"]?.GetValue<bool>() != true) return;
+        var names = new JsonArray();
+        foreach (var player in run.Players) names.Add(player.Character.Id.Entry);
+        _client.PostSpireMateRpc(new JsonObject { ["op"] = "prepare_party", ["party"] = names }, null,
+            reply => Log.Info(reply["ok"]?.GetValue<bool>() == true
+                ? "Co-op party prepared" : "Co-op party will load on demand"));
+    }
+
     private bool _combatClaimed;
     private long _nextRequest;
     private double _lastProgress, _nextTrace;
@@ -237,6 +250,7 @@ public sealed class VirtualBotDriver
         if (!ReferenceEquals(run, _activeRun))
         {
             _activeRun = run;
+            _preparedGeneration = -1;
             _combatCursor = 0;
             _lastSavedFloor = -1;
             for (int i = 0; i < _seats.Length; i++) _seats[i] = new BotSeatRuntime();
@@ -247,6 +261,7 @@ public sealed class VirtualBotDriver
         }
 
         CompanionSaveStore.TryRestoreForRun(run);
+        PrepareParty(run);
         if (run.TotalFloor != _lastSavedFloor)
         {
             s_pendingMendTargets.Clear();
@@ -257,12 +272,14 @@ public sealed class VirtualBotDriver
             SpmtNetRelay.BroadcastBotRosterFromHost();
         }
 
+        bool replyArrived = false;
         // Drain any newly arrived per-seat RL replies
         for (int s = 1; s < run.Players.Count && s < 4; s++)
         {
             JsonObject? rep = _client.TakeSeatReply(s, out long repSer);
             if (rep != null && repSer == _seats[s].ReqSerial)
             {
+                replyArrived = true;
                 _seats[s].LastReply = rep;
                 _seats[s].RepliedSerial = repSer;
                 double pwin = rep["pwin"]?.GetValue<double>() ?? 0.5;
@@ -272,8 +289,8 @@ public sealed class VirtualBotDriver
         }
 
         double nowMs = _clock.Elapsed.TotalMilliseconds;
-        if (nowMs < _nextPollMs) return;
-        _nextPollMs = nowMs + (CombatManager.Instance.IsInProgress ? 32.0 : 65.0);
+        if (!replyArrived && nowMs < _nextPollMs) return;
+        _nextPollMs = nowMs + (CombatManager.Instance.IsInProgress ? 16.0 : 65.0);
         if (nowMs - _lastProgress > 9000 && nowMs >= _nextTrace && VirtualBotRegistry.Count > 0)
         {
             _nextTrace = nowMs + 15000;
@@ -288,6 +305,9 @@ public sealed class VirtualBotDriver
         if (rm.IsChangingRooms || rm.IsPaused) return;
         RunContext? ctx = _scanner.EnsureRunContext();
         if (ctx == null) return;
+        // Keep pending remote prompts live even while the engine is resolving another action.
+        if (s_pendingChoices.Count == 0 && (rm.ActionExecutor.IsRunning ||
+            rm.ActionExecutor.CurrentlyRunningAction != null || !rm.ActionQueueSet.IsEmpty)) return;
         WinHistory.Fill(run, _scanner.Counters);
 
         int count = Math.Min(3, run.Players.Count - 1);
@@ -340,6 +360,15 @@ public sealed class VirtualBotDriver
             return;
         }
 
+        // While the reply is outstanding do not repeatedly enumerate cards and run play hooks.
+        // The reply still has to pass the current decision kind and frame hash checks below.
+        if (rt.PendingKind == DecisionKind.Combat && CombatManager.Instance.IsInProgress
+            && rt.LastReply == null && _client.Connected && rt.FrameGeneration == _client.ConnectGeneration
+            && !rt.Timing.Expired(nowMs, rt.RequestAt) && !botPlayer.Creature.IsDead)
+        {
+            _combatClaimed = true;
+            return;
+        }
         rt.Waiting = "room";
         if (!TryBuildSeatDecision(rm, run, botPlayer, seat, rt, out bool shouldWaitHumanFirst))
         {
@@ -466,7 +495,7 @@ public sealed class VirtualBotDriver
             botSlot.PlannedTarget = !chosen.Target.IsNone ? chosen.Target.Creature : null;
         }
 
-        // Publish pre-play colored aiming arrow & card badge during the pacing delay window!
+        // Send a short target cue only for the inspected hand.
         if (!rt.AimPublished && d.Kind == DecisionKind.Combat && (chosen.Verb == Verb.PlayCard || chosen.Verb == Verb.UsePotion))
         {
             rt.AimPublished = true;
@@ -487,7 +516,7 @@ public sealed class VirtualBotDriver
     private int DelayForDecisionMs(DecisionKind kind, Verb verb) => kind switch
     {
         DecisionKind.Combat => Math.Clamp((verb == Verb.EndTurn
-            ? _cfg.AutoplayDelayCombatEndTurnMs : _cfg.AutoplayDelayCombatCardMs) / 8, 60, 190),
+            ? _cfg.AutoplayDelayCombatEndTurnMs : _cfg.AutoplayDelayCombatCardMs) / 16, 36, 140),
         DecisionKind.Map => Math.Clamp(_cfg.AutoplayDelayMapMs / 5, 100, 350),
         _ => Math.Clamp(_cfg.AutoplayDelayMacroMs / 5, 100, 350),
     };
@@ -505,9 +534,17 @@ public sealed class VirtualBotDriver
                 }
             }
         }
-        if (clientConnected) return -1; // still waiting for 30ms reply
+        if (clientConnected) return -1;
 
-        // Offline fallback if Python server is stopped: play first legal card or end turn
+        // Canonical sort puts EndTurn ahead of PlayCard. Never spend a potion on a timeout.
+        if (d.Kind == DecisionKind.Combat)
+        {
+            int play = d.Actions.FindIndex(a => a.Verb == Verb.PlayCard);
+            if (play >= 0) return play;
+            int end = d.Actions.FindIndex(a => a.Verb == Verb.EndTurn);
+            if (end >= 0) return end;
+        }
+        // Noncombat fallback preserves the original room decision order.
         for (int i = 0; i < d.Actions.Count; i++)
         {
             if (d.Actions[i].Verb != Verb.DiscardPotion) return i;
@@ -542,6 +579,13 @@ public sealed class VirtualBotDriver
             return;
         }
 
+        int handCount = run.Players[seat].PlayerCombatState?.Hand.Cards.Count ?? -1;
+        int handIndex = -1;
+        string key = "";
+        if(action.Verb == Verb.PlayCard && action.Source.Card is CardModel planned) {
+            handIndex = SpireAdvisor.Ui.TeammateHandAndPointerOverlay.HandIndex(run.Players[seat], planned);
+            key = planned.Id.Entry;
+        }
         int tgtOrd = action.Target.IsNone ? -1 : action.Target.Index;
         double nowSec = Time.GetTicksMsec() / 1000.0;
         double durSec = Math.Max(0.45, _cfg.AutoplayDelayCombatCardMs / 1000.0 + 0.15);
@@ -549,6 +593,7 @@ public sealed class VirtualBotDriver
         {
             Seat = seat,
             CardTitle = title,
+            HandCount = handCount, HandIndex = handIndex, CardKey = key,
             CostText = costText,
             CardTypeColor = ctype,
             TargetCreatureOrdinal = tgtOrd,
@@ -560,6 +605,7 @@ public sealed class VirtualBotDriver
         {
             ["spmt"] = "aim",
             ["seat"] = seat,
+            ["handCount"] = handCount, ["handIndex"] = handIndex, ["cardKey"] = key,
             ["title"] = title,
             ["cost"] = costText,
             ["ctype"] = ctype,
@@ -799,7 +845,7 @@ public sealed class VirtualBotDriver
         _lastProgress = _clock.Elapsed.TotalMilliseconds;
         if (d.Kind == DecisionKind.Combat) _combatCursor = seat;
         if (_cfg.LogDecisions)
-            Log.Info($"AI play seat={seat} floor={run.TotalFloor} kind={d.Kind} action={d.Actions[actionIndex].Verb} candidates={d.Actions.Count} step={rt.StepId} ms={_lastProgress-rt.RequestAt:F0}");
+            Log.Info($"AI play seat={seat} floor={run.TotalFloor} kind={d.Kind} action={d.Actions[actionIndex].Verb} candidates={d.Actions.Count} step={rt.StepId} ms={(rt.PendingKind == d.Kind ? _lastProgress-rt.RequestAt : 0):F0}");
         rt.Waiting = "action-sent";
         rt.NextActionAt = _lastProgress + (d.Kind == DecisionKind.Combat ? 95 : 160);
         rt.PendingKind = null;

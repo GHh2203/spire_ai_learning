@@ -175,7 +175,7 @@ internal sealed partial class MateDock
         if (!_profile.Visible) return;
         _confirmUntil=0;_revision++;
         _clearBond.Text="清空这位伙伴的记忆";
-        _moments.Text="";
+        SetHighlights(null);
         _profile.Visible = false;
         _noteGeneration++;
         // Do not carry the previous character's undo buffer into another editor.
@@ -197,7 +197,7 @@ internal sealed partial class MateDock
         NoteRequested?.Invoke(Channel, ++_noteGeneration, note);
     }
 
-    public void ShowNote(string id, int generation, string? note, bool saved, string recent)
+    public void ShowNote(string id, int generation, string? note, bool saved, System.Text.Json.Nodes.JsonArray? recent)
     {
         if (!_profile.Visible || generation != _noteGeneration || id != Channel || !Private) return;
         if (note == null)
@@ -207,7 +207,7 @@ internal sealed partial class MateDock
             _saveNote.Disabled = !saved;
             return;
         }
-        _moments.Text=recent.Length==0?"还没有共同经历":"最近的共同经历\n"+recent;
+        SetHighlights(recent);
         _note.Text = note;
         _note.Editable = true;
         _saveNote.Disabled = false;

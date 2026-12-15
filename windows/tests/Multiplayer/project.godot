@@ -1,0 +1,6 @@
+config_version=5
+[application]
+config/name="SpireMate offline tests"
+run/main_scene="res://Main.tscn"
+[dotnet]
+project/assembly_name="Multiplayer"

@@ -210,8 +210,15 @@ internal sealed partial class MateDock
         bool mine=seat>=0&&(Private||seat==LocalSeat);
         var row=_t.Row(_messages,9);
         row.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;
+        var profile=Private?null:SpireAdvisor.Multiplayer.VirtualBotRegistry.GetBotForSeat(
+            MegaCrit.Sts2.Core.Runs.RunManager.Instance?.DebugOnlyGetState(),seat);
         if(mine)Flex(row);
         else if(seat<0)Art(row,ArtName(_card),43,43);
+        else if(profile!=null&&Array.IndexOf(Portraits,profile.PublicAvatar)>=0){
+            var avatar=Art(row,profile.PublicAvatar,43,43);
+            avatar.MouseFilter=Control.MouseFilterEnum.Pass;
+            avatar.TooltipText=profile.DisplayName+" · "+profile.PublicStyle;
+        }
         else{
             var badge=new PanelContainer{CustomMinimumSize=_t.Size(40,40),SizeFlagsVertical=Control.SizeFlags.ShrinkBegin};
             badge.AddThemeStyleboxOverride("panel",_t.Box(Surface.Lerp(Seat(seat),.12f),Colors.Transparent,20,2,0));

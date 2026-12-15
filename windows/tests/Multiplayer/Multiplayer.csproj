@@ -1,0 +1,14 @@
+<Project Sdk="Godot.NET.Sdk/4.5.1">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="SpireMate" HintPath="$(ClientDll)" />
+    <Reference Include="sts2" HintPath="$(GameDir)/sts2.dll" />
+    <Reference Include="0Harmony" HintPath="$(GameDir)/0Harmony.dll" />
+  </ItemGroup>
+</Project>

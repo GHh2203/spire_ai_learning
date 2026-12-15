@@ -43,7 +43,8 @@ public sealed partial class ChatSidebarPanel
         }
         if(local==null)return;
         var hp=local.Creature.CurrentHp;
-        if(!changed && _lastHp>hp && manager?.IsInProgress==true)Encounter(hp*4<=local.Creature.MaxHp?"Low":"Worry");
+        if(!changed && _lastHp>hp && manager?.IsInProgress==true)
+            Encounter(hp<=0||local.Creature.IsDead?"Down":hp*4<=local.Creature.MaxHp?"Low":"Worry");
         else if(!changed&&hp>_lastHp)Encounter("Heal");
         _lastHp=hp;
         _nextDeckCheck-=delta;

@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using MegaCrit.Sts2.Core.Helpers;
+using MegaCrit.Sts2.Core.Nodes.Cards;
+using MegaCrit.Sts2.Core.Nodes.Pooling;
 using System.Text.Json.Nodes;
 using Godot;
+using InputEvent = Godot.InputEvent;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -23,355 +26,363 @@ using SpireAdvisor.Multiplayer;
 
 namespace SpireAdvisor.Ui;
 
-/// <summary>
-/// In-combat Teammate & AI Bot Hand Viewer + Live Colored Bezier Card-Play Aiming Pointers.
-/// Uses ONLY plain built-in Godot nodes (zero Node subclassing).
-///
-/// Interaction & Layout Rules:
-/// 1. Click-to-Toggle (no accidental hover popups):
-///    - Click a teammate/Bot's top-left portrait OR their standing character model in combat -> opens their live hand;
-///    - Click the same teammate/Bot again (or `[×]`) -> hides the hand panel;
-///    - Click a different teammate/Bot -> switches immediately to that teammate/Bot.
-///    - Standing character clicks are guarded by `IsLocalPlayerBusyTargeting()` so playing an ally-targeted card
-///      or throwing a potion at a teammate is NEVER intercepted!
-/// 2. Alive vs. Dead Zero-Overlap Adaptive Positioning:
-///    - Local player ALIVE (bottom card slot has player's own hand): compact card strip anchored in the upper safe zone
-///      (`Y = 104 * scale`, well above bottom 70% hand fan), auto-fading (`alpha = 0.25`) if local player drags a card.
-///    - Local player DEAD in combat (bottom card slot is empty): takes over the vacant bottom-center hand tray
-///      with large first-person spectator cards (`[👁 阵亡观战：2P · 角色名]`).
-/// 3. Dual Linked Visual Spectator Markers:
-///    - Seat-colored header on the card bar + matching highlight ring & `👁 查看中` badge on BOTH the inspected
-///      teammate's top-left portrait AND their standing character model on the battlefield.
-/// 4. Live Colored Bezier Targeting Arrows & Card Badges:
-///    - Draws smooth quadratic Bezier curves + arrowheads + floating `[2P ▸ 牌名(费)]` badges for both real human
-///      teammates dragging cards and Virtual AI Bots during their pre-play pacing window.
-/// </summary>
+/// <summary>Native card visuals only. Never create a second playable hand or reparent a player's cards.</summary>
 public sealed class TeammateHandAndPointerOverlay
 {
-    private const int MaxCardSlots = 12;
-    private const int BezierSegments = 20;
-
-    private sealed class CardSlotUi
-    {
-        public PanelContainer Box = null!;
-        public StyleBoxFlat Style = null!;
-        public Label Header = null!;
-        public Label Title = null!;
-        public Label Stats = null!;
-    }
-
-    private sealed class PointerUi
-    {
-        public Line2D Curve = null!;
-        public Polygon2D ArrowHead = null!;
-        public PanelContainer BadgeBox = null!;
-        public StyleBoxFlat BadgeStyle = null!;
-        public Label BadgeLabel = null!;
-    }
-
     private readonly Config _cfg;
     private readonly float _scale;
     private readonly CanvasLayer _layer;
-
-    // Hand viewer UI
-    private readonly PanelContainer _handPanel;
-    private readonly StyleBoxFlat _handPanelStyle;
-    private readonly Label _handTitleLabel;
-    private readonly Label _handMetaLabel;
-    private readonly Button _closeBtn;
-    private readonly HBoxContainer _cardsRow;
-    private readonly List<CardSlotUi> _cardSlots = new List<CardSlotUi>(MaxCardSlots);
-
-    // Linked spectator highlight frames (0 = top-left avatar, 1 = standing creature model)
-    private readonly Panel[] _spectatorFrames = new Panel[2];
-    private readonly StyleBoxFlat[] _spectatorFrameStyles = new StyleBoxFlat[2];
-    private readonly Label _spectatorCreatureTag;
-
-    // 4-seat Bezier aiming pointers
-    private readonly PointerUi[] _pointers = new PointerUi[4];
-
-    private int _inspectedSeat = -1;
-    private bool _deadAutoDismissed;
-    private bool _wasLocalDead;
-    private bool _prevMouseLeftDown;
+    private readonly Control _tray;
+    private readonly Label _caption, _target;
+    private readonly Button _close;
+    private readonly Panel _ring;
+    private readonly StyleBoxFlat _outline;
+    private int _inspectedSeat=-1;
+    private bool _deadAutoDismissed, _wasLocalDead;
+    private bool _blocked;
+    private Rect2 _companion,_hud;
+    private Vector2? _pointer;
+    private static TeammateHandAndPointerOverlay? _active;
+    internal static void Install(HarmonyLib.Harmony harmony){
+        var input=HarmonyLib.AccessTools.Method(typeof(NGame),"_Input",new[]{typeof(InputEvent)});
+        harmony.Patch(input,prefix:new HarmonyLib.HarmonyMethod(typeof(TeammateHandAndPointerOverlay),nameof(OnInput)));
+    }
+    private static bool OnInput(InputEvent __0){
+        if(_active==null||_active._combat==null)return true;
+        if(__0 is InputEventMouse motion)_active._pointer=motion.Position;
+        if(__0 is not InputEventMouseButton{ButtonIndex:MouseButton.Left,Pressed:true} &&
+           __0 is not InputEventKey{Keycode:Key.Escape,Pressed:true,Echo:false})return true;
+        try{
+            if(!_active.HandleInput(__0))return true;
+            _active._layer.GetViewport().SetInputAsHandled();
+            return false;
+        }catch(Exception ex){
+            GD.PushWarning("[SpireMate] inspect input: "+ex.Message);
+            return true;
+        }
+    }
+    private static bool Covered()=>NModalContainer.Instance?.OpenModal!=null ||
+        NRun.Instance?.GlobalUi?.Overlays?.ScreenCount>0;
+    private bool HandleInput(InputEvent ev){
+        if(_blocked||Covered()||IsLocalPlayerBusyTargeting()||CombatManager.Instance?.IsInProgress!=true)return false;
+        if(ev is InputEventKey){
+            if(!_tray.Visible)return false;
+            Close();return true;
+        }
+        var mouse=((InputEventMouseButton)ev).Position;
+        if(_companion.HasPoint(mouse)||_hud.HasPoint(mouse)||(_close.IsVisibleInTree()&&_close.GetGlobalRect().HasPoint(mouse)))return false;
+        var run=RunManager.Instance?.DebugOnlyGetState();
+        if(run==null)return false;
+        int local=Scanner.ResolveLocalSeat(run);
+        int clicked=FindClickedPortraitSeat(run,mouse);
+        if(clicked==-2)return false; // leave the native nameplate and its detail window alone
+        if(clicked<0)clicked=FindClickedStandingAllySeat(run,local,mouse);
+        if(clicked<0||clicked>=run.Players.Count||clicked==local||run.Players[clicked].Creature.IsDead)return false;
+        if(clicked==_inspectedSeat)Close();
+        else{_inspectedSeat=clicked;_deadAutoDismissed=false;}
+        return true;
+    }
     private double _nextDragBroadcastSec;
     private bool _sentDragActive;
+    private Player? _subject;
+    private CombatState? _combat;
+    private readonly List<Preview> _cards=new();
+    private readonly List<Preview> _ordered=new();
+    private Preview? _hover;
+    private ulong _nextStats, _hoverAt, _lastTick;
+    private int _resourceHash;
+    private bool _refresh;
+    private sealed class Preview {
+        internal readonly CardModel Model;
+        internal readonly NCard View;
+        internal Vector2 Center;
+        internal Vector2 Size;
+        internal float Angle;
+        internal int Fingerprint;
+        internal bool Fresh=true;
+        private readonly List<(Control Node, Control.MouseFilterEnum Mouse, Control.FocusModeEnum Focus)> _input=new();
+        internal Preview(CardModel model,NCard view) {
+            Model=model;
+            View=view;
+            DisableInput(view);
+        }
+        // NCard nodes are pooled. Return every changed control with its original input settings.
+        private void DisableInput(Node node) {
+            if(node is Control c && (c.MouseFilter!=Control.MouseFilterEnum.Ignore || c.FocusMode!=Control.FocusModeEnum.None)) {
+                _input.Add((c,c.MouseFilter,c.FocusMode));
+                c.MouseFilter=Control.MouseFilterEnum.Ignore;
+                c.FocusMode=Control.FocusModeEnum.None;
+            }
+            foreach(Node child in node.GetChildren()) DisableInput(child);
+        }
+        internal void RestoreInput() {
+            foreach(var (control,mouse,focus) in _input) {
+                if(!GodotObject.IsInstanceValid(control))continue;
+                control.MouseFilter=mouse;
+                control.FocusMode=focus;
+            }
+            _input.Clear();
+        }
+        internal bool Under(Vector2 point) {
+            var local=(point-Center).Rotated(-Angle);
+            return Mathf.Abs(local.X)<Size.X*.5f && Mathf.Abs(local.Y)<Size.Y*.5f;
+        }
+    }
+    internal static int HandIndex(Player player,CardModel model){
+        var cards=player.PlayerCombatState?.Hand.Cards;
+        if(cards!=null)for(int i=0;i<cards.Count;i++)
+            if(ReferenceEquals(cards[i],model))return i;
+        return -1;
+    }
 
     public TeammateHandAndPointerOverlay(Node root, Config cfg, float scale)
     {
-        _cfg = cfg;
-        _scale = scale;
-        _layer = new CanvasLayer { Layer = 88, Name = "SpireMateHandAndPointers" };
+        _cfg=cfg; _scale=scale; _active=this;
+        _layer=new CanvasLayer {Layer=88, Name="SpireMateHandAndPointers"};
         root.AddChild(_layer);
-
-        // 1. Build Bezier Aiming Pointers (seats 0..3)
-        for (int s = 0; s < 4; s++)
-        {
-            Color c = VirtualBotRegistry.GetSeatColor(s);
-            Line2D line = new Line2D
-            {
-                Width = 3.5f * scale,
-                DefaultColor = new Color(c.R, c.G, c.B, 0.88f),
-                BeginCapMode = Line2D.LineCapMode.Round,
-                EndCapMode = Line2D.LineCapMode.Round,
-                JointMode = Line2D.LineJointMode.Round,
-                Visible = false,
-            };
-            _layer.AddChild(line);
-
-            Polygon2D head = new Polygon2D
-            {
-                Color = new Color(c.R, c.G, c.B, 0.95f),
-                Polygon = new[]
-                {
-                    new Vector2(0, 0),
-                    new Vector2(-14 * scale, -7 * scale),
-                    new Vector2(-11 * scale, 0),
-                    new Vector2(-14 * scale, 7 * scale),
-                },
-                Visible = false,
-            };
-            _layer.AddChild(head);
-
-            StyleBoxFlat bStyle = new StyleBoxFlat
-            {
-                BgColor = new Color(0.06f, 0.08f, 0.11f, 0.92f),
-                BorderColor = c,
-            };
-            bStyle.SetBorderWidthAll(Math.Max(1, (int)(2 * scale)));
-            bStyle.SetCornerRadiusAll((int)(6 * scale));
-            bStyle.SetContentMarginAll(6 * scale);
-
-            PanelContainer bBox = new PanelContainer
-            {
-                MouseFilter = Control.MouseFilterEnum.Ignore,
-                Visible = false,
-            };
-            bBox.AddThemeStyleboxOverride("panel", bStyle);
-            Label bLbl = MakeLabel(13, Hud.Cream, bold: true);
-            bBox.AddChild(bLbl);
-            _layer.AddChild(bBox);
-
-            _pointers[s] = new PointerUi
-            {
-                Curve = line,
-                ArrowHead = head,
-                BadgeBox = bBox,
-                BadgeStyle = bStyle,
-                BadgeLabel = bLbl,
-            };
+        _tray=new Control{Name="SpireMateTeammateHand",MouseFilter=Control.MouseFilterEnum.Ignore,Visible=false};
+        _layer.AddChild(_tray);
+        _caption=MakeLabel(18,Hud.Cream,true);
+        _caption.Name="Watching";_caption.ZIndex=200;
+        _caption.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        _caption.ClipText=true;_caption.HorizontalAlignment=HorizontalAlignment.Center;
+        _target=MakeLabel(16,Hud.Gold,true);
+        _target.Name="CurrentTarget";_target.ZIndex=201;
+        foreach(var label in new[]{_caption,_target}){
+            label.AddThemeConstantOverride("outline_size",5);
+            label.AddThemeColorOverride("font_outline_color",new Color("120e13"));
+            _tray.AddChild(label);
         }
-
-        // 2. Build Linked Spectator Highlight Rings (Avatar + Standing Character)
-        for (int i = 0; i < 2; i++)
-        {
-            StyleBoxFlat st = new StyleBoxFlat
-            {
-                BgColor = new Color(1f, 1f, 1f, 0.04f),
-                BorderColor = Hud.Gold,
-            };
-            st.SetBorderWidthAll(Math.Max(2, (int)(2.5f * scale)));
-            st.SetCornerRadiusAll((int)(10 * scale));
-            Panel p = new Panel
-            {
-                MouseFilter = Control.MouseFilterEnum.Ignore,
-                Visible = false,
-            };
-            p.AddThemeStyleboxOverride("panel", st);
-            _layer.AddChild(p);
-            _spectatorFrames[i] = p;
-            _spectatorFrameStyles[i] = st;
-        }
-        _spectatorCreatureTag = MakeLabel(12, Hud.Cream, bold: true);
-        _spectatorCreatureTag.Visible = false;
-        _layer.AddChild(_spectatorCreatureTag);
-
-        // 3. Build Teammate Hand Panel
-        _handPanelStyle = new StyleBoxFlat
-        {
-            BgColor = new Color(0.05f, 0.065f, 0.09f, 0.90f),
-            BorderColor = Hud.Gold,
-            ShadowColor = new Color(0f, 0f, 0f, 0.50f),
-            ShadowSize = (int)(10 * scale),
-        };
-        _handPanelStyle.SetBorderWidthAll(Math.Max(2, (int)(2 * scale)));
-        _handPanelStyle.SetCornerRadiusAll((int)(10 * scale));
-        _handPanelStyle.SetContentMarginAll(10 * scale);
-
-        _handPanel = new PanelContainer
-        {
-            Name = "SpireMateTeammateHand",
-            MouseFilter = Control.MouseFilterEnum.Pass,
-            Visible = false,
-        };
-        _handPanel.AddThemeStyleboxOverride("panel", _handPanelStyle);
-        _layer.AddChild(_handPanel);
-
-        VBoxContainer outer = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        outer.AddThemeConstantOverride("separation", (int)(6 * scale));
-        _handPanel.AddChild(outer);
-
-        HBoxContainer hdrRow = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        hdrRow.AddThemeConstantOverride("separation", (int)(10 * scale));
-        outer.AddChild(hdrRow);
-
-        _handTitleLabel = MakeLabel(14, Hud.Cream, bold: true);
-        hdrRow.AddChild(_handTitleLabel);
-
-        _handMetaLabel = MakeLabel(12, Hud.Muted, bold: false);
-        _handMetaLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        hdrRow.AddChild(_handMetaLabel);
-
-        _closeBtn = new Button
-        {
-            Text = " × 收起 ",
-            FocusMode = Control.FocusModeEnum.None,
-            MouseFilter = Control.MouseFilterEnum.Stop,
-        };
-        if (Hud.BodyFont != null) _closeBtn.AddThemeFontOverride("font", Hud.BodyFont);
-        _closeBtn.AddThemeFontSizeOverride("font_size", (int)(12 * scale));
-        _closeBtn.Pressed += () =>
-        {
-            _inspectedSeat = -1;
-            if (_wasLocalDead) _deadAutoDismissed = true;
-            HideHandViewer();
-        };
-        hdrRow.AddChild(_closeBtn);
-
-        _cardsRow = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        _cardsRow.AddThemeConstantOverride("separation", (int)(6 * scale));
-        outer.AddChild(_cardsRow);
-
-        for (int i = 0; i < MaxCardSlots; i++)
-        {
-            StyleBoxFlat cs = new StyleBoxFlat
-            {
-                BgColor = new Color(0.10f, 0.12f, 0.16f, 0.95f),
-                BorderColor = new Color(0.45f, 0.50f, 0.60f, 0.9f),
-            };
-            cs.SetBorderWidthAll(Math.Max(1, (int)(2 * scale)));
-            cs.SetCornerRadiusAll((int)(7 * scale));
-            cs.SetContentMarginAll(7 * scale);
-
-            PanelContainer cardBox = new PanelContainer
-            {
-                CustomMinimumSize = new Vector2(108 * scale, 96 * scale),
-                MouseFilter = Control.MouseFilterEnum.Pass,
-                Visible = false,
-            };
-            cardBox.AddThemeStyleboxOverride("panel", cs);
-
-            VBoxContainer cv = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-            cv.AddThemeConstantOverride("separation", (int)(3 * scale));
-            cardBox.AddChild(cv);
-
-            Label chdr = MakeLabel(11, Hud.Gold, bold: true);
-            Label ctitle = MakeLabel(13, Hud.Cream, bold: true);
-            ctitle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            Label cstats = MakeLabel(11, new Color(0.78f, 0.85f, 0.92f), bold: false);
-            cstats.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-
-            cv.AddChild(chdr);
-            cv.AddChild(ctitle);
-            cv.AddChild(cstats);
-            _cardsRow.AddChild(cardBox);
-
-            _cardSlots.Add(new CardSlotUi
-            {
-                Box = cardBox,
-                Style = cs,
-                Header = chdr,
-                Title = ctitle,
-                Stats = cstats,
-            });
+        _close=new Button{Name="CloseSpectator", Text="×", Flat=true,ZIndex=202,
+            FocusMode=Control.FocusModeEnum.None, TooltipText="收起队友手牌"};
+        _close.Pressed+=Close;_tray.AddChild(_close);
+        _outline=new StyleBoxFlat{BgColor=Colors.Transparent, BorderColor=Hud.Gold};
+        _outline.SetCornerRadiusAll(25);_outline.SetBorderWidthAll(2);
+        _ring=new Panel{MouseFilter=Control.MouseFilterEnum.Ignore};
+        _ring.AddThemeStyleboxOverride("panel",_outline);_tray.AddChild(_ring);
+    }
+    private void Close(){
+        _inspectedSeat=-1;
+        _deadAutoDismissed=_wasLocalDead;
+        Hide();
+    }
+    private static void Recycle(Preview p){
+        if(!GodotObject.IsInstanceValid(p.View))return;
+        p.View.Visible=false;
+        p.View.GetParent()?.RemoveChild(p.View);
+        p.RestoreInput();
+        p.View.Position=Vector2.Zero;
+        p.View.Scale=Vector2.One;p.View.Rotation=0;p.View.Modulate=Colors.White;p.View.ZIndex=0;
+        NodePool.Free(p.View);
+    }
+    private void Hide(){
+        _tray.Visible=false;
+        _hover=null; _subject=null;_target.Visible=false;
+        foreach(var p in _cards)Recycle(p);
+        _cards.Clear();_ordered.Clear();
+    }
+    internal void Dispose(){
+        if(ReferenceEquals(_active,this))_active=null;
+        if(GodotObject.IsInstanceValid(_layer)){
+            Hide();_layer.QueueFree();
         }
     }
-
-    public void Update()
+    public void Update(Rect2 companion,Rect2 hud,bool blocked)
     {
-        RunManager? rm = RunManager.Instance;
-        RunState? run = rm?.DebugOnlyGetState();
-        CombatManager? cm = CombatManager.Instance;
-        if (rm == null || run == null || cm == null || !cm.IsInProgress || run.Players.Count <= 1 || NRun.Instance == null)
-        {
-            _inspectedSeat = -1;
-            _deadAutoDismissed = false;
-            _wasLocalDead = false;
-            HideAll();
+        var run=RunManager.Instance?.DebugOnlyGetState();
+        var manager=CombatManager.Instance;
+        var combat=manager?.DebugOnlyGetState();
+        _blocked=blocked;_companion=companion;_hud=hud;
+        if(run==null||combat==null||manager?.IsInProgress!=true||run.Players.Count<=1||NRun.Instance==null){
+            if(_combat!=null)Hide();
+            _inspectedSeat=-1;_combat=null;_wasLocalDead=_deadAutoDismissed=false;
+            _sentDragActive=false;_pointer=null;
             return;
         }
-
-        int localSeat = Scanner.ResolveLocalSeat(run);
-        Player localPlayer = run.Players[localSeat];
-        bool localDead = localPlayer.Creature.IsDead;
-        if (localDead != _wasLocalDead)
-        {
-            _wasLocalDead = localDead;
-            if (!localDead) _deadAutoDismissed = false;
+        if(!ReferenceEquals(_combat,combat)){
+            Hide();_combat=combat;_inspectedSeat=-1;_deadAutoDismissed=false;
         }
+        int local=Scanner.ResolveLocalSeat(run);
+        if((uint)local>=run.Players.Count || run.Players[local].NetId!=MegaCrit.Sts2.Core.Context.LocalContext.NetId){
+            Hide();return;
+        }
+        bool dead=run.Players[local].Creature.IsDead;
+        if(dead!=_wasLocalDead){
+            _deadAutoDismissed=false;
+            _refresh=true;
+            if(!dead)_inspectedSeat=-1;
+            _wasLocalDead=dead;
+        }
+        bool Valid(int s)=>s>=0&&s<run.Players.Count&&s!=local&&!run.Players[s].Creature.IsDead;
+        if(!Valid(_inspectedSeat)){
+            _inspectedSeat=-1;
+            if(dead&&!_deadAutoDismissed)
+                for(int i=0;i<run.Players.Count;i++)if(Valid(i)){_inspectedSeat=i;break;}
+        }
+        var vp=_layer.GetViewport();
+        var mouse=_pointer??vp.GetMousePosition();
+        bool busy=DetectAndBroadcastLocalCardDrag(run,local)||IsLocalPlayerBusyTargeting();
+        if(_inspectedSeat>=0&&Covered()){_tray.Visible=false;return;}
+        if(!Valid(_inspectedSeat)){if(_subject!=null)Hide();return;}
+        var player=run.Players[_inspectedSeat];
+        if(player.PlayerCombatState==null){Hide();return;}
+        if(!ReferenceEquals(_subject,player)){Hide();_subject=player;_refresh=true;}
+        _tray.Visible=true;
+        _close.MouseFilter=busy||blocked?Control.MouseFilterEnum.Ignore:Control.MouseFilterEnum.Stop;
+        _tray.Modulate=busy?new Color(1,1,1,.14f):Colors.White;
+        bool canHover=!busy&&!blocked&&!companion.HasPoint(mouse)&&!hud.HasPoint(mouse);
+        Render(run,player,combat,dead,vp.GetVisibleRect().Size,companion,hud,mouse,canHover);
+    }
 
-        // If local player died and bottom card tray is empty, auto-open first living teammate unless manually closed!
-        if (localDead && _inspectedSeat < 0 && !_deadAutoDismissed)
-        {
-            for (int s = 0; s < run.Players.Count; s++)
-            {
-                if (s != localSeat && !run.Players[s].Creature.IsDead)
-                {
-                    _inspectedSeat = s;
-                    break;
+    // Match identical-looking cards by model instance, not title. Reordering never creates a second copy.
+    private void Bind(IReadOnlyList<CardModel> hand) {
+        bool same=_cards.Count==hand.Count;
+        for(int i=0;same&&i<hand.Count;i++)same=ReferenceEquals(hand[i],_cards[i].Model);
+        if(same)return;
+        _ordered.Clear();
+        foreach(var model in hand){
+            Preview? match=null;
+            for(int i=0;i<_cards.Count;i++)if(ReferenceEquals(_cards[i].Model,model)){
+                match=_cards[i];_cards.RemoveAt(i);break;
+            }
+            if(match==null){
+                var view=NCard.Create(model)!;
+                _tray.AddChild(view);
+                view.Visible=false;
+                match=new Preview(model,view);
+            }
+            _ordered.Add(match);
+        }
+        foreach(var old in _cards)Recycle(old);
+        _cards.Clear();_cards.AddRange(_ordered);_ordered.Clear();
+        _hover=null;_refresh=true;
+    }
+    // The game provides indexed transforms through 10 cards. Interpolate only for larger modded hands.
+    private static (Vector2 Pos,float Angle) Slot(int count,int index){
+        int n=Math.Min(count,10);
+        float x=count>n?(n-1f)*index/(count-1):index;
+        int a=(int)x, b=Math.Min(a+1,n-1);
+        return (HandPosHelper.GetPosition(n,a).Lerp(HandPosHelper.GetPosition(n,b),x-a),
+            Mathf.DegToRad(Mathf.Lerp(HandPosHelper.GetAngle(n,a),HandPosHelper.GetAngle(n,b),x-a)));
+    }
+    private static int StateKey(CardModel card){
+        var hash=new HashCode();
+        hash.Add(card.CurrentUpgradeLevel);
+        hash.Add(card.EnergyCost.CostsX);
+        hash.Add(card.CurrentStarCost);
+        if(!card.EnergyCost.CostsX)hash.Add(card.EnergyCost.GetWithModifiers(CostModifiers.All));
+        foreach(var item in card.DynamicVars)hash.Add(item.Value.BaseValue);
+        return hash.ToHashCode();
+    }
+    private static void LeaveSpace(ref float left,ref float right,Rect2 rect,float top,float bottom){
+        if(!rect.HasArea()||rect.End.Y<top||rect.Position.Y>bottom||rect.End.X<=left||rect.Position.X>=right)return;
+        if(rect.Position.X-left>right-rect.End.X){
+            if(rect.Position.X-left>360)right=rect.Position.X-12;
+        }else if(right-rect.End.X>360)left=rect.End.X+12;
+    }
+    private void Render(RunState run, Player player, CombatState combat,bool dead,Vector2 viewport,
+        Rect2 companion,Rect2 hud,Vector2 mouse,bool canHover){
+        var state=player.PlayerCombatState!;
+        Bind(state.Hand.Cards);
+        int n=_cards.Count;
+        ulong now=Time.GetTicksMsec();
+        var color=VirtualBotRegistry.GetSeatColor(_inspectedSeat);
+        bool changed=_refresh || now>=_nextStats;
+        if(changed){
+            _nextStats=now+110;
+            string who=VirtualBotRegistry.GetSeatDisplayName(run,_inspectedSeat);
+            string mode=dead?"观战":"手牌";
+            string count=n==0?"暂无手牌":$"{n} 张";
+            _caption.Text=$"{mode}   ·   {_inspectedSeat+1}P  {who}    {count}    能量 {state.Energy}/{state.MaxEnergy}";
+            if(dead)
+                _caption.Text += $"    抽牌 {state.DrawPile.Cards.Count}    弃牌 {state.DiscardPile.Cards.Count}    消耗 {state.ExhaustPile.Cards.Count}";
+            _caption.AddThemeColorOverride("font_color",color.Lerp(Hud.Cream,.62f));
+            var hit=FindPortraitControl(player);
+            _ring.Visible=hit!=null;
+            if(hit!=null){
+                var bounds=ScreenRect(hit).Grow(1);
+                _ring.Position=bounds.Position;_ring.Size=bounds.Size;
+                _outline.BorderColor=new Color(color,.8f);
+            }
+        }
+        float unit=Math.Min(viewport.X/1920f,viewport.Y/1080f);
+        float left=dead?12:Math.Min(viewport.X*.22f,320*unit),right=viewport.X-12;
+        float top=dead?viewport.Y-420*unit:86*unit,bottom=dead?viewport.Y:420*unit;
+        LeaveSpace(ref left,ref right,companion,top,bottom);
+        LeaveSpace(ref left,ref right,hud,top,bottom);
+        float span=Math.Max(1,right-left);
+        float handScale=n==0?1:HandPosHelper.GetScale(Math.Min(10,n)).X;
+        float extent=n==0?170:Math.Abs(Slot(n,0).Pos.X)+195*handScale;
+        float factor=Math.Min(unit*(dead?1f:.59f),span/(extent*2));
+        float center=Mathf.Clamp(viewport.X*.5f,left+extent*factor,Math.Max(left+extent*factor,right-extent*factor));
+        float anchor=dead?viewport.Y:unit*141+(50+211*handScale)*factor;
+        float labelY=dead?viewport.Y-(50+211*handScale)*factor-58*unit:90*unit;
+        float width=Math.Max(1,Math.Min((dead?720:410)*_scale,span-40));
+        _caption.Size=new Vector2(width,36*unit);
+        _caption.Position=new Vector2(center-width*.5f,labelY).Round();
+        _close.Position=new Vector2(center+width*.5f,labelY-2).Round();
+        _close.Size=new Vector2(32,32)*_scale;
+        if(n==0){_caption.Visible=_close.Visible=true;_target.Visible=false;_refresh=false;return;}
+
+        int active=-1;
+        var intent=_cfg.ShowTeammatePointers?VirtualBotRegistry.GetAimPointer(_inspectedSeat,now/1000.0):null;
+        if(intent!=null && intent.HandCount==n && (uint)intent.HandIndex<n && _cards[intent.HandIndex].Model.Id.Entry==intent.CardKey)
+            active=intent.HandIndex;
+        _target.Visible=false;
+        Preview? hover=null;
+        for(int i=0;i<n;i++){
+            var preview=_cards[i];
+            var slot=Slot(n,i);
+            preview.Center=new Vector2(center,anchor)+slot.Pos*factor;
+            preview.Size=new Vector2(300,422)*handScale*factor;
+            preview.Angle=slot.Angle;
+            if(canHover&&preview.Under(mouse))hover=preview;
+        }
+        if(_hover!=hover){_hover=hover;_hoverAt=now;}
+        bool focusing=hover!=null&&now-_hoverAt>=105;
+        // Keep the full-size card clear of the spectator nameplate.
+        _caption.Visible=_close.Visible=!focusing;
+        int resource=HashCode.Combine(state.Energy,player.Creature.CurrentHp,player.Creature.Block,n);
+        float smoothing=1-Mathf.Exp(-.021f*Math.Min(now-_lastTick,100));
+        _lastTick=now;
+        for(int i=0;i<n;i++){
+            var p=_cards[i];var view=p.View;
+            bool focus=focusing&&hover==p;
+            if(changed||focus&&view.ZIndex!=150){
+                int key=StateKey(p.Model);
+                if(p.Fresh||key!=p.Fingerprint||resource!=_resourceHash||focus&&view.ZIndex!=150){
+                    view.UpdateVisuals(PileType.Hand,CardPreviewMode.Normal);
+                    p.Fingerprint=key;
+                }
+            }
+            var pos=p.Center;
+            float angle=p.Angle,scale=factor*handScale;
+            if(focus){
+                angle=0; scale=Math.Min(1.14f*unit,span/306f);
+                pos.Y=dead?viewport.Y-231*scale:Math.Max(pos.Y,top+226*scale);
+                pos.X=Mathf.Clamp(pos.X,left+150*scale,Math.Max(left+150*scale,right-150*scale));
+            }else if(active==i){
+                pos.Y-=21*unit;
+            }
+            float mix=p.Fresh?1:smoothing;
+            view.Position=view.Position.Lerp(pos,mix);
+            view.Rotation=Mathf.LerpAngle(view.Rotation,angle,mix);
+            view.Scale=view.Scale.Lerp(Vector2.One*scale,mix);
+            view.ZIndex=focus?150:active==i?120:i;
+            view.Modulate=dead||focus||active==i?Colors.White:new Color(.90f,.96f,1,.69f);
+            view.Visible=true;p.Fresh=false;
+            if(active==i&&intent!=null&&(uint)intent.TargetCreatureOrdinal<combat.Creatures.Count){
+                var target=combat.Creatures[intent.TargetCreatureOrdinal];
+                if(!target.IsDead){
+                    _target.Text="› "+target.Name;
+                    _target.ResetSize();
+                    _target.Position=new Vector2(pos.X-_target.Size.X*.5f,dead?Math.Min(pos.Y-212*scale-30,labelY-32*unit):pos.Y+213*scale).Round();
+                    _target.Visible=true;
                 }
             }
         }
-
-        bool localBusyDragging = DetectAndBroadcastLocalCardDrag(run, localSeat);
-        HandleTeammateClickToggle(run, localSeat, localBusyDragging);
-        RenderHandViewer(run, localSeat, localDead, localBusyDragging);
-        RenderAimPointers(run, localSeat);
-    }
-
-    private void HandleTeammateClickToggle(RunState run, int localSeat, bool localBusyDragging)
-    {
-        bool leftDown = Input.IsMouseButtonPressed(MouseButton.Left);
-        bool justPressed = leftDown && !_prevMouseLeftDown;
-        _prevMouseLeftDown = leftDown;
-        if (!justPressed) return;
-
-        // Ignore clicks if settings/capstone modal is open
-        if (NModalContainer.Instance?.OpenModal != null) return;
-
-        Viewport? vp = _layer.GetViewport();
-        if (vp == null) return;
-        Vector2 mousePos = vp.GetMousePosition();
-
-        // Don't re-toggle if user clicked the hand panel's own close button
-        if (_handPanel.Visible && _closeBtn.GetGlobalRect().HasPoint(mousePos))
-        {
-            return;
-        }
-
-        // 1) Check click on top-left Multiplayer Player Portrait (NMultiplayerPlayerState)
-        int clickedSeat = FindClickedPortraitSeat(run, mousePos);
-
-        // 2) Empty-Hand Guarded click on standing NCreature character model in combat!
-        if (clickedSeat < 0 && !localBusyDragging && !IsLocalPlayerBusyTargeting())
-        {
-            clickedSeat = FindClickedStandingAllySeat(run, localSeat, mousePos);
-        }
-
-        if (clickedSeat >= 0 && clickedSeat != localSeat && clickedSeat < run.Players.Count)
-        {
-            if (_inspectedSeat == clickedSeat)
-            {
-                // Click again -> disappear!
-                _inspectedSeat = -1;
-                if (_wasLocalDead) _deadAutoDismissed = true;
-            }
-            else
-            {
-                _inspectedSeat = clickedSeat;
-                _deadAutoDismissed = false;
-            }
-        }
+        _refresh=false;
+        if(changed)_resourceHash=resource;
     }
 
     private static bool IsLocalPlayerBusyTargeting()
@@ -391,7 +402,7 @@ public sealed class TeammateHandAndPointerOverlay
                 if (tm != null && GodotObject.IsInstanceValid(tm) && tm.Visible)
                 {
                     // Check if TargetManager is actively targeting a potion/card
-                    if (tm.IsProcessingInput()) return true;
+                    if (tm._completionSource is { Task.IsCompleted:false }) return true;
                 }
             }
         }
@@ -414,7 +425,9 @@ public sealed class TeammateHandAndPointerOverlay
             Control hit = (Control?)stateNode.Hitbox ?? stateNode;
             if (ScreenRect(hit).HasPoint(mousePos))
             {
-                return run.GetPlayerSlotIndex(stateNode.Player);
+                var icon=stateNode.GetNodeOrNull<Control>("CharacterIcon");
+                var bounds=icon!=null?ScreenRect(icon).Grow(6):new Rect2(ScreenRect(hit).Position,new Vector2(65,64));
+                return bounds.HasPoint(mousePos)?run.GetPlayerSlotIndex(stateNode.Player):-2;
             }
         }
         return -1;
@@ -496,6 +509,9 @@ public sealed class TeammateHandAndPointerOverlay
         {
             ["spmt"] = "aim",
             ["seat"] = localSeat,
+            ["handCount"] = run.Players[localSeat].PlayerCombatState?.Hand.Cards.Count ?? -1,
+            ["handIndex"] = HandIndex(run.Players[localSeat], card),
+            ["cardKey"] = card.Id.Entry,
             ["title"] = title,
             ["cost"] = cost,
             ["ctype"] = ctype,
@@ -528,274 +544,6 @@ public sealed class TeammateHandAndPointerOverlay
         return -1;
     }
 
-    private void RenderHandViewer(RunState run, int localSeat, bool localDead, bool localBusyDragging)
-    {
-        if (_inspectedSeat < 0 || _inspectedSeat >= run.Players.Count || _inspectedSeat == localSeat)
-        {
-            HideHandViewer();
-            return;
-        }
-
-        Player target = run.Players[_inspectedSeat];
-        PlayerCombatState? pcs = target.PlayerCombatState;
-        if (pcs == null)
-        {
-            HideHandViewer();
-            return;
-        }
-
-        Color seatColor = VirtualBotRegistry.GetSeatColor(_inspectedSeat);
-        VirtualBotSlot? bot = VirtualBotRegistry.GetBotForSeat(run, _inspectedSeat);
-        string seatName = VirtualBotRegistry.GetSeatDisplayName(run, _inspectedSeat);
-        string charCn = VirtualBotRegistry.GetCharacterChineseName(target.Character?.Id.Entry);
-        string roleTag = bot != null ? "🤖 AI" : "👤 队友";
-        string modePrefix = localDead ? "👁 阵亡观战中" : "👁 正在查看";
-
-        _handPanelStyle.BorderColor = seatColor;
-        _handTitleLabel.AddThemeColorOverride("font_color", seatColor);
-        _handTitleLabel.Text = $"{modePrefix}：{_inspectedSeat + 1}P · {seatName} [{roleTag}·{charCn}]";
-        _handMetaLabel.Text = target.Creature.IsDead
-            ? "（该角色本场已阵亡）"
-            : $"⚡ 能量 {pcs.Energy}/{pcs.MaxEnergy}   |   手牌 {pcs.Hand.Cards.Count}   |   抽牌堆 {pcs.DrawPile.Cards.Count}   |   弃牌堆 {pcs.DiscardPile.Cards.Count}";
-
-        IReadOnlyList<CardModel> hand = pcs.Hand.Cards;
-        float cardW = (localDead ? 132f : 110f) * _scale;
-        float cardH = (localDead ? 124f : 96f) * _scale;
-
-        for (int i = 0; i < MaxCardSlots; i++)
-        {
-            CardSlotUi slot = _cardSlots[i];
-            if (i >= hand.Count)
-            {
-                slot.Box.Visible = false;
-                continue;
-            }
-            CardModel card = hand[i];
-            slot.Box.CustomMinimumSize = new Vector2(cardW, cardH);
-            bool isBotPlanned = bot?.PlannedCard != null && ReferenceEquals(bot.PlannedCard, card);
-
-            Color typeBorder = card.Type switch
-            {
-                CardType.Attack => new Color(0.92f, 0.36f, 0.32f, 0.95f),
-                CardType.Skill => new Color(0.32f, 0.68f, 0.96f, 0.95f),
-                CardType.Power => new Color(0.95f, 0.78f, 0.28f, 0.95f),
-                _ => new Color(0.55f, 0.55f, 0.62f, 0.90f),
-            };
-            slot.Style.BorderColor = isBotPlanned ? new Color(1f, 0.88f, 0.30f, 1f) : typeBorder;
-            slot.Style.BgColor = isBotPlanned
-                ? new Color(0.18f, 0.16f, 0.08f, 0.96f)
-                : new Color(0.09f, 0.11f, 0.15f, 0.94f);
-
-            string costStr = card.EnergyCost.CostsX
-                ? "X费"
-                : $"{Math.Max(0, card.EnergyCost.GetWithModifiers(CostModifiers.All))}费";
-            string typeCn = card.Type switch
-            {
-                CardType.Attack => "攻击",
-                CardType.Skill => "技能",
-                CardType.Power => "能力",
-                CardType.Status => "状态",
-                CardType.Curse => "诅咒",
-                _ => "卡牌",
-            };
-            slot.Header.Text = isBotPlanned ? $"⚡{costStr} · ★AI拟出" : $"⚡{costStr} · {typeCn}";
-            slot.Header.AddThemeColorOverride("font_color", isBotPlanned ? new Color(1f, 0.90f, 0.35f) : typeBorder);
-
-            slot.Title.Text = card.Title + (card.IsUpgraded ? "+" : "");
-            slot.Title.AddThemeColorOverride("font_color", card.IsUpgraded ? Hud.Good : Hud.Cream);
-
-            slot.Stats.Text = ExtractCardLiveNumbers(card);
-            slot.Box.TooltipText = SafeCardTooltip(card);
-            slot.Box.Visible = true;
-        }
-
-        // Empty-hand message placeholder
-        if (hand.Count == 0)
-        {
-            CardSlotUi s0 = _cardSlots[0];
-            s0.Box.CustomMinimumSize = new Vector2(200 * _scale, 64 * _scale);
-            s0.Style.BorderColor = new Color(seatColor, 0.4f);
-            s0.Header.Text = "空手牌";
-            s0.Title.Text = target.Creature.IsDead ? "角色已阵亡" : "当前手牌已打空";
-            s0.Stats.Text = "";
-            s0.Box.Visible = true;
-        }
-
-        _handPanel.Visible = true;
-        _handPanel.ResetSize();
-
-        // Adaptive anti-overlap positioning:
-        // - ALIVE: Upper safe strip (Y = 102 * scale, strictly <= 66% viewport height), translucent & click-through while local player drags!
-        // - DEAD: Takes over the vacant bottom-center card slot!
-        Viewport? vp = _layer.GetViewport();
-        Vector2 vpSize = vp?.GetVisibleRect().Size ?? new Vector2(1920, 1080);
-        Vector2 pSize = _handPanel.Size;
-        float centeredX = Math.Clamp((vpSize.X - pSize.X) * 0.5f, 18f * _scale, Math.Max(18f * _scale, vpSize.X - pSize.X - 340f * _scale));
-
-        if (localDead)
-        {
-            float bottomY = Math.Max(120f, vpSize.Y - pSize.Y - 26f * _scale);
-            _handPanel.Position = new Vector2(centeredX, bottomY);
-            _handPanel.Modulate = Colors.White;
-            _handPanel.MouseFilter = Control.MouseFilterEnum.Pass;
-        }
-        else
-        {
-            float safeTopY = Math.Min(102f * _scale, vpSize.Y * 0.66f - pSize.Y);
-            _handPanel.Position = new Vector2(centeredX, Math.Max(68f * _scale, safeTopY));
-            _handPanel.Modulate = localBusyDragging ? new Color(1f, 1f, 1f, 0.25f) : Colors.White;
-            _handPanel.MouseFilter = localBusyDragging ? Control.MouseFilterEnum.Ignore : Control.MouseFilterEnum.Pass;
-        }
-
-        UpdateLinkedSpectatorHighlights(target, seatColor, _inspectedSeat, seatName);
-    }
-
-    private void UpdateLinkedSpectatorHighlights(Player target, Color seatColor, int seat, string seatName)
-    {
-        // Frame 0: Top-left portrait
-        Control? portraitHit = FindPortraitControl(target);
-        if (portraitHit != null)
-        {
-            Rect2 r = ScreenRect(portraitHit).Grow(4f * _scale);
-            _spectatorFrameStyles[0].BorderColor = seatColor;
-            _spectatorFrames[0].Position = r.Position;
-            _spectatorFrames[0].Size = r.Size;
-            _spectatorFrames[0].Visible = true;
-        }
-        else
-        {
-            _spectatorFrames[0].Visible = false;
-        }
-
-        // Frame 1: Standing NCreature model in combat
-        Control? creatureHit = NCombatRoom.Instance != null && GodotObject.IsInstanceValid(NCombatRoom.Instance)
-            ? NCombatRoom.Instance.GetCreatureNode(target.Creature)?.Hitbox
-            : null;
-        if (creatureHit != null && GodotObject.IsInstanceValid(creatureHit) && creatureHit.IsVisibleInTree())
-        {
-            Rect2 cr = ScreenRect(creatureHit).Grow(4f * _scale);
-            _spectatorFrameStyles[1].BorderColor = seatColor;
-            _spectatorFrames[1].Position = cr.Position;
-            _spectatorFrames[1].Size = cr.Size;
-            _spectatorFrames[1].Visible = true;
-
-            _spectatorCreatureTag.Text = $"👁 正在看 {seat + 1}P·{seatName} 的手牌";
-            _spectatorCreatureTag.AddThemeColorOverride("font_color", seatColor);
-            _spectatorCreatureTag.Position = new Vector2(cr.Position.X, cr.End.Y + 4f * _scale);
-            _spectatorCreatureTag.Visible = true;
-        }
-        else
-        {
-            _spectatorFrames[1].Visible = false;
-            _spectatorCreatureTag.Visible = false;
-        }
-    }
-
-    private void RenderAimPointers(RunState run, int localSeat)
-    {
-        if (!_cfg.ShowTeammatePointers)
-        {
-            for (int s = 0; s < 4; s++) HidePointer(s);
-            return;
-        }
-
-        double nowSec = Time.GetTicksMsec() / 1000.0;
-        Viewport? vp = _layer.GetViewport();
-        Vector2 vpSize = vp?.GetVisibleRect().Size ?? new Vector2(1920, 1080);
-        CombatState? cs = CombatManager.Instance?.DebugOnlyGetState();
-        NCombatRoom? combat = NCombatRoom.Instance;
-
-        for (int s = 0; s < 4; s++)
-        {
-            if (s == localSeat || s >= run.Players.Count)
-            {
-                HidePointer(s);
-                continue;
-            }
-            LiveAimPointer? aim = VirtualBotRegistry.GetAimPointer(s, nowSec);
-            if (aim == null || string.IsNullOrEmpty(aim.CardTitle))
-            {
-                HidePointer(s);
-                continue;
-            }
-
-            Player srcPlayer = run.Players[s];
-            Vector2 startPos = ResolveSeatOriginScreenPos(srcPlayer, combat, s);
-            Vector2 endPos = ResolveAimTargetScreenPos(aim, cs, combat, vpSize, startPos);
-
-            PointerUi ui = _pointers[s];
-            Vector2 mid = (startPos + endPos) * 0.5f;
-            float lift = Math.Clamp(startPos.DistanceTo(endPos) * 0.28f, 45f * _scale, 150f * _scale);
-            Vector2 ctrl = new Vector2(mid.X, Math.Min(startPos.Y, endPos.Y) - lift);
-
-            Vector2[] pts = new Vector2[BezierSegments + 1];
-            for (int k = 0; k <= BezierSegments; k++)
-            {
-                float t = k / (float)BezierSegments;
-                float u = 1f - t;
-                pts[k] = u * u * startPos + 2f * u * t * ctrl + t * t * endPos;
-            }
-            ui.Curve.Points = pts;
-            ui.Curve.Visible = true;
-
-            Vector2 tangent = (pts[BezierSegments] - pts[BezierSegments - 1]).Normalized();
-            ui.ArrowHead.Position = endPos;
-            ui.ArrowHead.Rotation = tangent.Angle();
-            ui.ArrowHead.Visible = true;
-
-            string seatName = VirtualBotRegistry.GetSeatDisplayName(run, s);
-            string costPart = string.IsNullOrEmpty(aim.CostText) ? "" : $" ({aim.CostText})";
-            string prefix = aim.IsBotPreview ? $"🤖 {s + 1}P·{seatName} 拟出" : $"🎯 {s + 1}P·{seatName}";
-            ui.BadgeLabel.Text = $"{prefix} ▸ [{aim.CardTitle}{costPart}]";
-            Vector2 apex = pts[BezierSegments / 2];
-            ui.BadgeBox.Position = apex - new Vector2(70f * _scale, 34f * _scale);
-            ui.BadgeBox.Visible = true;
-        }
-    }
-
-    private static Vector2 ResolveSeatOriginScreenPos(Player player, NCombatRoom? combat, int seat)
-    {
-        if (combat != null && GodotObject.IsInstanceValid(combat))
-        {
-            Control? hit = combat.GetCreatureNode(player.Creature)?.Hitbox;
-            if (hit != null && GodotObject.IsInstanceValid(hit) && hit.IsVisibleInTree())
-            {
-                Rect2 r = ScreenRect(hit);
-                return new Vector2(r.Position.X + r.Size.X * 0.65f, r.Position.Y + r.Size.Y * 0.35f);
-            }
-        }
-        Control? pHit = FindPortraitControl(player);
-        if (pHit != null)
-        {
-            Rect2 pr = ScreenRect(pHit);
-            return pr.GetCenter();
-        }
-        return new Vector2(120f, 180f + seat * 80f);
-    }
-
-    private static Vector2 ResolveAimTargetScreenPos(
-        LiveAimPointer aim,
-        CombatState? cs,
-        NCombatRoom? combat,
-        Vector2 vpSize,
-        Vector2 fallbackOrigin)
-    {
-        if (aim.TargetCreatureOrdinal >= 0 && cs != null && aim.TargetCreatureOrdinal < cs.Creatures.Count && combat != null && GodotObject.IsInstanceValid(combat))
-        {
-            Control? hit = combat.GetCreatureNode(cs.Creatures[aim.TargetCreatureOrdinal])?.Hitbox;
-            if (hit != null && GodotObject.IsInstanceValid(hit))
-            {
-                return ScreenRect(hit).GetCenter();
-            }
-        }
-        if (aim.NormX >= 0f && aim.NormY >= 0f)
-        {
-            return new Vector2(aim.NormX * vpSize.X, aim.NormY * vpSize.Y);
-        }
-        // Untargeted card (e.g. AOE / self block / power): aim cleanly toward center arena
-        return new Vector2(Math.Max(fallbackOrigin.X + 220f, vpSize.X * 0.54f), vpSize.Y * 0.42f);
-    }
-
     private static Control? FindPortraitControl(Player target)
     {
         Control? container = NRun.Instance?.GlobalUi?.MultiplayerPlayerContainer;
@@ -804,49 +552,10 @@ public sealed class TeammateHandAndPointerOverlay
         {
             if (GodotObject.IsInstanceValid(st) && ReferenceEquals(st.Player, target))
             {
-                return (Control?)st.Hitbox ?? st;
+                return st.GetNodeOrNull<Control>("CharacterIcon") ?? (Control?)st.Hitbox ?? st;
             }
         }
         return null;
-    }
-
-    private static string ExtractCardLiveNumbers(CardModel card)
-    {
-        try
-        {
-            List<string> parts = new List<string>(3);
-            foreach (KeyValuePair<string, DynamicVar> kv in card.DynamicVars)
-            {
-                decimal val = kv.Value.PreviewValue;
-                string k = kv.Key;
-                if (k.Contains("Damage", StringComparison.OrdinalIgnoreCase))
-                    parts.Add($"攻{(int)val}");
-                else if (k.Contains("Block", StringComparison.OrdinalIgnoreCase))
-                    parts.Add($"盾{(int)val}");
-                else if (parts.Count < 2 && val > 0)
-                    parts.Add($"{k}:{(int)val}");
-            }
-            return parts.Count > 0 ? string.Join(" · ", parts) : "";
-        }
-        catch
-        {
-            return "";
-        }
-    }
-
-    private static string SafeCardTooltip(CardModel card)
-    {
-        try
-        {
-            string desc = card.GetDescriptionForPile(PileType.Hand) ?? "";
-            // Strip Godot BBCode tags for clean plain tooltip
-            desc = System.Text.RegularExpressions.Regex.Replace(desc, @"\[/?[^\]]+\]", "");
-            return $"{card.Title}{(card.IsUpgraded ? "+" : "")}\n{desc}".Trim();
-        }
-        catch
-        {
-            return card.Title;
-        }
     }
 
     private static Rect2 ScreenRect(Control c) => c.GetGlobalTransformWithCanvas() * new Rect2(Vector2.Zero, c.Size);
@@ -861,25 +570,4 @@ public sealed class TeammateHandAndPointerOverlay
         return l;
     }
 
-    private void HideHandViewer()
-    {
-        _handPanel.Visible = false;
-        _spectatorFrames[0].Visible = false;
-        _spectatorFrames[1].Visible = false;
-        _spectatorCreatureTag.Visible = false;
-    }
-
-    private void HidePointer(int seat)
-    {
-        PointerUi p = _pointers[seat];
-        p.Curve.Visible = false;
-        p.ArrowHead.Visible = false;
-        p.BadgeBox.Visible = false;
-    }
-
-    private void HideAll()
-    {
-        HideHandViewer();
-        for (int s = 0; s < 4; s++) HidePointer(s);
-    }
 }

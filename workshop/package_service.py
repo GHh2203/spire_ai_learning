@@ -12,7 +12,7 @@ paths = [
     "training_project/coop_trainer/coop_router_moe.py",
     "training_project/v2_trainer/v23_macro_shaped_adapter.py",
     *[SERVER + "/spiremate/examples/" + name + ".json" for name in ("aili", "feixia", "qingyou", "yuebai")],
-    "workshop/service.py", "workshop/start.py", AD + "/LICENSE",
+    "workshop/service.py", "workshop/start.py", "workshop/TEST-0.2.5.md", AD + "/LICENSE",
     *[AD + "/vocab/" + name + ".json" for name in
       ("vocab", "catalog", "removal-ratings", "fair-localization-eng")],
     *[SERVER + "/" + name + ".py" for name in

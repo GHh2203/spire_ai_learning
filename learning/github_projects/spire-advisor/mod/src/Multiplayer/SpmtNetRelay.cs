@@ -224,6 +224,12 @@ public static class SpmtNetRelay
             case "aim":
             {
                 int seat = hdr["seat"]?.GetValue<int>() ?? -1;
+                if (IsHostOrSolo) {
+                    seat = HumanSeat(senderId);
+                    if(seat<0)return;
+                    hdr["seat"]=seat;
+                    hdr["bot"]=false;
+                }
                 bool clear = hdr["clear"]?.GetValue<bool>() ?? false;
                 if ((uint)seat >= 4u) return;
                 if (clear)
@@ -236,6 +242,9 @@ public static class SpmtNetRelay
                     VirtualBotRegistry.SetAimPointer(seat, new LiveAimPointer
                     {
                         Seat = seat,
+                        HandCount = hdr["handCount"]?.GetValue<int>() ?? -1,
+                        HandIndex = hdr["handIndex"]?.GetValue<int>() ?? -1,
+                        CardKey = hdr["cardKey"]?.GetValue<string>() ?? "",
                         CardTitle = hdr["title"]?.GetValue<string>() ?? "",
                         CostText = hdr["cost"]?.GetValue<string>() ?? "",
                         CardTypeColor = hdr["ctype"]?.GetValue<int>() ?? 0,
@@ -271,6 +280,8 @@ public static class SpmtNetRelay
                                 CharacterEntry = bo["char"]?.GetValue<string>() ?? "DEFECT",
                                 InteractionMode = (BotInteractionMode)(bo["mode"]?.GetValue<int>() ?? 3),
                                 TavernCardId = "",
+                                PublicAvatar = bo["art"]?.GetValue<string>() ?? "",
+                                PublicStyle = bo["style"]?.GetValue<string>() ?? "",
                                 VoiceId = bo["voice"]?.GetValue<string>() ?? "default_female",
                             });
                         }
@@ -293,6 +304,8 @@ public static class SpmtNetRelay
             {
                 ["id"] = b.BotNetId,
                 ["name"] = b.DisplayName,
+                ["art"] = b.PublicAvatar,
+                ["style"] = b.PublicStyle,
                 ["char"] = b.CharacterEntry,
                 ["mode"] = (int)b.InteractionMode,
                 ["voice"] = b.VoiceId,

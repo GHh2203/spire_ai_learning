@@ -244,6 +244,7 @@ public sealed class AdvisorLoop : IDisposable
     public void Dispose()
     {
         SpmtNetRelay.PacketReceivedOnMainThread -= OnSpmtInferRelayPacket;
+        try { _handAndPointers.Dispose(); } catch { }
         try { _chatSidebar.Dispose(); } catch { }
         try { _topBarWinRate.Dispose(); } catch { }
         try { _client.Dispose(); } catch { }
@@ -374,7 +375,8 @@ public sealed class AdvisorLoop : IDisposable
                 didStep = true;
             }
             _botDriver.Step();
-            _handAndPointers.Update();
+            _handAndPointers.Update(_chatSidebar.HandExclusion, _hud.Bounds,
+                _settings.Visible || _tavernManager.Visible || _chatSidebar.IsTypingFocused);
             if (now >= _nextMateLinkRefresh)
             {
                 _nextMateLinkRefresh = now + 250;

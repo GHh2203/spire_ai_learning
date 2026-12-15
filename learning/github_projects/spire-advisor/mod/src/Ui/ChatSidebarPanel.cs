@@ -52,6 +52,7 @@ public sealed partial class ChatSidebarPanel : IDisposable
 
     public Action<HumanTakeoverMode>? TakeoverModeChanged;
 
+    internal Rect2 HandExclusion => _view.HandExclusion;
     public bool IsPanelOpen => _view.Panel.Visible;
 
     public bool IsTypingFocused =>
@@ -85,6 +86,7 @@ public sealed partial class ChatSidebarPanel : IDisposable
         _view.OpenRequested += SetPanelOpen;
         _view.TeamCardsRequested += LoadTeamCards;
         _view.SeatRequested += ConfigureBot;
+        _view.PublishRequested += PublishPersona;
         _view.LobbyPickRequested += QuickPick;
         _view.RemoveRequested += RemoveBot;
         _view.TavernRequested += () => { if (SpmtNetRelay.IsHostOrSolo) _tavernManager.Toggle(); };
@@ -212,27 +214,52 @@ public sealed partial class ChatSidebarPanel : IDisposable
         _view.SetVoice(_voice.IsContinuousMicEnabled, _voice.IsPushToTalkActive, _cfg.VoiceOutputEnabled);
 
     private readonly Dictionary<string, string> _teamCards = new();
+    private readonly Dictionary<string,(string Art,string Style)> _publicProfiles = new();
     private int _teamSequence;
+    private void PublishPersona(int ticket,string hero,string name,string art,string style)
+    {
+        if(!SpmtNetRelay.IsHostOrSolo || !_view.CurrentInvite(ticket) || !VirtualLobbyInjector.CanAddBot()
+            || !VirtualLobbyInjector.CanEditBots()){_view.InviteResult(ticket,"");return;}
+        var request=new JsonObject{["op"]="spmt_team_profile",["id"]=++_rpcIdCounter,
+            ["profile"]=new JsonObject{["name"]=name,["avatar"]=art,["style"]=style}};
+        _client.PostSpireMateRpc(request,null,reply=>{
+            if(_disposed || !_view.CurrentInvite(ticket))return;
+            string key=reply["card_id"]?.GetValue<string>()??"";
+            if(!SpmtNetRelay.IsHostOrSolo || !VirtualLobbyInjector.CanEditBots() || !VirtualLobbyInjector.CanAddBot() ||
+                reply["ok"]?.GetValue<bool>()!=true || !key.StartsWith("team_",StringComparison.Ordinal) ||
+                VirtualBotRegistry.InUse(key,0)){_view.InviteResult(ticket,"");return;}
+            _publicProfiles[key]=(art,style);
+            _teamCards[key]=name;
+            _view.InviteResult(ticket,key);
+            _view.SetTeamCards(_teamCards.Select(pair=>(pair.Key,pair.Value)),true,true);
+            ConfigureBot(0,hero,key);
+        });
+    }
     private bool _libraryWasOpen;
     private void LoadTeamCards()
     {
         if (!SpmtNetRelay.IsHostOrSolo) return;
         int generation = ++_teamSequence;
         var req = new JsonObject { ["op"] = "spmt_list_cards", ["id"] = ++_rpcIdCounter,
-            ["names_only"] = true, ["include_avatar"] = false };
+            ["names_only"] = true, ["team_previews"] = true, ["include_avatar"] = false };
         _client.PostSpireMateRpc(req, null, reply =>
         {
             if (_disposed || !SpmtNetRelay.IsHostOrSolo || generation != _teamSequence) return;
             _teamCards.Clear();
+            _publicProfiles.Clear();
             if (reply["cards"] is JsonArray cards)
                 foreach (var item in cards.OfType<JsonObject>())
                 {
                     var id = item["card_id"]?.GetValue<string>();
                     var name = item["name"]?.GetValue<string>();
                     if (!string.IsNullOrWhiteSpace(id) && !string.IsNullOrWhiteSpace(name))
+                    {
                         _teamCards[id] = name;
+                        if(item["avatar"]?.GetValue<string>() is string art && Array.IndexOf(MateDock.Portraits,art)>=0)
+                            _publicProfiles[id]=(art,item["style"]?.GetValue<string>()??"");
+                    }
                 }
-            _view.SetTeamCards(_teamCards.Select(pair => (pair.Key, pair.Value)), reply["cards"] is JsonArray);
+            _view.SetTeamCards(_teamCards.Select(pair => (pair.Key, pair.Value)), reply["cards"] is JsonArray, reply["team_previews"]?.GetValue<bool>()==true);
         });
     }
 
@@ -271,6 +298,10 @@ public sealed partial class ChatSidebarPanel : IDisposable
         if (card != "" && !_teamCards.ContainsKey(card)) { _view.SquadHint("请先将这位伙伴导入队伍角色库"); return; }
         var bot = VirtualBotRegistry.Configure(id, hero, card, card == "" ? "" : _teamCards[card]);
         if (bot == null) { _view.SquadHint("请检查空余席位和重复角色"); return; }
+        if(_publicProfiles.TryGetValue(card,out var profile)){
+            bot.PublicAvatar=profile.Art;
+            bot.PublicStyle=profile.Style;
+        }
         bool synced = VirtualLobbyInjector.EnsureMultiplayerHostLobby(out _) && VirtualLobbyInjector.SyncBotsIntoActiveLobby();
         RefreshTargetAvatarBar(true);
         _view.FocusSeat(bot.BotNetId);

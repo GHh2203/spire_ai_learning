@@ -27,7 +27,7 @@ namespace SpireAdvisor;
 public static class Entry
 {
 #if WORKSHOP
-    public const string Version = "0.2.3";
+    public const string Version = "0.2.5";
 #else
     public const string Version = "1.8.0";
 #endif
@@ -96,6 +96,7 @@ public static class Entry
             TryInstallPatch("DrawKnowledgeTracker", () => DrawKnowledgeTracker.Install(h));
             TryInstallPatch("InputLog", () => InputLog.Install(h));
             TryInstallPatch("BackgroundGuard", () => BackgroundGuard.Install(h));
+            TryInstallPatch("MateSpectator", () => Ui.TeammateHandAndPointerOverlay.Install(h));
             TryInstallPatch("SpmtNetRelay", () => SpmtNetRelay.Install(h));
             TryInstallPatch("VirtualLobbyInjector", () => VirtualLobbyInjector.Install(h));
             TryInstallPatch("VirtualBotDriver", () => VirtualBotDriver.InstallPatches(h));

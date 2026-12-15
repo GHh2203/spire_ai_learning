@@ -50,6 +50,8 @@ public sealed class VirtualBotSlot
     [JsonPropertyName("interaction_mode")] public BotInteractionMode InteractionMode { get; set; } = BotInteractionMode.TavernPersona;
     [JsonPropertyName("tavern_card_id")] public string TavernCardId { get; set; } = "builtin_echo_defect";
     [JsonPropertyName("voice_id")] public string VoiceId { get; set; } = "zh_female_tsundere";
+    [JsonPropertyName("public_avatar")] public string PublicAvatar { get; set; } = "";
+    [JsonPropertyName("public_style")] public string PublicStyle { get; set; } = "";
     [JsonPropertyName("avatar_png_b64")] public string AvatarPngB64 { get; set; } = "";
 
     // Runtime transient telemetry (not serialized to disk)
@@ -65,6 +67,9 @@ public sealed class LiveAimPointer
 {
     public int Seat;
     public string CardTitle = "";
+    public int HandIndex = -1;
+    public int HandCount = -1;
+    public string CardKey = "";
     public string CostText = "";
     public int CardTypeColor; // 0 = Attack(Red), 1 = Skill(Blue), 2 = Power(Gold), 3 = Potion/Other(Purple)
     public int TargetCreatureOrdinal = -1; // index into CombatState.Creatures, or -1 if using normalized screen pos / untargeted
@@ -255,7 +260,7 @@ public static class VirtualBotRegistry
         slot.CharacterEntry = hero;
         slot.DisplayName = display;
         slot.InteractionMode = mode;
-        if (slot.TavernCardId != card) { slot.AvatarPngB64 = ""; slot.VoiceId = ""; }
+        if (slot.TavernCardId != card) { slot.AvatarPngB64 = ""; slot.VoiceId = ""; slot.PublicAvatar = slot.PublicStyle = ""; }
         slot.TavernCardId = card;
         NotifyRosterUpdated();
         return slot;

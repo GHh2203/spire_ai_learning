@@ -1,20 +1,21 @@
 # SpireMate 尖塔搭子 · Steam 订阅安装指南
 
-**0.2.3 / R16 旅伴酒馆** 适配《杀戮尖塔 2》v0.115.0。Steam 工坊仅作者可见，私有下载需 GitHub 权限。Windows 本机测试使用模拟聊天模型，Mac 与跨设备联机仍需验证。
+**0.2.5 · 多人战斗与手牌观战** 适配《杀戮尖塔 2》v0.115.0。Steam 工坊仅作者可见，私有下载需要 GitHub 权限。
 
-## 从 0.2.2 升级
+## 从旧版升级
 
-1. 退出游戏并停止旧服务。先备份用户主目录中的 .spiremate 文件夹，保留原目录。解压新版服务到新文件夹，之后从新目录启动。旧 0.1.0 服务缺少角色编辑和事件接口。
-2. 在游戏模组列表确认 **SpireMate 0.2.3**。订阅已更新则无需手动下载客户端。若工坊仍提供旧版，可从 [0.2.3 私有测试包](https://github.com/GHh2203/spiremate-models/releases/tag/v0.2.3) 下载 SpireMate-Client-0.2.3.zip，停用同名订阅副本，备份旧文件后解压到游戏 mods 目录。联机各端用同一版本。
-3. 已有的 0.1.0 战斗权重可继续使用。只聊天无需战斗权重。
+1. 退出游戏并关闭旧版服务。备份用户主目录的 \`.spiremate\`，不要删除原目录。
+2. 下载 [0.2.5 私有测试包](https://github.com/GHh2203/spiremate-models/releases/tag/v0.2.5) 中的 **SpireMate-Service-0.2.5.zip** 并解压到新目录。即使已订阅工坊也要更新本机服务。原有 0.1.0 模型可以继续使用。
+3. 在游戏模组列表确认 **SpireMate 0.2.5**。若工坊更新尚未到达，可先停用订阅副本，再将同一 Release 的 SpireMate-Client-0.2.5.zip 解压到游戏 mods 目录。不要同时启用两个副本。
+4. 本次在 Windows 验证了本机房主和三个 Bot 连续完成两场战斗及中间的奖励和地图投票。真人跨设备联机与 Mac 仍待验证。
 
-[0.2.3 源码及测试说明](https://github.com/GHh2203/spire_ai_learning/tree/release/spiremate-0.2.3/workshop) · [四份酒馆角色卡](https://github.com/GHh2203/spire_ai_learning/tree/release/spiremate-0.2.3/learning/github_projects/spire-advisor/server/spiremate/examples)
+[0.2.5 源码与测试记录](https://github.com/GHh2203/spire_ai_learning/blob/release/spiremate-0.2.5/workshop/TEST-0.2.5.md) · [酒馆示例](https://github.com/GHh2203/spire_ai_learning/tree/release/spiremate-0.2.5/learning/github_projects/spire-advisor/server/spiremate/examples)
 
 ## 1. 选好玩法再下载
 
-登录有权限的 GitHub 账号，从 [0.2.3 私有 Release](https://github.com/GHh2203/spiremate-models/releases/tag/v0.2.3) 下载服务。首次使用战斗 Bot，还需从 [0.1.0 私有 Release](https://github.com/GHh2203/spiremate-models/releases/tag/v0.1.0) 下载 Models。若显示 404，请检查登录账号与仓库权限。
+登录有权限的 GitHub 账号，从 [0.2.5 私有 Release](https://github.com/GHh2203/spiremate-models/releases/tag/v0.2.5) 下载服务。首次使用战斗 Bot，还需从 [0.1.0 私有 Release](https://github.com/GHh2203/spiremate-models/releases/tag/v0.1.0) 下载 Models。若显示 404，请检查登录账号与仓库权限。
 
-- **Service** — SpireMate-Service-0.2.3.zip，解压到可长期保留的目录。
+- **Service** — SpireMate-Service-0.2.5.zip，解压到可长期保留的目录。
 - **Models** — `SpireMate-Models-0.1.0.zip`，约 917 MB，含 11 份权重。保留原文件名和 ZIP 格式，放到解压后能看到 `Start.cmd` 的目录。启动器会校验并解压模型。
 
 ```text
@@ -56,6 +57,9 @@ Ready 127.0.0.1:47810
 2. 点击已有 Bot 可换职业或移除。真人与 Bot 合计最多四席。准备后如需修改，请先取消准备。
 3. 快速加入默认只战斗。要让 Bot 参与公共聊天，打开「AI 队友」，选择席位并绑定公共角色。私聊角色不占战斗席位。
 
+4. 在「酒馆」选中伙伴，点「邀请一起爬塔」，设置职业、公开名字、预设头像和一句性格。点「确认公开并入队」后才会保存队伍资料。私人聊天和个人记忆不会随邀请发送。
+5. 战斗中点队友头像看半透明手牌，悬停放大。阵亡后自动观战存活队友，点头像切换，按 Esc 收起。战斗后房主选好路线，Bot 将按协作设置投票。
+
 ## 5. 配置聊天模型
 
 只使用战斗推理时可以跳过本节。
@@ -64,7 +68,7 @@ Ready 127.0.0.1:47810
 
 在酒馆选择艾可，打开「改名与性格」，保存名字艾力，再点「套用示例」或填写可信角色卡的本机 JSON / PNG 路径并点「应用人设」。保留原有外观和档案。「新建伙伴」会单独创建档案。设为默认后，收起面板与输入条可看事件气泡。开关在「设置 → 显示与记忆」。
 
-在「陪伴档案」保存偏好。长期记忆开启后还可发送「记住：……」，模型成功回复后保留最近两条心愿，近期经历与心愿合计最多六条。关闭后暂停自动记录与对话注入，清空需连续确认两次。切换人设或改名重置模型短期上下文。
+在「陪伴档案」保存偏好。长期记忆开启后还可发送「记住：……」，模型成功回复后保留最近两条心愿，近期经历与心愿合计最多六条。关闭后暂停自动记录与对话注入，可在「共同经历」中选中一条并两次确认「忘记这条」。清空整个档案记忆也需二次确认。切换人设或改名重置模型短期上下文。
 
 **手动配置** 首次正常启动服务后先按 `Ctrl+C` 停止，再编辑窗口显示的配置文件。配置位于用户主目录的 `.spiremate` 下。
 
@@ -85,4 +89,4 @@ Ready 127.0.0.1:47810
 - **想单独测试推理** — 关闭服务，在启动器目录运行 `.\Start.cmd --check`，Mac 使用 `sh Start.command --check`。出现 `SERVICE_CHECK_OK` 后检查程序会退出，游玩前需再次正常启动。这项检查不覆盖游戏加载、聊天 API 或真人联机。
 - **换电脑** — 在新设备重新安装服务和模型，重新配置私人聊天。无需重复安装已由 Steam 下载的客户端。
 
-[查看 0.2.3 服务源码和测试记录](https://github.com/GHh2203/spire_ai_learning/blob/release/spiremate-0.2.3/workshop/TEST-0.2.3.md)
+[查看 0.2.5 服务源码和测试记录](https://github.com/GHh2203/spire_ai_learning/blob/release/spiremate-0.2.5/workshop/TEST-0.2.5.md)

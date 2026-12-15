@@ -6,7 +6,7 @@
 
 - 当前分支：`learn`
 
-**[SpireMate 尖塔搭子 · Steam 订阅安装指南](docs/SpireMate.md)** · [0.2.3 客户端源码与测试结果](https://github.com/GHh2203/spire_ai_learning/tree/release/spiremate-0.2.3/workshop) · 服务需升级至 0.2.3，模型沿用 0.1.0。
+**[SpireMate 尖塔搭子 · Steam 订阅安装指南](docs/SpireMate.md)** · [0.2.5 客户端源码与测试结果](https://github.com/GHh2203/spire_ai_learning/tree/release/spiremate-0.2.5/workshop) · 服务需升级至 0.2.5，模型沿用 0.1.0。
 
 ---
 

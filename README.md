@@ -62,18 +62,29 @@ spire_ai_learning/
 │   ├── v2_04_progressive_climb_and_advisor_export.ipynb
 │   ├── v2_05_spireadvisor_architecture_benchmark.ipynb
 │   └── v2_06_route_b_full_sts2_simulator.ipynb
-└── spire_v2/                          # 【自研 V2 正式 Python 工程包】基于 SpireAdvisor 原生架构增强
-    ├── __init__.py
-    ├── enhanced_spirenet.py           # 核心：直接在原版 SpireNet 上零门控残差挂载双时钟GRU+未来预测+流派锚点
-    ├── knowledge_bank.py              # 层级 1：零硬编码 catalog.json 自动语义 SVD 知识库
-    ├── synergy_discoverer.py          # 二阶 Shapley 协同增益矩阵 + 谱聚类自动流派发现器
-    ├── temporal_network.py            # 层级 2 & 3：双时钟 GRU + 未来世界模型预测反哺网络
-    ├── anchor_navigator.py            # 基于层数距离逐步放大的多流派锚点宏观导航器
-    ├── advisor_adapter.py             # 直接读取 SpireAdvisor 真实二进制 OBS Frame 的双轨适配器
-    ├── combat_search.py               # 冲击 99%+ 胜率：确定性微求解器 + 隐信息信念重采样 CVaR 风险厌恶搜索
-    ├── coop_mappo_wrapper.py          # 2~4 人多人联机：自我中心座位对称编码 + 团队共享 51格 HL-Gauss 价值头
-    ├── open_vocab_mod_encoder.py      # 第三方 Mod 新角色零海训适配：开放词表组合机制投影器
-    └── test_spire_v2.py               # 端到端自动化单元测试
+├── spire_v2/                          # 【自研 V2 正式 Python 工程包】基于 SpireAdvisor 原生架构增强
+│   ├── __init__.py
+│   ├── enhanced_spirenet.py           # 核心：直接在原版 SpireNet 上零门控残差挂载双时钟GRU+未来预测+流派锚点
+│   ├── knowledge_bank.py              # 层级 1：零硬编码 catalog.json 自动语义 SVD 知识库
+│   ├── synergy_discoverer.py          # 二阶 Shapley 协同增益矩阵 + 谱聚类自动流派发现器
+│   ├── temporal_network.py            # 层级 2 & 3：双时钟 GRU + 未来世界模型预测反哺网络
+│   ├── anchor_navigator.py            # 基于层数距离逐步放大的多流派锚点宏观导航器
+│   ├── advisor_adapter.py             # 直接读取 SpireAdvisor 真实二进制 OBS Frame 的双轨适配器
+│   ├── combat_search.py               # 冲击 99%+ 胜率：确定性微求解器 + 隐信息信念重采样 CVaR 风险厌恶搜索
+│   ├── coop_mappo_wrapper.py          # 2~4 人多人联机：自我中心座位对称编码 + 团队共享 51格 HL-Gauss 价值头
+│   ├── open_vocab_mod_encoder.py      # 第三方 Mod 新角色零海训适配：开放词表组合机制投影器
+│   └── test_spire_v2.py               # 端到端自动化单元测试
+├── eera_spire/                        # 【统一全 6 角色 + 1~4P 联机 EERA & V7 多专家 LoRA 训练工程包】
+│   ├── README.md                      # 模块说明、快速测试与 Colab 多卡弹性集群训练命令
+│   ├── schema.py                      # EERA Tables 0..15 实体协议与动作头定义（100% 兼容实机 Mod，0 额外表依赖）
+│   ├── builder_host.py                # .NET SpireHost 真实无头对局 EERA 特征编码器（全 6 角色 + 1~4P 联机）
+│   ├── model.py                       # Entity-Seat Set Transformer + FiLM + V6 连续侧路 + V7 7-Expert Zero-Init LoRA (66.07M)
+│   ├── macro_teacher_worker.py        # 6 个 SpireNet v2.2 教师动作分布 + 51 桶价值/胜率双重蒸馏提取器
+│   ├── trainer.py                     # PPO + 全轨迹 DAgger + 九桶纯胜自模仿金库 + V7 动作/价值双重知识蒸馏引擎
+│   ├── distributed_colab.py           # 多卡 Colab 热环境集群编排（DiLoCo 外层动量、19.5h 主动无缝轮换、V7 自动毕业流水线）
+│   └── results/                       # V5.7/V6.0 (30M步) 官方 A10 盲测 JSON 与 V7 阶段一逐 Chunk 验收日志
+└── tests/
+    └── test_eera_spire.py             # EERA / V6 / V7 零损迁移、LoRA 物理梯度隔离与联机路由单元测试
 ```
 
 ---
@@ -108,6 +119,7 @@ cd spire_ai_learning
 
 ## 模块导航
 
+- ⚡ **【最新】统一全 6 角色（含 `FOOL`）+ 1~4P 联机 EERA & V7 `7`-Expert LoRA 纯神经零搜索架构、训练代码与阶段实验报告（`SILENT 32%->47%`、`FOOL 11%->26%`、`DEFECT 1.2M步 35%->45%+`）**：[`docs/EERA_V6_V7_Training_and_Results.md`](./docs/EERA_V6_V7_Training_and_Results.md) · 源码包：[`eera_spire/`](./eera_spire/README.md)
 - 🤝 **2~4 人多角色联机 Co-op Router（`8×H100` 累计 `7,116` 局，`Val-96` `88.54%`：`3P=90.6% / 4P=100%`）训练结果与工程交接手册**：[`training_project/HANDOFF_COOP_8GPU_TRAINING_AND_RETROSPECTIVE.md`](./training_project/HANDOFF_COOP_8GPU_TRAINING_AND_RETROSPECTIVE.md)
 - 🔥 **V2.3 全 5 角色单人 H100（累计 `32,398` 局）深度训练结果、复盘分析与工程交接手册**：[`training_project/HANDOFF_V23_H100_TRAINING_AND_RETROSPECTIVE.md`](./training_project/HANDOFF_V23_H100_TRAINING_AND_RETROSPECTIVE.md)
 - 🏋️ **工业级训练、盲测与 H100 / RTX 5070 Ti (16GB) 远程部署工程**：[`training_project/`](./training_project/README.md)

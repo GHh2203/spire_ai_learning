@@ -127,6 +127,12 @@ _CHARACTER_CONFIG: dict[str, dict[str, Any]] = {
         "starter_relic": "DivineRight",
         "heal_after_combat": 0,
     },
+    "Fool": {
+        "hp": 77,
+        "gold": 99,
+        "starter_relic": "SongBow",
+        "heal_after_combat": 0,
+    },
 }
 SUPPORTED_CHARACTER_IDS = tuple(_CHARACTER_CONFIG)
 
@@ -150,6 +156,9 @@ def _get_starter_deck(character_id: str) -> list[CardInstance]:
     if character_id == "Regent":
         from sts2_env.cards.regent import create_regent_starter_deck
         return create_regent_starter_deck()
+    if character_id == "Fool":
+        from sts2_env.cards.fool import create_fool_starter_deck
+        return create_fool_starter_deck()
     # Fallback to Ironclad
     from sts2_env.cards.ironclad import create_ironclad_starter_deck
     return create_ironclad_starter_deck()
@@ -208,11 +217,19 @@ class RunManager:
 
     def __init__(
         self,
-        seed: int = 0,
+        seed: int | str = 0,
         character_id: str = DEFAULT_CHARACTER_ID,
         ascension_level: int = 0,
         start_with_neow: bool = False,
+        ally_character_ids: tuple[str, ...] | list[str] = (),
     ):
+        from sts2_env.characters.all import get_character
+        from sts2_env.core.rng import deterministic_hash_code
+        from sts2_env.run.run_state import PlayerState
+
+        self._raw_seed = seed
+        if isinstance(seed, str):
+            seed = abs(deterministic_hash_code(seed)) % INT_MAX
         self._seed = seed
         self._character_id = character_id
         self._ascension_level = ascension_level
@@ -237,6 +254,21 @@ class RunManager:
         self._run_state.player.deck = _get_starter_deck(character_id)
         self._run_state.player.obtain_relic(config["starter_relic"])
         self._heal_after_combat: int = config["heal_after_combat"]
+
+        # Optional multiplayer teammates (Seats 2..4)
+        for idx, ally_char in enumerate(ally_character_ids, start=2):
+            aconf = _CHARACTER_CONFIG.get(ally_char, _CHARACTER_CONFIG[DEFAULT_CHARACTER_ID])
+            ally = PlayerState(
+                player_id=idx,
+                character_id=ally_char,
+                max_hp=aconf["hp"],
+                current_hp=aconf["hp"],
+                gold=aconf["gold"],
+                base_orb_slot_count=get_character(ally_char).base_orb_slots,
+            )
+            self._run_state.add_player(ally)
+            ally.deck = _get_starter_deck(ally_char)
+            ally.obtain_relic(aconf["starter_relic"])
 
         # Initialize the run (ascension effects + first map)
         self._run_state.initialize_run()
@@ -511,6 +543,7 @@ class RunManager:
         reset_instance_counter()
 
         player = self._run_state.player
+        allies = [p for p in self._run_state.players[1:] if p.current_hp > 0]
         combat_seed = self._rng.next_int(0, INT_MAX)
         self._combat = CombatState(
             player_hp=player.current_hp,
@@ -523,6 +556,7 @@ class RunManager:
             potions=list(player.potions),
             max_potion_slots=player.max_potion_slots,
             player_state=player,
+            ally_players=allies or None,
             room=self._current_room,
             ascension_level=self._run_state.ascension_level,
         )
@@ -569,6 +603,7 @@ class RunManager:
         reset_instance_counter()
 
         player = self._run_state.player
+        allies = [p for p in self._run_state.players[1:] if p.current_hp > 0]
         combat_seed = self._rng.next_int(0, INT_MAX)
         self._combat = CombatState(
             player_hp=player.current_hp,
@@ -581,6 +616,7 @@ class RunManager:
             potions=list(player.potions),
             max_potion_slots=player.max_potion_slots,
             player_state=player,
+            ally_players=allies or None,
             room=self._current_room,
             ascension_level=self._run_state.ascension_level,
         )

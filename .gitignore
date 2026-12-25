@@ -4,6 +4,7 @@
 # Python / Jupyter
 __pycache__/
 *.py[cod]
+.pytest_cache/
 .venv/
 venv/
 .ipynb_checkpoints/
@@ -16,6 +17,9 @@ venv/
 *.log
 
 # SpireHost / .NET 编译产物与本地提取的正版游戏文件（严禁提交 sts2.dll 等受版权保护文件）
+spire_host_linux/
+*.tar.gz
+*.tgz
 training_project/spirenet/host/game/
 training_project/spirenet/host/out/
 training_project/spirenet/host/dist/

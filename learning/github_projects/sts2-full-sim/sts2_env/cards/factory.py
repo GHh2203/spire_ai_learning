@@ -51,6 +51,7 @@ _CARD_MODULES = (
     "sts2_env.cards.defect",
     "sts2_env.cards.necrobinder",
     "sts2_env.cards.regent",
+    "sts2_env.cards.fool",
     "sts2_env.cards.colorless",
     "sts2_env.cards.status",
 )
@@ -94,6 +95,7 @@ _MODULE_CARD_POOL_ORDER: dict[str, tuple[CardId, ...]] = {
     "sts2_env.cards.defect": ALL_CARD_POOL,
     "sts2_env.cards.necrobinder": ALL_CARD_POOL,
     "sts2_env.cards.regent": ALL_CARD_POOL,
+    "sts2_env.cards.fool": ALL_CARD_POOL,
     "sts2_env.cards.colorless": COLORLESS_CARD_POOL,
     "sts2_env.cards.status": CURSE_CARD_POOL + EVENT_CARD_POOL + QUEST_CARD_POOL + STATUS_CARD_POOL + TOKEN_CARD_POOL,
 }

@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Sequence
 from sts2_env.core.card_pools import (
     COLORLESS_CARD_POOL,
     DEFECT_CARD_POOL,
+    FOOL_CARD_POOL,
     IRONCLAD_CARD_POOL,
     NECROBINDER_CARD_POOL,
     REGENT_CARD_POOL,
@@ -48,6 +49,7 @@ class CharacterConfig:
     base_orb_slots: int = 0
     uses_stars: bool = False
     has_osty: bool = False
+    uses_arrows: bool = False
 
     @property
     def starting_deck_size(self) -> int:
@@ -139,6 +141,21 @@ NECROBINDER = CharacterConfig(
     has_osty=True,
 )
 
+FOOL = CharacterConfig(
+    character_id="Fool",
+    starting_hp=77,
+    starting_gold=99,
+    max_energy=3,
+    starting_relic=RelicId.SONG_BOW,
+    starting_deck=(
+        (CardId.STRIKE_FOOL, 5),
+        (CardId.DEFEND_FOOL, 4),
+        (CardId.FOOLISH_SHOT, 1),
+    ),
+    card_pool=FOOL_CARD_POOL,
+    uses_arrows=True,
+)
+
 
 ALL_CHARACTERS: Sequence[CharacterConfig] = (
     IRONCLAD,
@@ -146,6 +163,7 @@ ALL_CHARACTERS: Sequence[CharacterConfig] = (
     DEFECT,
     REGENT,
     NECROBINDER,
+    FOOL,
 )
 
 _BY_ID: dict[str, CharacterConfig] = {
@@ -239,10 +257,18 @@ def _make_necrobinder_deck() -> list[CardInstance]:
     return create_necrobinder_starter_deck()
 
 
+def _make_fool_deck() -> list[CardInstance]:
+    from sts2_env.cards.fool import (
+        create_fool_starter_deck,
+    )
+    return create_fool_starter_deck()
+
+
 _STARTER_DECK_FACTORIES: dict[str, object] = {
     "ironclad": _make_ironclad_deck,
     "silent": _make_silent_deck,
     "defect": _make_defect_deck,
     "regent": _make_regent_deck,
     "necrobinder": _make_necrobinder_deck,
+    "fool": _make_fool_deck,
 }

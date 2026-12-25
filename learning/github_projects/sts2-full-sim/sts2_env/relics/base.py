@@ -340,6 +340,16 @@ class RelicId(Enum):
     SILKEN_TRESS = auto()
     WINGED_BOOTS = auto()
 
+    # Fool relics
+    SONG_BOW = auto()
+    BIZARRE_LAMP = auto()
+    CONDUCTORS_BATON = auto()
+    EXERCISE_MAT = auto()
+    FERTILIZER = auto()
+    OCARINA = auto()
+    TWINE = auto()
+    WHITTLING_KNIFE = auto()
+
     # Special
     CIRCLET = auto()
     DEPRECATED_RELIC = auto()
@@ -353,6 +363,7 @@ class RelicPool(Enum):
     DEFECT = auto()
     NECROBINDER = auto()
     REGENT = auto()
+    FOOL = auto()
     EVENT = auto()
     FALLBACK = auto()
     DEPRECATED = auto()

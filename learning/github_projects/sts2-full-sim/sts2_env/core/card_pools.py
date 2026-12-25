@@ -13,6 +13,7 @@ class CardPoolId(Enum):
     DEFECT = "Defect"
     REGENT = "Regent"
     NECROBINDER = "Necrobinder"
+    FOOL = "Fool"
     COLORLESS = "Colorless"
     CURSE = "Curse"
     DEPRECATED = "Deprecated"
@@ -617,6 +618,9 @@ STATUS_CARD_POOL: tuple[CardId, ...] = (
     CardId.TOXIC,
     CardId.VOID,
     CardId.WOUND,
+    CardId.SADNESS,
+    CardId.AMNESIA,
+    CardId.SLOTH,
 )
 
 TOKEN_CARD_POOL: tuple[CardId, ...] = (
@@ -634,6 +638,124 @@ TOKEN_CARD_POOL: tuple[CardId, ...] = (
     CardId.SOVEREIGN_BLADE,
     CardId.SWEEPING_GAZE,
     CardId.WASTE_AWAY,
+    CardId.JOY,
+    CardId.THE_SHOT,
+    CardId.DEATH,
+    CardId.JUDGEMENT,
+    CardId.JUSTICE,
+    CardId.STRENGTH,
+    CardId.TEMPERANCE,
+    CardId.THE_CHARIOT,
+    CardId.THE_DEVIL,
+    CardId.THE_EMPEROR,
+    CardId.THE_EMPRESS,
+    CardId.THE_FOOL,
+    CardId.THE_HANGED_MAN,
+    CardId.THE_HERMIT,
+    CardId.THE_HIEROPHANT,
+    CardId.THE_HIGH_PRIESTESS,
+    CardId.THE_LOVERS,
+    CardId.THE_MAGICIAN,
+    CardId.THE_MOON,
+    CardId.THE_STAR,
+    CardId.THE_SUN,
+    CardId.THE_TOWER,
+    CardId.THE_WORLD,
+    CardId.WHEEL_OF_FORTUNE,
+)
+
+FOOL_CARD_POOL: tuple[CardId, ...] = (
+    CardId.ALL_IS_WELL,
+    CardId.ANGUISH,
+    CardId.ARCHERY,
+    CardId.ARROW_STAB,
+    CardId.BLOSSOM_SHOT,
+    CardId.BLOT_OUT_THE_SKY,
+    CardId.BOUNCE,
+    CardId.BOW_SMACK,
+    CardId.BRACE,
+    CardId.BRIGHTEN_UP,
+    CardId.CHO_BARBS,
+    CardId.CHO_CHORUS,
+    CardId.CHO_FIRM,
+    CardId.CHO_KI,
+    CardId.CHO_LIMBS,
+    CardId.CHO_READY,
+    CardId.CODA,
+    CardId.COMPOST,
+    CardId.COVERING_FIRE,
+    CardId.DEEP_STRETCH,
+    CardId.DEFEND_FOOL,
+    CardId.DISLIKE_YOU,
+    CardId.DIVINE_SHOT,
+    CardId.ECSTASY,
+    CardId.ENCORE,
+    CardId.ENNUI,
+    CardId.ENRAPTURE,
+    CardId.ENSEMBLE,
+    CardId.EPIC_RETRIEVAL,
+    CardId.EXPLOSIVE_ARROWS,
+    CardId.FLORESCENCE,
+    CardId.FOOLISH_SHOT,
+    CardId.GROWTH,
+    CardId.HARMONIC_SHIELD,
+    CardId.HEAVY_SHOT,
+    CardId.HIDDEN_ROOTS,
+    CardId.HOBBLING_SHOT,
+    CardId.HONING,
+    CardId.JEST,
+    CardId.KI_CHANT,
+    CardId.KI_HOP,
+    CardId.KI_REST,
+    CardId.KI_VERSE,
+    CardId.KI_WHIP,
+    CardId.LOCKED_IN,
+    CardId.LOST_LUTE,
+    CardId.LULLABY,
+    CardId.MELODIC_SHOT,
+    CardId.MOTIF,
+    CardId.MOURNING_BLOW,
+    CardId.MYTHIC_FORM,
+    CardId.NAIL,
+    CardId.NOCK,
+    CardId.OPTIMISM,
+    CardId.PUNCH_OF_JOY,
+    CardId.QUICK_SHOT,
+    CardId.QUIETUS,
+    CardId.QUIVER,
+    CardId.RAIN_SHOT,
+    CardId.RECALL,
+    CardId.REPEAT_SHOT,
+    CardId.RHYTHM_STRIKE,
+    CardId.RUMMAGE,
+    CardId.SELF_DEPRECATE,
+    CardId.SERRATED_ARROWS,
+    CardId.SHOW_OFF,
+    CardId.SIMPLETON,
+    CardId.SKY_SHOT,
+    CardId.SONG_PATH,
+    CardId.SORROWFUL_STRIKE,
+    CardId.STEADY_CADENCE,
+    CardId.STRIKE_FOOL,
+    CardId.TIMBER,
+    CardId.TRICK_SHOT,
+    CardId.TUNE,
+    CardId.TWIN_SHOT,
+    CardId.UPROOT,
+    CardId.VIOLENT_CHORD,
+    CardId.VITRIOL,
+    CardId.WAH_BLAST,
+    CardId.WAH_CHO,
+    CardId.WAH_CHO_KI,
+    CardId.WAH_HAMMER,
+    CardId.WAH_KI,
+    CardId.WAH_SWEEP,
+    CardId.WAH_SYMPHONY,
+    CardId.WAH_TOUCH,
+    CardId.WHISTLING_ARROWS,
+    CardId.WREST,
+    CardId.YAH,
+    CardId.YOGA,
 )
 
 CHARACTER_CARD_POOLS_BY_ID: dict[CardPoolId, tuple[CardId, ...]] = {
@@ -642,6 +764,7 @@ CHARACTER_CARD_POOLS_BY_ID: dict[CardPoolId, tuple[CardId, ...]] = {
     CardPoolId.DEFECT: DEFECT_CARD_POOL,
     CardPoolId.REGENT: REGENT_CARD_POOL,
     CardPoolId.NECROBINDER: NECROBINDER_CARD_POOL,
+    CardPoolId.FOOL: FOOL_CARD_POOL,
 }
 
 SHARED_CARD_POOLS_BY_ID: dict[CardPoolId, tuple[CardId, ...]] = {
@@ -669,6 +792,7 @@ ALL_CARD_POOL: tuple[CardId, ...] = (
     + REGENT_CARD_POOL
     + NECROBINDER_CARD_POOL
     + DEFECT_CARD_POOL
+    + FOOL_CARD_POOL
     + COLORLESS_CARD_POOL
     + STATUS_MODULE_CARD_POOL
 )

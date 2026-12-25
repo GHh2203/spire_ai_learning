@@ -120,6 +120,11 @@ _r("ShipInABottle",       R,  CO, AP)
 _r("SneckoOil",           R,  CO, AP)
 _r("SoldiersStew",        R,  CO, AP, character_pool="Ironclad")
 
+# ── Fool Potions (3) ──────────────────────────────────────────────────
+_r("PrecisionPotion",     C,  CO, S, character_pool="Fool")
+_r("BottledSong",         U,  CO, S, character_pool="Fool")
+_r("CrystallineEuphoria", R,  CO, S, character_pool="Fool")
+
 # ── Event / Token / Deprecated ────────────────────────────────────────
 _r(FOUL_POTION_ID,        E,  AT, S)
 _r("GlowwaterPotion",     E,  CO, S)

@@ -119,7 +119,7 @@ cd spire_ai_learning
 
 ## 模块导航
 
-- ⚡ **【最新】统一全 6 角色（含 `FOOL`）+ 1~4P 联机 EERA & V7 `7`-Expert LoRA 纯神经零搜索架构、训练代码与阶段实验报告（前 4 角色已毕业：`SILENT 32%->47%`、`FOOL 11%->26%`、`DEFECT 35%->55%`、`IRONCLAD 33%->46%`，`REGENT` 训练中）**：[`docs/EERA_V6_V7_Training_and_Results.md`](./docs/EERA_V6_V7_Training_and_Results.md) · 源码包：[`eera_spire/`](./eera_spire/README.md)
+- ⚡ **【最新】统一全 6 角色（含 `FOOL`）+ 1~4P 联机 EERA & V7 `7`-Expert LoRA 纯神经零搜索架构、训练代码与阶段实验报告（前 5 角色已毕业：`SILENT 32%->47%`、`FOOL 11%->26%`、`DEFECT 35%->55%`、`IRONCLAD 33%->46%`、`REGENT 36%->50%`，收官角色 `NECROBINDER` 训练中）**：[`docs/EERA_V6_V7_Training_and_Results.md`](./docs/EERA_V6_V7_Training_and_Results.md) · 源码包：[`eera_spire/`](./eera_spire/README.md)
 - 🤝 **2~4 人多角色联机 Co-op Router（`8×H100` 累计 `7,116` 局，`Val-96` `88.54%`：`3P=90.6% / 4P=100%`）训练结果与工程交接手册**：[`training_project/HANDOFF_COOP_8GPU_TRAINING_AND_RETROSPECTIVE.md`](./training_project/HANDOFF_COOP_8GPU_TRAINING_AND_RETROSPECTIVE.md)
 - 🔥 **V2.3 全 5 角色单人 H100（累计 `32,398` 局）深度训练结果、复盘分析与工程交接手册**：[`training_project/HANDOFF_V23_H100_TRAINING_AND_RETROSPECTIVE.md`](./training_project/HANDOFF_V23_H100_TRAINING_AND_RETROSPECTIVE.md)
 - 🏋️ **工业级训练、盲测与 H100 / RTX 5070 Ti (16GB) 远程部署工程**：[`training_project/`](./training_project/README.md)

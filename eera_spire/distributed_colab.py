@@ -1059,23 +1059,35 @@ class MultiGPUColabCoordinator:
             pass
 
         _colab_cmd(spec, ["stop", "-s", spec.session], timeout=35, check=False)
-        for flags in spec.preferred_flags:
-            label = " ".join(flags)
-            retries = "1" if ("T4" in flags and not allow_fail) else "0"
-            print(f"[Fleet] Requesting Card {spec.card_id} ({spec.session!r}) with {label} ...", flush=True)
-            try:
-                res = _colab_cmd(
-                    spec,
-                    ["new", "-s", spec.session, *flags],
-                    timeout=140 if retries != "0" else 75,
-                    check=False,
-                    retries_env=retries,
-                )
-                if res.returncode == 0:
-                    print(f"[Fleet] Provisioned Card {spec.card_id} ({label})!", flush=True)
-                    return True
-            except subprocess.TimeoutExpired:
-                _colab_cmd(spec, ["stop", "-s", spec.session], timeout=35, check=False)
+        if not allow_fail:
+            time.sleep(15.0)
+        high_tier_flags = [fl for fl in spec.preferred_flags if tuple(fl) != ("--gpu", "T4")]
+        fallback_flags = [fl for fl in spec.preferred_flags if tuple(fl) == ("--gpu", "T4")]
+        flag_passes = (
+            [high_tier_flags, high_tier_flags, fallback_flags]
+            if (not allow_fail and high_tier_flags)
+            else [list(spec.preferred_flags)]
+        )
+        for pass_idx, flag_list in enumerate(flag_passes):
+            if pass_idx == 1:
+                time.sleep(15.0)
+            for flags in flag_list:
+                label = " ".join(flags)
+                retries = "1" if ("T4" in flags and not allow_fail) else "0"
+                print(f"[Fleet] Requesting Card {spec.card_id} ({spec.session!r}) with {label} ...", flush=True)
+                try:
+                    res = _colab_cmd(
+                        spec,
+                        ["new", "-s", spec.session, *flags],
+                        timeout=140 if retries != "0" else 75,
+                        check=False,
+                        retries_env=retries,
+                    )
+                    if res.returncode == 0:
+                        print(f"[Fleet] Provisioned Card {spec.card_id} ({label})!", flush=True)
+                        return True
+                except subprocess.TimeoutExpired:
+                    _colab_cmd(spec, ["stop", "-s", spec.session], timeout=35, check=False)
         print(f"[Fleet] Card {spec.card_id} could not allocate (account concurrency cap or region quota).", flush=True)
         return False
 
